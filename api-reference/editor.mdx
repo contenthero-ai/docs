@@ -102,7 +102,7 @@ A project is an editor timeline or a canvas. `GET /projects/{projectId}` answers
 | `expectedRevision` | integer |  | The project revision you last read, from get_project or the last edit. An older one still applies when nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and what overlapped. Omit to apply to the project as it is. On update_project it guards the settings in the document; the title, brand kit and cover are not versioned. |
 | `fps` | number or number or number or number or number |  | Video projects only: the frame rate. Every frame number in the timeline converts with it, so clips keep their timing. |
 | `height` | integer |  | A pixel height, given with width. |
-| `linkage` | boolean |  | Video projects only: whether clips on other tracks follow the main track's ripple and are deleted with the main clip they sit on. |
+| `linkage` | boolean |  | Video projects only: whether clips on the linked tracks follow the main track's ripple, and whether deleting a main-track clip also deletes the clips on those tracks that start inside it. A single delete can leave them with withLinked: false without changing this setting. |
 | `linkedTracks` | object |  | Video projects only: which kinds of track linkage reaches; a kind you omit is left alone. |
 | `loudness` | number or string |  | Video projects only: the delivery loudness. Every export follows it. |
 | `magneticTrack` | boolean |  | Video projects only: the magnetic main track. On, moving, trimming or deleting a clip on the main track closes the gap it leaves, and turning it on closes the gaps already there. |
@@ -219,6 +219,7 @@ An export renders the project's saved composition in the background: start it, t
 | `POST` | `/projects/{projectId}/export` | `editor:write` | Start an export (a render) of the project's saved composition. Asynchronous: answers `{ exportId, status }`. |
 | `GET` | `/projects/{projectId}/exports` | `editor:read` | The project's exports, newest first, finished and running, a page at a time. |
 | `GET` | `/exports/{exportId}` | `editor:read` | Poll one export: its status, progress and, once finished, its output URL. |
+| `DELETE` | `/exports/{exportId}` | `editor:write` | Permanently delete one export and its file. Irreversible, so it needs `?confirm=true`; one still running is refused. |
 
 <AccordionGroup>
 
@@ -252,6 +253,16 @@ An export renders the project's saved composition in the background: start it, t
 
 </Accordion>
 
+<Accordion title="DELETE /exports/{exportId}">
+
+**Query**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `confirm` | boolean | Yes | Must be true to confirm the irreversible permanent delete. |
+
+</Accordion>
+
 </AccordionGroup>
 
 {/* rest:end exports */}
@@ -281,6 +292,7 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `ops` | object[] | Yes | The operations to apply, in order. Their shapes come from get_schema; they are not declared here. |
 | `projectId` | string | Yes | The project to edit. |
+| `dryRun` | boolean |  | Apply the operations without saving them: the answer reports what the batch would do, each operation as it would apply or be refused and every clip a delete would remove beyond the ones it names, and the project is left unchanged. |
 | `expectedRevision` | integer |  | The project revision you last read, from get_project or the last edit. An older one still applies when nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and what overlapped. Omit to apply to the project as it is. |
 | `userIntent` | string |  | A short description of what this edit does (for attribution). |
 
@@ -372,7 +384,8 @@ An export renders the project's saved composition in the background: start it, t
 | `cursor` | string |  | The previous page's cursor. |
 | `kind` | `code` \| `shape` \| `emoji` \| `logo` |  | Only templates that draw this. |
 | `limit` | integer |  | How many to return. |
-| `scope` | `system` \| `user` \| `all` |  | system is ContentHero's, user is the user's own; all (the default) is both. |
+| `projectId` | string |  | A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one. |
+| `scope` | `system` \| `user` \| `style` \| `all` |  | system is ContentHero's, user is the user's own, style is the elements of the style libraries and needs projectId; all (the default) is the stored ones, plus the style elements when projectId is given. |
 | `search` | string |  | Every word, in any order, in the name or the tags. For logos, also in a logo's other names, best match first. |
 
 </Accordion>
@@ -421,7 +434,17 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `cursor` | string |  | The previous page's cursor. |
 | `limit` | integer |  | How many to return. |
-| `scope` | `system` \| `user` \| `all` |  | system is ContentHero's, user is the user's own; all (the default) is both. |
+| `scope` | `system` \| `user` \| `style` \| `all` |  | system is ContentHero's, user is the user's own; all (the default) is both. |
+
+</Accordion>
+
+<Accordion title="GET /templates/{id}">
+
+**Query**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `projectId` | string |  | A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one. |
 
 </Accordion>
 
@@ -487,6 +510,7 @@ An export renders the project's saved composition in the background: start it, t
 | `cursor` | string |  | The previous page's cursor. |
 | `limit` | integer |  | How many to return. |
 | `order` | `asc` \| `desc` |  | The sort direction. |
+| `scope` | `account` \| `system` |  | Only this account's own style libraries (account) or only ContentHero's (system). Both when absent. |
 | `search` | string |  | Search style library names. |
 | `sort` | `updatedAt` \| `name` |  | The field to sort by. |
 
@@ -500,6 +524,7 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `name` | string | Yes | The style library name. |
 | `description` | string or null |  | What the style library is for. |
+| `elements` | value[] |  | The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them. |
 | `fromProject` | object |  | Modules of one project: \{ projectId, modules, revision \}. The revision guards against a project that changed. |
 | `modules` | object |  | Modules by name: \{ code \}, \{ edits \} against baseVersion, or null to drop one. |
 | `notes` | string or null |  | What this version changes. |
@@ -514,7 +539,8 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `cursor` | string |  | The previous page's cursor. |
 | `limit` | integer |  | How many to return. |
-| `version` | integer |  | The version to read, with each module's code. |
+| `module` | string |  | A module of that version to read with its code. Absent sends no code: the version's manifest and what each module exports. |
+| `version` | integer |  | The version to read. The newest when absent. |
 
 </Accordion>
 
@@ -526,6 +552,7 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `baseVersion` | integer or null |  | The version the change builds on. |
 | `description` | string or null |  | What the style library is for. |
+| `elements` | value[] |  | The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them. |
 | `fromProject` | object |  | Modules of one project: \{ projectId, modules, revision \}. The revision guards against a project that changed. |
 | `modules` | object |  | Modules by name: \{ code \}, \{ edits \} against baseVersion, or null to drop one. |
 | `notes` | string or null |  | What this version changes. |
@@ -535,3 +562,93 @@ An export renders the project's saved composition in the background: start it, t
 </AccordionGroup>
 
 {/* rest:end style-libraries */}
+
+## Comments
+
+A message's `authorName`, `authorPhotoUrl`, and `authorIdentity` describe its displayed author. Recognized AI clients
+use their product identity, the in-app agent uses ContentHero, and unidentified clients use AI agent. The owning
+principal remains `authorUserId` or `authorApiKeyId`; display attribution never changes edit or delete permissions.
+`authorIdentity.tooltipLabel` is the full tooltip text: the AI product via the known person, the AI product alone
+when no person is known, ContentHero for the app agent, or the full name for a person. It never includes channel
+or credential labels. Custom API key names are never displayed as authors. Messages also expose the stored `authorClientName`, `authorChannel`, and
+`authorConnection`; older messages have null attribution.
+
+OAuth client names come from server-side registration. The stdio MCP forwards its initialization client name in
+`X-ContentHero-Agent`, encoded with `encodeURIComponent`, beside the channel and version headers. Names are
+untrusted display claims, limited to 128 Unicode characters with control characters removed. Plain API calls have no
+reported client name. The CLI recognizes documented `GEMINI_CLI=1` and `CODEX_THREAD_ID` environment markers;
+missing or conflicting markers report no name. The channel remains CLI even when no agent can be identified.
+
+{/* rest:begin comments */}
+
+| Method | Path | Scope | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/comments` | Varies: The scope of the item whose threads are read: `editor:read` for a project, none for a card. | List the comment threads on one project or card, a page at a time. Open threads by default; filter by status, whether a reply is owed, mentions of the caller, and on a project a stretch of the timeline or a slide. A project reads in timeline order. |
+| `POST` | `/comments` | `comments:write` | Start a comment thread on a project or a card. A project comment points at a spot, clips or a stretch, and `expectedRevision` refuses an anchor placed against a timeline that has since changed. |
+| `GET` | `/comments/{id}` | Varies: The scope of the item the thread is on: `editor:read` for a project, none for a card. | One thread by the id of its first message: every message, its anchor, and the clips the anchor covered when placed and covers now. |
+| `PATCH` | `/comments/{id}` | `comments:write` | Resolve or reopen a thread, with an optional closing note written as a reply. |
+| `POST` | `/comments/{id}/replies` | `comments:write` | Reply to a thread, by the id of its first message. |
+
+<AccordionGroup>
+
+<Accordion title="GET /comments">
+
+**Query**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `assetType` | `project` \| `card` | Yes | The kind of item whose threads to read. |
+| `id` | string | Yes | The item's id. |
+| `cursor` | string |  | The previous page's cursor. |
+| `fromSec` | number |  | A project: only threads pointing at or after this second of the timeline. |
+| `limit` | integer |  | How many to return. |
+| `mentionsMe` | boolean |  | Only threads in which a message names the caller. |
+| `needsReply` | boolean |  | Only threads that wait for a reply (true), or only those that do not (false). |
+| `order` | `asc` \| `desc` |  | The sort direction. |
+| `slideId` | string |  | A canvas design: only threads on this slide. |
+| `sort` | `startSec` \| `createdAt` |  | The field to sort by. |
+| `status` | `open` \| `resolved` \| `all` |  | Which threads: open, resolved, or all. Default open. |
+| `toSec` | number |  | A project: only threads pointing at or before this second of the timeline. |
+
+</Accordion>
+
+<Accordion title="POST /comments">
+
+**Body**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `assetType` | `project` \| `card` | Yes | The kind of item the comment is on. |
+| `body` | string | Yes | The comment text. |
+| `id` | string | Yes | The item's id. |
+| `anchor` | object |  | A project comment points at something. A card comment has no anchor. |
+| `expectedRevision` | integer |  | A project: the revision the anchor was placed against. A project that has moved on since is refused, so the clips under the anchor are never read from a different timeline. |
+| `mentions` | string[] |  | The people the message names, by user id. They must be members of the account. |
+
+</Accordion>
+
+<Accordion title="PATCH /comments/{id}">
+
+**Body**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `resolved` | boolean | Yes | True resolves the thread, false reopens it. |
+| `note` | string |  | A closing note, written as a reply in the same step. |
+
+</Accordion>
+
+<Accordion title="POST /comments/{id}/replies">
+
+**Body**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `body` | string | Yes | The reply text. |
+| `mentions` | string[] |  | The people the message names, by user id. They must be members of the account. |
+
+</Accordion>
+
+</AccordionGroup>
+
+{/* rest:end comments */}

@@ -331,6 +331,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `defaultLookId` | string |  | A look id from get_avatar. Becomes the avatar's default look AND its profile photo. |
 | `defaultVoiceId` | string or null |  | A voiceId from list_voices, or null to clear it. |
 | `description` | string |  | What the avatar is, in words. An empty string clears it. |
+| `imageCrop` | object or null |  | How the profile photo is cropped, as a square crop value; null centers it. A new profile photo without a crop is centered. |
 | `name` | string |  | New name, at least 3 characters. |
 | `ops` | value[] |  | Look and sheet changes, applied in order before the field updates. NOT a transaction: a failure part-way leaves earlier ops applied. |
 | `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |

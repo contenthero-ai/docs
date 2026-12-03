@@ -71,6 +71,7 @@ curl https://app.contenthero.ai/api/v1/account \
 | `atSec` | number[] |  | Frames at exactly these seconds of a source, instead of spread across a window. |
 | `capture` | boolean |  | Also return a picture of the user's screen as shown now, including unsaved and transient state. Use it only when the task depends on what the screen shows; to see your work, render it instead. |
 | `clipIds` | string[] |  | Render only these clips, picture and sound, on the timeline's own frame numbers. The project is untouched. |
+| `commentId` | string |  | See a comment thread, by the id list_comments reports: its text beside the frames it points at, with the commented spot drawn on them (a pin for a point, an outline for an area, the clips it names highlighted). The anchor chooses the frames, so name none. Takes projectId, width and live; renderId, page and wait read frames still rendering. A thread on a project someone else owns is read as text only. |
 | `contentId` | string |  | A tracked post's video to see and hear, by its id or short id, its link, or the platform's own id for it, once analyze_content kind video has downloaded it. Or pass assetId or mediaUrl. |
 | `count` | integer |  | How many frames to spread from the first frame of the range, or of a source's window, to its last, both included. Omit for one frame at the focus point, or about one a second of a range. |
 | `cursor` | string |  | Read the next page of every list of find, where or picture: pass the answer's nextCursor, with the same other inputs. |

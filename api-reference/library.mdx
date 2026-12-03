@@ -62,7 +62,7 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 | --- | --- | --- | --- |
 | `url` | string | Yes | A public https address: a file, imported free into the library, or a video page on a supported site, whose video is downloaded into the library and spends. |
 | `contentType` | string |  | With url: a MIME override (else taken from the response). |
-| `fileName` | string |  | With url: a file name (used for its extension). |
+| `fileName` | string |  | With url: the name the file takes in the library, its extension included. Without it, the file takes the name its source gives it. |
 | `getCost` | boolean |  | Return what this import would spend instead of importing (nothing runs, nothing is charged). 0 for a file address or a project. |
 
 </Accordion>

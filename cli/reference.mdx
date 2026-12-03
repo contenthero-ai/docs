@@ -5,7 +5,7 @@ description: "Every ContentHero CLI command, its arguments and its options."
 
 {/* GENERATED FILE from the ContentHero CLI. Do not edit by hand. */}
 
-Every command the CLI exposes, grouped by resource. 120 commands.
+Every command the CLI exposes, grouped by resource. 126 commands.
 
 Run `contenthero schema get commands` to get this same information as JSON, which is the discovery path for agents.
 
@@ -240,6 +240,7 @@ Rename an avatar, set its default look or voice, or move it among your avatars
 | `--description <text>` | What the avatar is, in words. An empty string clears it. |
 | `--default-look <lookId>` | look to make the default (also becomes the profile photo) |
 | `--voice <voiceId>` | default voice id, or "none" to clear it |
+| `--image-crop <json>` | How the profile photo is cropped, as a square crop value; null centers it. A new profile photo without a crop is centered. Given as JSON. |
 | `--after <id>` | place it immediately after this item of the same list |
 | `--before <id>` | place it immediately before this item of the same list |
 | `--position <end>` | place it at an end of the list instead of beside an item |
@@ -409,6 +410,7 @@ Create a post (requires planner:write)
 | `--stage <stage>` | stage id, slug, or name (defaults to the first stage) |
 | `--cover-url <url>` | public URL for the post cover |
 | `--cover-output-id <id>` | media token (short id, output id or first 8 characters, optionally with "-N") for the cover |
+| `--cover-crop <json>` | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. Given as JSON. |
 | `--tags <list>` | comma-separated tag names (must exist; see `tag list`) |
 | `--after <id>` | place it immediately after this item of the same list |
 | `--before <id>` | place it immediately before this item of the same list |
@@ -461,6 +463,7 @@ Update a post's fields, including its stage and its place in its column (require
 | `--notes-edits <json>` | change the notes in place, as JSON, IN ORDER: \{"append":"..."\} adds to the end; \{"find":"...","replace":"..."\} swaps the one place find matches. All or none; no --expected-revision needed |
 | `--cover-url <url>` | public URL for the post cover |
 | `--cover-output-id <id>` | media token (short id, output id or first 8 characters, optionally with "-N") for the cover |
+| `--cover-crop <json>` | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. Given as JSON. |
 | `--tags <list>` | comma-separated tag names (replaces the set; must exist) |
 | `--schedule <when>` | ISO-8601 publish time for the card AND its posts, or "clear" |
 | `--blog-slug <slug>` | the slug the card's blog post publishes under, or "clear" |
@@ -469,6 +472,88 @@ Update a post's fields, including its stage and its place in its column (require
 | `--after <id>` | place it immediately after this item of the same list |
 | `--before <id>` | place it immediately before this item of the same list |
 | `--position <end>` | place it at an end of the list instead of beside an item |
+
+## `comments`
+
+### `contenthero comments create <assetType> <id> <body>`
+
+Write on a comment thread, as the action says. create starts a thread on a project or a card (assetType and id) with a body; on a project it also takes an anchor saying what the comment points at, and the expectedRevision the anchor was placed against, which refuses a project that has changed since so the anchor is placed again against the current timeline. reply adds a message to a thread (commentId, the id of its first message). resolve closes a thread, with an optional note written as a reply in the same step. reopen opens a resolved thread again. Name the people a message addresses in mentions, by the user ids messages carry; they must belong to the account. A message written here is marked as an agent's, so a person's thread stops waiting on a reply once it is answered. Comments are never deleted. Work a thread by replying with what changed and then resolving it. When a comment is unclear, ask in the thread instead of guessing: the latest message is then the agent's, so the thread waits on the person. A thread that names someone else is theirs to answer. Returns the whole thread. Requires the comments:write scope.
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `assetType` | yes | The kind of item the comment is on. |
+| `id` | yes | The item's id. |
+| `body` | yes | The comment text. |
+
+| Option | Purpose |
+| --- | --- |
+| `--mention <userId>` | The people the message names, by user id. They must be members of the account. |
+| `--target <target>` | what a project comment points at |
+| `--at <seconds>` | the moment the comment points at |
+| `--end <seconds>` | the end of the stretch it points at |
+| `--slide <slideId>` | the slide a canvas design comment points at |
+| `--x <fraction>` | the spot or box corner across the picture, 0 to 1 |
+| `--y <fraction>` | the spot or box corner down the picture, 0 to 1 |
+| `--w <fraction>` | the box width as a fraction of the picture |
+| `--h <fraction>` | the box height as a fraction of the picture |
+| `--clip <clipId>` | a clip the comment points at; repeatable |
+| `--track <trackId>` | the track a stretch comment points at |
+| `--revision <n>` | A project: the revision the anchor was placed against. A project that has moved on since is refused, so the clips under the anchor are never read from a different timeline. |
+
+### `contenthero comments list <assetType> <id>`
+
+Read the comment threads on one project or card, a page at a time. Open threads by default; status asks for resolved or all. A thread is its first message and every reply, each message showing who wrote it and whether an agent did. needsReply is true when the latest message is a person's and nobody has answered it. A comment on a project points at something: a spot or box on the picture at a moment, the clips it touches, or a stretch of one track. Each thread gives the clips its anchor covered when it was placed and the clips it covers in the project as saved now, so a clip that has moved or left shows in only one of the two. A project's threads come in timeline order and can be narrowed to a stretch of seconds or to one slide; a card's come newest first. An agent works the open threads that need a reply and are addressed to no one: addressedTo lists the people the latest person's message names, and a thread that names someone belongs to that person, so it is read and reported but left to them. Pass the id of a thread's first message wherever a comment is named. Reading a project's comments requires the editor:read scope; a card's needs none.
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `assetType` | yes | The kind of item whose threads to read. |
+| `id` | yes | The item's id. |
+
+| Option | Purpose |
+| --- | --- |
+| `--status <status>` | Which threads: open, resolved, or all. Default open. |
+| `--needs-reply` | Only threads that wait for a reply (true), or only those that do not (false). |
+| `--mentions-me` | Only threads in which a message names the caller. |
+| `--from-sec <seconds>` | A project: only threads pointing at or after this second of the timeline. |
+| `--to-sec <seconds>` | A project: only threads pointing at or before this second of the timeline. |
+| `--slide <slideId>` | A canvas design: only threads on this slide. |
+| `--limit <n>` | how many to return |
+| `--cursor <cursor>` | the previous page's cursor |
+| `--sort <field>` | the field to sort by |
+| `--order <order>` | the sort direction |
+
+### `contenthero comments reopen <commentId>`
+
+Open a resolved comment thread again.
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `commentId` | yes | For reply, resolve and reopen: the id of the thread, which is the id of its first message. |
+
+### `contenthero comments reply <commentId> <body>`
+
+Reply to a comment thread, by the id of its first message.
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `commentId` | yes | For reply, resolve and reopen: the id of the thread, which is the id of its first message. |
+| `body` | yes | The comment text. |
+
+| Option | Purpose |
+| --- | --- |
+| `--mention <userId>` | The people the message names, by user id. They must be members of the account. |
+
+### `contenthero comments resolve <commentId>`
+
+Resolve a comment thread, with an optional closing note written as a reply.
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `commentId` | yes | For reply, resolve and reopen: the id of the thread, which is the id of its first message. |
+
+| Option | Purpose |
+| --- | --- |
+| `--note <text>` | A closing note, written as a reply in the same step. |
 
 ## `config`
 
@@ -611,6 +696,18 @@ Export a project to a file: video, stills, documents, and for an editor project 
 | `--timecodes` | transcripts only: start each paragraph with its timecode |
 | `--wait` | poll until the export finishes and print the URL |
 | `--timeout <ms>` | max wait when --wait (default 600000) |
+
+### `contenthero export delete <exportId>`
+
+PERMANENTLY delete one export and its file, irreversible; the project is unchanged (requires editor:write)
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `exportId` | yes | the export id |
+
+| Option | Purpose |
+| --- | --- |
+| `--yes` | confirm the irreversible permanent delete |
 
 ### `contenthero export get <exportId>`
 
@@ -1026,7 +1123,7 @@ Publish a card's posts NOW (requires publish:write; pushes to live socials)
 
 ### `contenthero project apply <projectId>`
 
-Edit a video timeline with a batch of operations, the same ones every ContentHero agent uses, applied by the server and shown in the open editor at once. Each operation is an object with an `op` name and its fields. get_schema kind 'timeline' lists every operation with its shape and the rules they all follow; read an operation in full by its name before using one you have not read, and build a clip from its type's example there. A code clip imports project modules, which an operation sets or copies from another of your projects. Read clip, track and transition ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result reports each operation, with what the compiler found in any code an operation wrote, and what the edit left in the project that may not render as intended, clip by clip. Prefer an edit the person can review and turn back over one that cannot be reversed, and make a destructive one only when they asked for it. A clip's length on the timeline follows its source and its speed: change its speed, not its length. Project settings change with update_project. expectedRevision is the project revision you last read, and it means the same on update_project, update_timeline and update_canvas. An edit built on an older revision still applies when no change since touched what it touches. When one did, nothing is written and the answer is a conflict naming the current revision and what overlapped: read the project again and redo the edit. Omit it to apply to the project as it is. Every edit can be undone, and each returns the new revision. A retry that repeats the same operation id returns the revision already committed and never applies the batch twice. Requires the editor:write scope.
+Edit a video timeline with a batch of operations, the same ones every ContentHero agent uses, applied by the server and shown in the open editor at once. Each operation is an object with an `op` name and its fields. get_schema kind 'timeline' lists every operation with its shape and the rules they all follow; read an operation in full by its name before using one you have not read, and build a clip from its type's example there. A code clip imports project modules, which an operation sets or copies from another of your projects. Read clip, track and transition ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result reports each operation, with what the compiler found in any code an operation wrote, and what the edit left in the project that may not render as intended, clip by clip. Prefer an edit the person can review and turn back over one that cannot be reversed, and make a destructive one only when they asked for it. With linkage on, deleting a main-track clip also deletes every clip on a linked track that starts inside it, whatever its length; a delete's withLinked: false leaves those clips, and every delete's result names each clip it removed beyond the ones it names. dryRun applies the batch without saving it and answers what it would do, side effects included. A clip's length on the timeline follows its source and its speed: change its speed, not its length. Project settings change with update_project. expectedRevision is the project revision you last read, and it means the same on update_project, update_timeline and update_canvas. An edit built on an older revision still applies when no change since touched what it touches. When one did, nothing is written and the answer is a conflict naming the current revision and what overlapped: read the project again and redo the edit. Omit it to apply to the project as it is. Every edit can be undone, and each returns the new revision. A retry that repeats the same operation id returns the revision already committed and never applies the batch twice. Requires the editor:write scope.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1038,6 +1135,7 @@ Edit a video timeline with a batch of operations, the same ones every ContentHer
 | `--ops-file <path>` | read the ops JSON array from a file |
 | `--intent <text>` | a short description of the edit (for attribution) |
 | `--expected-revision <n>` | The project revision you last read, from get_project or the last edit. An older one still applies when nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and what overlapped. Omit to apply to the project as it is. |
+| `--dry-run` | Apply the operations without saving them: the answer reports what the batch would do, each operation as it would apply or be refused and every clip a delete would remove beyond the ones it names, and the project is left unchanged. |
 
 ### `contenthero project create`
 
@@ -1289,6 +1387,7 @@ Create a space. --duplicate-from copies another space's STAGES, never its cards
 | Option | Purpose |
 | --- | --- |
 | `--cover <url>` | cover image URL for the space tile |
+| `--cover-crop <json>` | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. Given as JSON. |
 | `--duplicate-from <id>` | copy this space's stages into the new one |
 
 ### `contenthero space delete <id>`
@@ -1334,6 +1433,7 @@ Rename a space or change its cover. A PATCH: a flag you omit leaves that field a
 | `--name <text>` | a new name |
 | `--cover <url>` | a new cover image URL |
 | `--no-cover` | remove the cover entirely (and its framing) |
+| `--cover-crop <json>` | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. Given as JSON. |
 
 ## `stage`
 
@@ -1413,7 +1513,7 @@ Show where background jobs are; blocks until they finish unless --no-wait
 
 ### `contenthero style-library create <name>`
 
-Create a style library on this account, and publish its first version when modules are sent. A style library is shared code, not a CSS style. Its modules come from `modules` sent inline, from `fromProject` (modules of one project, read from its saved state, with imports between them rewritten to the library's own), or both; a name sent by both is refused. A library module may import the sandbox's modules and its own library's modules, never a project module. The name is fixed once created, because the code of every clip that imports the library names it. Publishing runs the same checks as saving a project module: code that does not compile, an import it cannot resolve, or a module that reads something another module does not provide is refused with the reason.
+Create a style library on this account, and publish its first version when modules are sent. A style library is shared code, not a CSS style. Its modules come from `modules` sent inline, from `fromProject` (modules of one project, read from its saved state, with imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version provides to a project beyond its code: each entry names a module and one of its named exports, and is a placeable clip or a transition, checked at publish like the modules. A library module may import the sandbox's modules and its own library's modules, never a project module. The name is fixed once created, because the code of every clip that imports the library names it. Publishing runs the same checks as saving a project module: code that does not compile, an import it cannot resolve, or a module that reads something another module does not provide is refused with the reason.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1423,45 +1523,48 @@ Create a style library on this account, and publish its first version when modul
 | --- | --- |
 | `--description <text>` | What the style library is for. |
 | `--notes <text>` | What this version changes. |
+| `--elements <file>` | The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them. |
 | `--module <name=file>` | a module by name, its whole code read from a file; repeatable |
 | `--from-project <projectId>` | Modules of one project: \{ projectId, modules, revision \}. The revision guards against a project that changed. |
 | `--project-module <name>` | a module of --from-project to publish; repeatable |
 | `--project-revision <n>` | the revision of --from-project the modules are read at |
 
-### `contenthero style-library get <name>`
+### `contenthero style-library get <styleLibraryId>`
 
-Read one style library by name: its description and every published version with its notes, newest first. With a version, read that version's modules instead, each by name with its code. A published version never changes. A project uses a library only after set_style_library pins a version in it.
+Read one style library, named by its id, its short id or its name: its description, the published versions with their notes (newest first), the projects pinning it, and one version (the newest, or version) as a manifest: each module with its size and the names it exports, and the elements the version provides. No code is sent until module names one module of that version, which comes back whole. A published version never changes. A project uses a library only after set_style_library pins a version in it.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `name` | yes | The style library name. |
+| `styleLibraryId` | yes | The style library's id, short id or name, from list_style_libraries. |
 
 | Option | Purpose |
 | --- | --- |
-| `--at-version <n>` | The version to read, with each module's code. |
+| `--at-version <n>` | The version to read. The newest when absent. |
+| `--module <name>` | A module of that version to read with its code. Absent sends no code: the version's manifest and what each module exports. |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 
 ### `contenthero style-library list`
 
-List the style libraries on this account. A style library is shared code that projects pin and import: components, design tokens, motion and sound cues, never a CSS style. Each entry gives its name, description, latest version and when it was last updated. Archived libraries are left out unless archived is true. Returns a page at a time; pass the answer's cursor for the next.
+List the style libraries on this account, and ContentHero's own, which every account can read and pin. A style library is shared code that projects pin and import: components, design tokens, motion and sound cues, never a CSS style. Each entry gives its name, scope (account or system), description, latest version and when it was last updated. Archived libraries are left out unless archived is true. Scope narrows the list to one kind. Returns a page at a time; pass the answer's cursor for the next.
 
 | Option | Purpose |
 | --- | --- |
 | `--archived` | Only archived style libraries. |
 | `--search <text>` | Search style library names. |
+| `--scope <scope>` | Only this account's own style libraries (account) or only ContentHero's (system). Both when absent. |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 | `--sort <field>` | the field to sort by |
 | `--order <order>` | the sort direction |
 
-### `contenthero style-library update <name>`
+### `contenthero style-library update <styleLibraryId>`
 
-Publish the next version of a style library, edit its description, or both. A published version never changes: publishing adds one, and `notes` says what changed. Send modules inline (`code`, `edits` against `baseVersion`, or `null` to drop a module), from a project with `fromProject`, or both. A project that pins an earlier version is untouched until its own set_style_library moves it. Archive a style library with the archive tool, never by deleting: its versions are kept so every project that pins one still renders.
+Publish the next version of a style library, edit its description, or both. A published version never changes: publishing adds one, and `notes` says what changed. Send modules inline (`code`, `edits` against `baseVersion`, or `null` to drop a module), from a project with `fromProject`, or both. Send `elements` to declare what the version provides: absent keeps the elements of the base version, a list replaces them, an empty list clears them. A project that pins an earlier version is untouched until its own set_style_library moves it. Archive a style library with the archive tool, never by deleting: its versions are kept so every project that pins one still renders.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `name` | yes | The style library name. |
+| `styleLibraryId` | yes | The style library's id, short id or name, from list_style_libraries. |
 
 | Option | Purpose |
 | --- | --- |
@@ -1471,6 +1574,7 @@ Publish the next version of a style library, edit its description, or both. A pu
 | `--edits <name=file>` | a module's edits against --base-version, read from a JSON file; repeatable |
 | `--drop-module <name>` | a module to drop; repeatable |
 | `--notes <text>` | What this version changes. |
+| `--elements <file>` | The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them. |
 | `--module <name=file>` | a module by name, its whole code read from a file; repeatable |
 | `--from-project <projectId>` | Modules of one project: \{ projectId, modules, revision \}. The revision guards against a project that changed. |
 | `--project-module <name>` | a module of --from-project to publish; repeatable |
@@ -1560,13 +1664,18 @@ Get one template, with its code and controls
 | --- | --- | --- |
 | `id` | yes | template id |
 
+| Option | Purpose |
+| --- | --- |
+| `--project <projectId>` | A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one. |
+
 ### `contenthero template list`
 
 List ContentHero's templates and your own, without their code
 
 | Option | Purpose |
 | --- | --- |
-| `--scope <scope>` | system \| user \| all (default all) |
+| `--scope <scope>` | system \| user \| style \| all (default all); style needs --project |
+| `--project <projectId>` | A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one. |
 | `--kind <kind>` | code \| shape \| emoji \| logo (logos are listed only with this) |
 | `--category <category>` | only this category; repeatable |
 | `--search <text>` | every word, in any order, in the name or the tags; for logos, also in a logo's other names, best match first |
@@ -1721,6 +1830,7 @@ See what the user is looking at, and see or hear your own work (requires context
 | `--layout <layout>` | 'frames' returns each frame as its own image; 'sheets' tiles them into contact sheets, an edit's frames numbered and a source's labeled with its second under each tile (omit to choose by how many fit one response) |
 | `--sound` | hear and measure sound: your edit's range mixed as an export mixes it, instead of its picture, by --from-frame and --to-frame; or a source's window as it is, by --from-sec and --to-sec, beside any frames asked for |
 | `--video` | watch the range play with its sound, to judge motion, timing, transitions and pacing; a terminal cannot take video, so it returns frames across the range and the sound measured. Takes --from-frame and --to-frame, or a source's window |
+| `--comment <id>` | See a comment thread, by the id list_comments reports: its text beside the frames it points at, with the commented spot drawn on them (a pin for a point, an outline for an area, the clips it names highlighted). The anchor chooses the frames, so name none. Takes projectId, width and live; renderId, page and wait read frames still rendering. A thread on a project someone else owns is read as text only. |
 | `--render-id <id>` | read a render already started, by the renderId it returned |
 | `--page <n>` | which page of the render, or of a source's frames, to read, starting at 1 |
 | `--wait <seconds>` | how long to wait for results before answering; what is not ready is read later with --render-id |

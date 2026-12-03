@@ -63,6 +63,10 @@ Create a space: a new planner board with its own stages. duplicateFrom copies an
 The space name.
 </ParamField>
 
+<ParamField body name="coverCrop" type="object or null">
+How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone.
+</ParamField>
+
 <ParamField body name="coverUrl" type="string">
 A cover image URL for the space tile.
 </ParamField>
@@ -79,6 +83,10 @@ Rename a space or change its cover. This is a PATCH: a field you omit is left al
 
 <ParamField body name="spaceId" type="string" required>
 The space id to update. Either its short id or its UUID.
+</ParamField>
+
+<ParamField body name="coverCrop" type="object or null">
+How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone.
 </ParamField>
 
 <ParamField body name="coverUrl" type="string">
@@ -285,6 +293,10 @@ Place it immediately before this item of the same list.
 What kind of content the card holds, in a word.
 </ParamField>
 
+<ParamField body name="coverCrop" type="object or null">
+How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone.
+</ParamField>
+
 <ParamField body name="coverOutputId" type="string">
 A media token (short id, output id or first 8 characters, optionally with "-N") for the cover, resolved to its URL. Use this or coverUrl.
 </ParamField>
@@ -341,6 +353,10 @@ Update several cards at once. Fields that describe ONE card (title, notes, cover
 
 <ParamField body name="contentType" type="string">
 What kind of content the card holds, in a word. An empty string clears it.
+</ParamField>
+
+<ParamField body name="coverCrop" type="object or null">
+How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone.
 </ParamField>
 
 <ParamField body name="coverOutputId" type="string">

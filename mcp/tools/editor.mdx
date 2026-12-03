@@ -5,7 +5,7 @@ description: "Projects, their timelines and canvases, the templates you place on
 
 {/* GENERATED FILE from the ContentHero tool contract. Do not edit by hand. */}
 
-Projects, their timelines and canvases, the templates you place on them, the style libraries they pin, and exports. 28 tools.
+Projects, their timelines and canvases, the templates you place on them, the style libraries they pin, and exports. 29 tools.
 
 Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero.ai` and by the `@contenthero/mcp` npm package. A <Badge>write</Badge> tool changes your account; a <Badge>read</Badge> tool does not.
 
@@ -166,7 +166,7 @@ A pixel height, given with width.
 </ParamField>
 
 <ParamField body name="linkage" type="boolean">
-Video projects only: whether clips on other tracks follow the main track's ripple and are deleted with the main clip they sit on.
+Video projects only: whether clips on the linked tracks follow the main track's ripple, and whether deleting a main-track clip also deletes the clips on those tracks that start inside it. A single delete can leave them with withLinked: false without changing this setting.
 </ParamField>
 
 <ParamField body name="linkedTracks" type="object">
@@ -299,6 +299,20 @@ The previous page's cursor.
 How many to return.
 </ParamField>
 
+### `delete_export`
+
+<Badge>write</Badge>
+
+PERMANENTLY delete one export: its rendered file is removed from storage and its public share page stops working. This is irreversible, and the project itself is unchanged. An export that is still running is refused: wait for it with get_status (kind export) first. You must pass confirm: true to proceed. Requires the editor:write scope.
+
+<ParamField body name="confirm" type="boolean" required>
+Must be true to confirm the irreversible permanent delete.
+</ParamField>
+
+<ParamField body name="exportId" type="string" required>
+The export to permanently delete, from list_exports or export. Either its short id or its UUID.
+</ParamField>
+
 ### `list_project_versions`
 
 <Badge>read</Badge>
@@ -413,7 +427,7 @@ The revision from get_project; rejects with a conflict if a concurrent edit land
 
 <Badge>write</Badge>
 
-Edit a video timeline with a batch of operations, the same ones every ContentHero agent uses, applied by the server and shown in the open editor at once. Each operation is an object with an `op` name and its fields. get_schema kind 'timeline' lists every operation with its shape and the rules they all follow; read an operation in full by its name before using one you have not read, and build a clip from its type's example there. A code clip imports project modules, which an operation sets or copies from another of your projects. Read clip, track and transition ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result reports each operation, with what the compiler found in any code an operation wrote, and what the edit left in the project that may not render as intended, clip by clip. Prefer an edit the person can review and turn back over one that cannot be reversed, and make a destructive one only when they asked for it. A clip's length on the timeline follows its source and its speed: change its speed, not its length. Project settings change with update_project. expectedRevision is the project revision you last read, and it means the same on update_project, update_timeline and update_canvas. An edit built on an older revision still applies when no change since touched what it touches. When one did, nothing is written and the answer is a conflict naming the current revision and what overlapped: read the project again and redo the edit. Omit it to apply to the project as it is. Every edit can be undone, and each returns the new revision. A retry that repeats the same operation id returns the revision already committed and never applies the batch twice. Requires the editor:write scope.
+Edit a video timeline with a batch of operations, the same ones every ContentHero agent uses, applied by the server and shown in the open editor at once. Each operation is an object with an `op` name and its fields. get_schema kind 'timeline' lists every operation with its shape and the rules they all follow; read an operation in full by its name before using one you have not read, and build a clip from its type's example there. A code clip imports project modules, which an operation sets or copies from another of your projects. Read clip, track and transition ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result reports each operation, with what the compiler found in any code an operation wrote, and what the edit left in the project that may not render as intended, clip by clip. Prefer an edit the person can review and turn back over one that cannot be reversed, and make a destructive one only when they asked for it. With linkage on, deleting a main-track clip also deletes every clip on a linked track that starts inside it, whatever its length; a delete's withLinked: false leaves those clips, and every delete's result names each clip it removed beyond the ones it names. dryRun applies the batch without saving it and answers what it would do, side effects included. A clip's length on the timeline follows its source and its speed: change its speed, not its length. Project settings change with update_project. expectedRevision is the project revision you last read, and it means the same on update_project, update_timeline and update_canvas. An edit built on an older revision still applies when no change since touched what it touches. When one did, nothing is written and the answer is a conflict naming the current revision and what overlapped: read the project again and redo the edit. Omit it to apply to the project as it is. Every edit can be undone, and each returns the new revision. A retry that repeats the same operation id returns the revision already committed and never applies the batch twice. Requires the editor:write scope.
 
 <ParamField body name="ops" type="object[]" required>
 The timeline ops to apply, in order.
@@ -425,6 +439,10 @@ The editor project id. Either its short id or its UUID.
 
 <ParamField body name="userIntent" type="string" required>
 A short description of what this edit does (for attribution).
+</ParamField>
+
+<ParamField body name="dryRun" type="boolean">
+Apply the operations without saving them: the answer reports what the batch would do, each operation as it would apply or be refused and every clip a delete would remove beyond the ones it names, and the project is left unchanged.
 </ParamField>
 
 <ParamField body name="expectedRevision" type="integer">
@@ -515,7 +533,7 @@ With mediaId: where in the recording the window begins, in the recording's secon
 
 <Badge>read</Badge>
 
-List the templates you can place: ContentHero's and the user's own (the editor's Elements panel), without their code, a page at a time. Each is code, a shape, an animated emoji or a logo, with its category, version and default size. Logos are listed only with kind logo, and search finds one by name or alias across the whole logo library. Place one with an insert_template op in update_timeline or update_canvas, branded with the project's brand kit; a logo's id is its slug; the logo library is a curated set kept in the product, so a brand's own logos are added through update_brand_kit; read one whole with get_template. Requires the editor:read scope.
+List the templates you can place: ContentHero's and the user's own (the editor's Elements panel), without their code, a page at a time. Each is code, a shape, an animated emoji or a logo, with its category, version and default size. Logos are listed only with kind logo, and search finds one by name or alias across the whole logo library. Place one with an insert_template op in update_timeline or update_canvas, branded with the project's brand kit; a logo's id is its slug; the logo library is a curated set kept in the product, so a brand's own logos are added through update_brand_kit; read one whole with get_template. With projectId, the elements of the style libraries come first, as that project sees them (its pinned versions, else each library's newest), each with an id that insert_template places; scope style lists only those. Requires the editor:read scope.
 
 <ParamField body name="archived" type="boolean">
 true lists only archived templates, to restore one with archive.
@@ -537,8 +555,12 @@ Only templates that draw this.
 How many to return.
 </ParamField>
 
-<ParamField body name="scope" type="`system` \| `user` \| `all`">
-system is ContentHero's, user is the user's own; all (the default) is both.
+<ParamField body name="projectId" type="string">
+A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one.
+</ParamField>
+
+<ParamField body name="scope" type="`system` \| `user` \| `style` \| `all`">
+system is ContentHero's, user is the user's own, style is the elements of the style libraries and needs projectId; all (the default) is the stored ones, plus the style elements when projectId is given.
 </ParamField>
 
 <ParamField body name="search" type="string">
@@ -549,10 +571,14 @@ Every word, in any order, in the name or the tags. For logos, also in a logo's o
 
 <Badge>read</Badge>
 
-Read one template whole: its code, props, controls (each prop's control, and the brand value it takes when placed), default size and lineage. Someone else's template is not found. Requires the editor:read scope.
+Read one template whole: its code, props, controls (each prop's control, and the brand value it takes when placed), default size and lineage. Someone else's template is not found. A style element's id names its library and element; with projectId it reads from that project's pinned version, else the library's newest. Requires the editor:read scope.
 
 <ParamField body name="templateId" type="string" required>
 The template id, from list_templates.
+</ParamField>
+
+<ParamField body name="projectId" type="string">
+A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one.
 </ParamField>
 
 ### `create_template`
@@ -749,7 +775,7 @@ The template id.
 
 <Badge>read</Badge>
 
-List the style libraries on this account. A style library is shared code that projects pin and import: components, design tokens, motion and sound cues, never a CSS style. Each entry gives its name, description, latest version and when it was last updated. Archived libraries are left out unless archived is true. Returns a page at a time; pass the answer's cursor for the next.
+List the style libraries on this account, and ContentHero's own, which every account can read and pin. A style library is shared code that projects pin and import: components, design tokens, motion and sound cues, never a CSS style. Each entry gives its name, scope (account or system), description, latest version and when it was last updated. Archived libraries are left out unless archived is true. Scope narrows the list to one kind. Returns a page at a time; pass the answer's cursor for the next.
 
 <ParamField body name="archived" type="boolean">
 Only archived style libraries.
@@ -767,6 +793,10 @@ How many to return.
 The sort direction.
 </ParamField>
 
+<ParamField body name="scope" type="`account` \| `system`">
+Only this account's own style libraries (account) or only ContentHero's (system). Both when absent.
+</ParamField>
+
 <ParamField body name="search" type="string">
 Search style library names.
 </ParamField>
@@ -779,10 +809,10 @@ The field to sort by.
 
 <Badge>read</Badge>
 
-Read one style library by name: its description and every published version with its notes, newest first. With a version, read that version's modules instead, each by name with its code. A published version never changes. A project uses a library only after set_style_library pins a version in it.
+Read one style library, named by its id, its short id or its name: its description, the published versions with their notes (newest first), the projects pinning it, and one version (the newest, or version) as a manifest: each module with its size and the names it exports, and the elements the version provides. No code is sent until module names one module of that version, which comes back whole. A published version never changes. A project uses a library only after set_style_library pins a version in it.
 
-<ParamField body name="name" type="string" required>
-The style library name.
+<ParamField body name="styleLibraryId" type="string" required>
+The style library's id, short id or name, from list_style_libraries.
 </ParamField>
 
 <ParamField body name="cursor" type="string">
@@ -793,15 +823,19 @@ The previous page's cursor.
 How many to return.
 </ParamField>
 
+<ParamField body name="module" type="string">
+A module of that version to read with its code. Absent sends no code: the version's manifest and what each module exports.
+</ParamField>
+
 <ParamField body name="version" type="integer">
-The version to read, with each module's code.
+The version to read. The newest when absent.
 </ParamField>
 
 ### `create_style_library`
 
 <Badge>write</Badge>
 
-Create a style library on this account, and publish its first version when modules are sent. A style library is shared code, not a CSS style. Its modules come from `modules` sent inline, from `fromProject` (modules of one project, read from its saved state, with imports between them rewritten to the library's own), or both; a name sent by both is refused. A library module may import the sandbox's modules and its own library's modules, never a project module. The name is fixed once created, because the code of every clip that imports the library names it. Publishing runs the same checks as saving a project module: code that does not compile, an import it cannot resolve, or a module that reads something another module does not provide is refused with the reason.
+Create a style library on this account, and publish its first version when modules are sent. A style library is shared code, not a CSS style. Its modules come from `modules` sent inline, from `fromProject` (modules of one project, read from its saved state, with imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version provides to a project beyond its code: each entry names a module and one of its named exports, and is a placeable clip or a transition, checked at publish like the modules. A library module may import the sandbox's modules and its own library's modules, never a project module. The name is fixed once created, because the code of every clip that imports the library names it. Publishing runs the same checks as saving a project module: code that does not compile, an import it cannot resolve, or a module that reads something another module does not provide is refused with the reason.
 
 <ParamField body name="name" type="string" required>
 The style library name.
@@ -809,6 +843,10 @@ The style library name.
 
 <ParamField body name="description" type="string">
 What the style library is for.
+</ParamField>
+
+<ParamField body name="elements" type="value[]">
+The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them.
 </ParamField>
 
 <ParamField body name="fromProject" type="object">
@@ -827,10 +865,10 @@ What this version changes.
 
 <Badge>write</Badge>
 
-Publish the next version of a style library, edit its description, or both. A published version never changes: publishing adds one, and `notes` says what changed. Send modules inline (`code`, `edits` against `baseVersion`, or `null` to drop a module), from a project with `fromProject`, or both. A project that pins an earlier version is untouched until its own set_style_library moves it. Archive a style library with the archive tool, never by deleting: its versions are kept so every project that pins one still renders.
+Publish the next version of a style library, edit its description, or both. A published version never changes: publishing adds one, and `notes` says what changed. Send modules inline (`code`, `edits` against `baseVersion`, or `null` to drop a module), from a project with `fromProject`, or both. Send `elements` to declare what the version provides: absent keeps the elements of the base version, a list replaces them, an empty list clears them. A project that pins an earlier version is untouched until its own set_style_library moves it. Archive a style library with the archive tool, never by deleting: its versions are kept so every project that pins one still renders.
 
-<ParamField body name="name" type="string" required>
-The style library name.
+<ParamField body name="styleLibraryId" type="string" required>
+The style library's id, short id or name, from list_style_libraries.
 </ParamField>
 
 <ParamField body name="baseVersion" type="integer">
@@ -839,6 +877,10 @@ The version the change builds on.
 
 <ParamField body name="description" type="string,null">
 What the style library is for.
+</ParamField>
+
+<ParamField body name="elements" type="value[]">
+The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them.
 </ParamField>
 
 <ParamField body name="fromProject" type="object">

@@ -1,11 +1,11 @@
 ---
 title: "Media"
-description: "The library: browse, search, import, upload and download the media an account owns, and favorite, archive or share any item. import also brings a deck in as a new canvas project."
+description: "The library: browse, search, import, upload and download the media an account owns, favorite, archive or share any item, and read and write comment threads on a project or card. import also brings a deck in as a new canvas project."
 ---
 
 {/* GENERATED FILE from the ContentHero tool contract. Do not edit by hand. */}
 
-The library: browse, search, import, upload and download the media an account owns, and favorite, archive or share any item. import also brings a deck in as a new canvas project. 18 tools.
+The library: browse, search, import, upload and download the media an account owns, favorite, archive or share any item, and read and write comment threads on a project or card. import also brings a deck in as a new canvas project. 20 tools.
 
 Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero.ai` and by the `@contenthero/mcp` npm package. A <Badge>write</Badge> tool changes your account; a <Badge>read</Badge> tool does not.
 
@@ -117,7 +117,7 @@ Link each image's small copy instead of the file itself, where the library keeps
 
 <Badge>write</Badge>
 
-Bring something into your own library or a new project. Pass exactly one source, and what comes back follows it. url: a file address (an image, video or audio file) becomes library media, free; a video page address on a supported site becomes library media too, and spends credits: the most its download may cost is held and it is charged for what arrived. pptxUrl (a PowerPoint or Google Slides file) or canvaDesignId (a Canva design, through the account's Canva connection) becomes a new canvas project with editable layers, free; cardId links it to its card in the same call. Pass getCost to see what an import would spend first: nothing runs and nothing is charged. Imported media is referenced by its outputId in generate_* and on a card via update_card. A media import still running at the end of the call returns pending: wait for it with get_status. A tracked post's video is not imported: analyze_content with kind video downloads it for analysis. Scopes: library:write for a url, editor:write for a project (and planner:write with cardId).
+Bring something into your own library or a new project. Pass exactly one source, and what comes back follows it. url: a file address (an image, video or audio file) becomes a file of your own in the library, as an upload does, free; a video page address on a supported site becomes one too, and spends credits: the most its download may cost is held and it is charged for what arrived. An imported file is named by fileName, or else by the name its source gives the file, and is renamed, described and filed into folders like any upload. pptxUrl (a PowerPoint or Google Slides file) or canvaDesignId (a Canva design, through the account's Canva connection) becomes a new canvas project with editable layers, free; cardId links it to its card in the same call. Pass getCost to see what an import would spend first: nothing runs and nothing is charged. Imported media is referenced by its outputId in generate_* and on a card via update_card. A media import still running at the end of the call returns pending: wait for it with get_status, which answers with the imported file's own media id. A tracked post's video is not imported: analyze_content with kind video downloads it for analysis. Scopes: library:write for a url, editor:write for a project (and planner:write with cardId).
 
 <ParamField body name="canvaDesignId" type="string">
 A Canva design id: imported into a new canvas project through the account's Canva connection (fails with canva_not_connected when it is not linked).
@@ -132,7 +132,7 @@ With url: a MIME override (else taken from the response).
 </ParamField>
 
 <ParamField body name="fileName" type="string">
-With url: a file name (used for its extension).
+With url: the name the file takes in the library, its extension included. Without it, the file takes the name its source gives it.
 </ParamField>
 
 <ParamField body name="getCost" type="boolean">
@@ -391,5 +391,101 @@ Default true. Pass false to stop sharing.
 
 <ParamField body name="title" type="string">
 For media: a title for a set of two or more.
+</ParamField>
+
+### `list_comments`
+
+<Badge>read</Badge>
+
+Read the comment threads on one project or card, a page at a time. Open threads by default; status asks for resolved or all. A thread is its first message and every reply, each message showing who wrote it and whether an agent did. needsReply is true when the latest message is a person's and nobody has answered it. A comment on a project points at something: a spot or box on the picture at a moment, the clips it touches, or a stretch of one track. Each thread gives the clips its anchor covered when it was placed and the clips it covers in the project as saved now, so a clip that has moved or left shows in only one of the two. A project's threads come in timeline order and can be narrowed to a stretch of seconds or to one slide; a card's come newest first. An agent works the open threads that need a reply and are addressed to no one: addressedTo lists the people the latest person's message names, and a thread that names someone belongs to that person, so it is read and reported but left to them. Pass the id of a thread's first message wherever a comment is named. Reading a project's comments requires the editor:read scope; a card's needs none.
+
+<ParamField body name="assetType" type="`project` \| `card`" required>
+The kind of item whose threads to read.
+</ParamField>
+
+<ParamField body name="id" type="string" required>
+The item's id.
+</ParamField>
+
+<ParamField body name="cursor" type="string">
+The previous page's cursor.
+</ParamField>
+
+<ParamField body name="fromSec" type="number">
+A project: only threads pointing at or after this second of the timeline.
+</ParamField>
+
+<ParamField body name="limit" type="integer">
+How many to return.
+</ParamField>
+
+<ParamField body name="mentionsMe" type="boolean">
+Only threads in which a message names the caller.
+</ParamField>
+
+<ParamField body name="needsReply" type="boolean">
+Only threads that wait for a reply (true), or only those that do not (false).
+</ParamField>
+
+<ParamField body name="order" type="`asc` \| `desc`">
+The sort direction.
+</ParamField>
+
+<ParamField body name="slideId" type="string">
+A canvas design: only threads on this slide.
+</ParamField>
+
+<ParamField body name="sort" type="`startSec` \| `createdAt`">
+The field to sort by.
+</ParamField>
+
+<ParamField body name="status" type="`open` \| `resolved` \| `all`">
+Which threads: open, resolved, or all. Default open.
+</ParamField>
+
+<ParamField body name="toSec" type="number">
+A project: only threads pointing at or before this second of the timeline.
+</ParamField>
+
+### `comment`
+
+<Badge>write</Badge>
+
+Write on a comment thread, as the action says. create starts a thread on a project or a card (assetType and id) with a body; on a project it also takes an anchor saying what the comment points at, and the expectedRevision the anchor was placed against, which refuses a project that has changed since so the anchor is placed again against the current timeline. reply adds a message to a thread (commentId, the id of its first message). resolve closes a thread, with an optional note written as a reply in the same step. reopen opens a resolved thread again. Name the people a message addresses in mentions, by the user ids messages carry; they must belong to the account. A message written here is marked as an agent's, so a person's thread stops waiting on a reply once it is answered. Comments are never deleted. Work a thread by replying with what changed and then resolving it. When a comment is unclear, ask in the thread instead of guessing: the latest message is then the agent's, so the thread waits on the person. A thread that names someone else is theirs to answer. Returns the whole thread. Requires the comments:write scope.
+
+<ParamField body name="action" type="`create` \| `reply` \| `resolve` \| `reopen`" required>
+What to do: start a thread, reply to one, resolve one, or reopen one.
+</ParamField>
+
+<ParamField body name="anchor" type="object">
+A project comment points at something. A card comment has no anchor.
+</ParamField>
+
+<ParamField body name="assetType" type="`project` \| `card`">
+The kind of item the comment is on.
+</ParamField>
+
+<ParamField body name="body" type="string">
+The comment text.
+</ParamField>
+
+<ParamField body name="commentId" type="string">
+For reply, resolve and reopen: the id of the thread, which is the id of its first message.
+</ParamField>
+
+<ParamField body name="expectedRevision" type="integer">
+A project: the revision the anchor was placed against. A project that has moved on since is refused, so the clips under the anchor are never read from a different timeline.
+</ParamField>
+
+<ParamField body name="id" type="string">
+The item's id.
+</ParamField>
+
+<ParamField body name="mentions" type="string[]">
+The people the message names, by user id. They must be members of the account.
+</ParamField>
+
+<ParamField body name="note" type="string">
+A closing note, written as a reply in the same step.
 </ParamField>
 

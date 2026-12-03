@@ -44,7 +44,7 @@ A space is a board.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | string | Yes | The space name. |
-| `coverPosition` | object or null |  |  |
+| `coverCrop` | object or null |  | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. |
 | `coverUrl` | string or null |  | A cover image URL for the space tile. |
 | `duplicateFrom` | string |  | Copy this space's stages into the new one. Cards are never copied. |
 
@@ -56,7 +56,7 @@ A space is a board.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `coverPosition` | object or null |  |  |
+| `coverCrop` | object or null |  | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. |
 | `coverUrl` | string or null |  | A new cover image URL. Pass an empty string to remove the cover entirely. |
 | `name` | string |  | A new name. |
 
@@ -186,8 +186,8 @@ A card is the unit of work: its title, notes and cover, the posts that publish i
 | `assets` | object[] |  | The assets to attach on creation, in order. |
 | `beforeId` | string |  | Place it immediately before this item of the same list. |
 | `contentType` | string or null |  | What kind of content the card holds, in a word. |
+| `coverCrop` | object or null |  | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. |
 | `coverOutputId` | string or null |  | A media token (short id, output id or first 8 characters, optionally with "-N") for the cover, resolved to its URL. Use this or coverUrl. |
-| `coverPosition` | object or null |  |  |
 | `coverUrl` | string or null |  | Public URL for the post cover (the card thumbnail). |
 | `notes` | string or null |  | Working notes on the card. Plain text or markdown; tables render here. No emojis. |
 | `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
@@ -210,8 +210,8 @@ A card is the unit of work: its title, notes and cover, the posts that publish i
 | `blogSlug` | string or null |  | The slug the card's blog post publishes under, when the address is already chosen. Lowercase words joined by single hyphens, at most 60 characters. When set, it is used instead of one written for the post. null clears it. |
 | `cardIds` | string[] |  | Update several cards at once. Fields that describe ONE card (title, notes, cover) still require exactly one. |
 | `contentType` | string or null |  | What kind of content the card holds, in a word. An empty string clears it. |
+| `coverCrop` | object or null |  | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. |
 | `coverOutputId` | string or null |  | A media token (short id, output id or first 8 characters, optionally with "-N") for the cover, resolved to its URL. |
-| `coverPosition` | object or null |  |  |
 | `coverUrl` | string or null |  | Public URL for the post cover. |
 | `expectedRevision` | integer |  | REQUIRED when writing notes: the revision get_card reported for this card. A card's notes have four independent writers, each reading the whole document and writing it back, so without this the last writer silently erases the others and still gets a success. If the card changed since you read it, the call fails with a conflict carrying the current notes and revision: merge onto those and retry with the revision they came with. Never guess it or add one to it, because it only advances when notes actually change. |
 | `isFavorite` | boolean |  | Favorite or unfavorite the card. |
