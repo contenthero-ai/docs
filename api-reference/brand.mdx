@@ -18,7 +18,7 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 | `GET` | `/brand-kits/{brandKitId}` | None | Read one brand kit three ways: `detail=summary` (every section, no bodies), selected sections (`keys`, `roles`, `tabs`), or the whole kit. |
 | `PATCH` | `/brand-kits/{brandKitId}` | `brand:write` | Update a kit: section content, media, colors, typography and linked accounts. |
 | `POST` | `/brand-kits/{brandKitId}/duplicate` | `brand:write` | Copy a brand kit with its sections and media. The plan's kit cap applies to the copy. |
-| `POST` | `/brand-kits/{brandKitId}/extract` | `brand:write` | Re-run a kit's import: visual extraction from its first website and the analysis of every source. Only empty sections are written. |
+| `POST` | `/brand-kits/{brandKitId}/extract` | `brand:write` | Refresh every website and own readable account. Empty fields fill, differing filled fields become suggestions, and logos append. Returns immediately; 409 while running. |
 
 <AccordionGroup>
 
@@ -52,7 +52,7 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 | `sections` | object[] |  | Section content, each \{ key, body \} to fill a starter section, or \{ sectionName, tab, body? \} to add your own. |
 | `sourceType` | string |  | Where the kit came from: url, manual or pdf. |
 | `typography` | object |  | The kit's fonts, \{ titleFont?, bodyFont? \}. |
-| `websiteUrls` | string[] |  | The brand's websites, primary first. The first gives the logos, colors and fonts; every one feeds the analysis. |
+| `websiteUrls` | string[] |  | The brand's websites, primary first. The first supplies colors and fonts; every website supplies logos, assets and analysis evidence. |
 
 </Accordion>
 
@@ -82,12 +82,13 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 | `beforeId` | string |  | Place it immediately before this item of the same list. |
 | `brandAccounts` | value[] |  | The brand's own profiles, linked to this kit as its brand side. Each entry is one of your tracked accounts, by its id or short id, its profile link, its handle, or the platform's own id for it, or \{ platform?, handleOrUrl \} to ADD one and start ingesting it. REPLACES the list; [] clears it. |
 | `brandColors` | object[] |  | The kit's palette, each \{ hex, name?, role? \}. REPLACES the list; [] clears it. |
-| `extract` | boolean |  | Re-run this kit's import from its websites and own accounts. Returns immediately; poll analysisStatus and extractionStatus. |
+| `extract` | boolean |  | Refresh from every website and own readable account. Empty fields fill, differing filled fields become suggestions, and logos append. Returns immediately; 409 while running. Poll analysisStatus and extractionStatus. |
 | `inspirationAccounts` | value[] |  | Competitor/creator profiles they watch. Same entry shape as brandAccounts. REPLACES the list; [] clears it. |
 | `isDefault` | boolean |  | Make this the default kit, un-defaulting every other. |
 | `logos` | object[] |  | The kit's logos, each \{ url \| outputId, name?, isPrimary?, isDisplay?, layout?: horizontal\|stacked\|icon\|wordmark, colorMode?: full_color\|light\|dark\|grayscale \}. REPLACES the list; [] clears it. Exactly one ends up primary (the kit's cover); name none and the first wins. |
 | `name` | string |  | Rename the kit. This is the label in the UI, not the business name. |
 | `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
+| `resolveSuggestions` | object[] |  | Resolve suggestions in order. Each decision compares against the current value at request time; a concurrent change returns 409 with the current value. Earlier decisions remain resolved if a later one fails. |
 | `sections` | object[] |  | Section writes: only the sections you change, all or nothing. \{ key, body, expectedVersion \} edits one; \{ sectionName, tab, body? \} adds one. |
 | `typography` | object or null |  | The kit's fonts, \{ titleFont?, bodyFont? \}. MERGES: a font left out keeps its value; null clears both. |
 | `websiteUrls` | string[] |  | The brand's websites, primary first. REPLACES the list; [] clears it. Stored only: pass extract to import from them. |

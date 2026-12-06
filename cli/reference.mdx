@@ -269,7 +269,7 @@ Create a brand kit: empty, imported from its websites and accounts, or as a copy
 
 ### `contenthero brand-kit extract <id>`
 
-Re-run a kit's import from its websites and own accounts (returns immediately)
+Refresh sources: empty fields fill, differences become suggestions, logos append; 409 while running
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -378,6 +378,7 @@ Update a brand kit: section content, colors and fonts, media and accounts, and i
 | --- | --- |
 | `--name <text>` |  |
 | `--website-url <url>` | one of the brand's websites. Repeatable; the first is the primary site. Replaces the list |
+| `--resolve-suggestions <json>` | ordered decisions as JSON: [\{ id, action: approve\|reject, value? \}]; value edits an approval |
 | `--default` | make this the default brand kit, un-defaulting every other |
 | `--sections <json>` | section writes as JSON, only the sections you change, all or nothing: [\{ key, body, expectedVersion \}] edits one (or revertTo, sectionName, width; afterId, beforeId or position moves it in its tab); [\{ sectionName, tab, body? \}] adds one |
 | `--brand-account <ref>` | the brand's own profile, linked to this kit as its brand side: a tracked account by any reference, or a profile url / platform:handle to ADD one. Repeatable. REPLACES the list |
