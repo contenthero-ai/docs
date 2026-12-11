@@ -231,9 +231,11 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `format` | string |  | Output format, one get_schema kind 'export' lists. Defaults to 'mp4'. |
 | `frame` | integer |  | Editor still (png/jpg) only: which timeline frame to render. Clamped to the composition length. Defaults 0. Use the playhead frame from view to render exactly the frame the user is viewing. |
+| `getCost` | boolean |  | Video, sound, picture (png, jpg) and document (pdf, pptx) exports only: run nothing and answer what this export would cost on each: the computer (free, about how long, or why it cannot take it now) and the cloud (credits, about how long). |
 | `loudness` | number or string |  | Rendered exports (video and sound) only: this export's loudness, in place of the project's own (get_project reads it). Omitted, the project's. |
 | `maxCharsPerLine` | integer |  | Subtitles (srt, vtt) only: the longest a line may be, 20 to 80 characters. Defaults 42. |
 | `maxLinesPerCard` | integer |  | Subtitles (srt, vtt) only: lines per subtitle card, 1 to 4. Defaults 2. |
+| `placement` | `device` \| `cloud` |  | Video, sound, picture (png, jpg) and document (pdf, pptx) exports only: where it renders. 'device' (the default) is the user's own computer, which is free; if it cannot take the export now, the call returns at once with the reason and what the cloud would cost, and renders nothing. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees. |
 | `quality` | `low` \| `recommended` \| `high` |  | mp4 ONLY: video bitrate. Meaningless for a still, which has no duration to spread bits over. Defaults recommended. |
 | `resolution` | `480p` \| `720p` \| `1080p` \| `2k` \| `4k` |  | Output resolution, for EVERY format including stills. Defaults '720p' for an editor mp4 and the project's NATIVE size for a still or canvas mp4, in both cases clamped to your plan. 1080p and above are plan-gated: NAMING one above your plan is a 403, omitting one clamps instead. |
 | `showSpeakers` | boolean |  | Subtitles (srt, vtt) only: name who speaks, when the captions hold more than one speaker. Defaults false. |

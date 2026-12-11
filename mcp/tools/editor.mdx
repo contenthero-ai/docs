@@ -225,7 +225,7 @@ The project id to permanently delete. Either its short id or its UUID.
 
 <Badge>write</Badge>
 
-Export (render) a project's saved composition to a downloadable file the user KEEPS: a permanent deliverable that counts against the user's storage. To preview or verify a frame or slide while editing, do NOT export; use view with render (ephemeral, stored nowhere). The formats, what each makes and the options each takes are listed by get_schema kind 'export'; read it before choosing one. format 'mp4' works for both editor and canvas (a video render; may take a while). 'png' / 'jpg' work for both project types too: a canvas project renders one image per slide (multiple slides come back as a zip), while an editor project renders a single composited frame of the timeline (pick which frame with `frame`; defaults to frame 0). Canvas projects additionally support 'pdf' and 'pptx'. An editor project also exports its sound (mp3, aac, wav), its subtitles (srt, vtt) and its transcript (txt, docx, rtf, md, html). Resolution and watermark apply to every picture format: a free account never exports above 720p and never removes the watermark. `quality` is mp4 only. Returns the download URL when the export finishes in time, otherwise an exportId: wait for it with get_status (kind export), then read its file with get_export. Requires the editor:write scope.
+Export (render) a project's saved composition to a downloadable file the user KEEPS: a permanent deliverable that counts against the user's storage. To preview or verify a frame or slide while editing, do NOT export; use view with render (ephemeral, stored nowhere). The formats, what each makes and the options each takes are listed by get_schema kind 'export'; read it before choosing one. format 'mp4' works for both editor and canvas (a video render; may take a while). 'png' / 'jpg' work for both project types too: a canvas project renders one image per slide (multiple slides come back as a zip), while an editor project renders a single composited frame of the timeline (pick which frame with `frame`; defaults to frame 0). Canvas projects additionally support 'pdf' and 'pptx'. An editor project also exports its sound (mp3, aac, wav), its subtitles (srt, vtt) and its transcript (txt, docx, rtf, md, html). Resolution and watermark apply to every picture format: a free account never exports above 720p and never removes the watermark. `quality` is mp4 only. A video or sound export renders on the user's own computer by default, which is free. A cloud export spends credits: use it only when that computer cannot take the export, ask the user first, and name it with placement. A computer that cannot take the export returns at once with the reason and the cloud's cost, and nothing renders or is spent; pass getCost to read both costs first. Returns the download URL when the export finishes in time, otherwise an exportId: wait for it with get_status (kind export), then read its file with get_export. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
 The project to export. Either its short id or its UUID.
@@ -239,6 +239,10 @@ Output format, one get_schema kind 'export' lists. Defaults to 'mp4'.
 Editor still (png/jpg) only: which timeline frame to render. Clamped to the composition length. Defaults 0. Use the playhead frame from view to render exactly the frame the user is viewing.
 </ParamField>
 
+<ParamField body name="getCost" type="boolean">
+Video, sound, picture (png, jpg) and document (pdf, pptx) exports only: run nothing and answer what this export would cost on each: the computer (free, about how long, or why it cannot take it now) and the cloud (credits, about how long).
+</ParamField>
+
 <ParamField body name="loudness" type="number or string">
 Rendered exports (video and sound) only: this export's loudness, in place of the project's own (get_project reads it). Omitted, the project's.
 </ParamField>
@@ -249,6 +253,10 @@ Subtitles (srt, vtt) only: the longest a line may be, 20 to 80 characters. Defau
 
 <ParamField body name="maxLinesPerCard" type="integer">
 Subtitles (srt, vtt) only: lines per subtitle card, 1 to 4. Defaults 2.
+</ParamField>
+
+<ParamField body name="placement" type="`device` \| `cloud`">
+Video, sound, picture (png, jpg) and document (pdf, pptx) exports only: where it renders. 'device' (the default) is the user's own computer, which is free; if it cannot take the export now, the call returns at once with the reason and what the cloud would cost, and renders nothing. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees.
 </ParamField>
 
 <ParamField body name="quality" type="`low` \| `recommended` \| `high`">
