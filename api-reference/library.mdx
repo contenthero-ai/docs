@@ -18,7 +18,7 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 | `GET` | `/media/uploads/{outputId}/parts` | `library:write` | List the parts of a multipart upload the store already holds. |
 | `POST` | `/media/uploads/{outputId}/complete` | `library:write` | Finish an upload once its bytes are sent. Idempotent: completing twice answers the same media. |
 | `DELETE` | `/media/uploads/{outputId}` | `library:write` | Abort an upload that has not completed. A completed upload is refused: delete the media instead. |
-| `POST` | `/media/imports` | `library:write` | Import a file from a public https URL as library media. Asynchronous: poll `GET /status/{id}` with the returned id. |
+| `POST` | `/media/imports` | `library:write` | Import into the library: a file from a public https URL, or a file or folder on the person's own computer from a folder they allowed in the app. Asynchronous: poll `GET /status/{id}` with the returned id (kind `add` for a path). |
 
 <AccordionGroup>
 
@@ -60,10 +60,13 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `url` | string | Yes | A public https address: a file, imported free into the library, or a video page on a supported site, whose video is downloaded into the library and spends. |
+| `computer` | string |  | With localPath or localRef: the name of the computer, needed when more than one has the app open. |
 | `contentType` | string |  | With url: a MIME override (else taken from the response). |
 | `fileName` | string |  | With url: the name the file takes in the library, its extension included. Without it, the file takes the name its source gives it. |
-| `getCost` | boolean |  | Return what this import would spend instead of importing (nothing runs, nothing is charged). 0 for a file address or a project. |
+| `getCost` | boolean |  | Return what this import would spend instead of importing (nothing runs, nothing is charged). 0 for a file address, a project or a path on the computer. With localPath or localRef it also answers how many files and how much storage the add would use. |
+| `localPath` | string |  | A file or folder on the user's computer, added to the library while the file stays on the computer, through the ContentHero app. The app asks the person before it opens a folder they have not allowed yet; a path they decline is refused. The app must be open. |
+| `localRef` | string |  | A file or folder the user shared with agents, named by the ref list_media gave for it with source computer: added like localPath, while the file stays on the computer. A ref is good for a day and only on the computer that gave it. |
+| `url` | string |  | A public https address: a file, imported free into the library, or a video page on a supported site, whose video is downloaded into the library and spends. |
 
 </Accordion>
 

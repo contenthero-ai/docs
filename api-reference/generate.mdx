@@ -163,7 +163,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Method | Path | Scope | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/media` | None | List the files in your library, or the stock catalog with `source=stock`, a page at a time. |
+| `GET` | `/media` | Varies: Listing the files of a computer with `source=computer` needs `library:write`; every other source needs none. | List the files in your library, or the stock catalog with `source=stock`, a page at a time. |
 | `GET` | `/media/{token}` | None | One media item in detail, by its short id or full id (a generation adds `-N` for one variation). |
 | `PATCH` | `/media/{token}` | `library:write` | Rename or describe a stored file you own. A generated output or a stock item has nothing to set and is refused. |
 | `GET` | `/media/search` | None | Semantic search over your library (creations, uploads, licensed stock, brand assets), ranked, with matched scene timestamps. |
@@ -180,17 +180,20 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | --- | --- | --- | --- |
 | `archived` | boolean |  | Only archived files. |
 | `collection` | `photos` \| `videos` \| `gifs` \| `stickers` \| `sounds` |  | Stock only, and required with it. Which part of the stock catalog to read: 'photos', 'videos', 'gifs', 'stickers' or 'sounds'. |
+| `computer` | string |  | Computer only: the name of the computer, needed when more than one has the app open. |
 | `contentType` | string[] |  | Only these media types. |
 | `cursor` | string |  | The previous page's cursor. |
 | `favorited` | boolean |  | Only favorited files. |
+| `folder` | string |  | Computer only. The ref of a listed folder, to read what is inside it. With neither folder nor path, the folders the user shared are listed. A ref is good for a day and only on the computer that gave it. Never with path. |
 | `limit` | integer |  | How many to return. |
 | `order` | `asc` \| `desc` |  | The sort direction. |
 | `orientation` | `landscape` \| `portrait` \| `square` |  | Stock photos and videos only. Narrow the results to one shape: 'landscape', 'portrait' or 'square'. Omit it to read every shape. |
 | `origin` | `creation` \| `sheet` \| `look` |  | Creations only. Narrow to one kind of generation: 'creation' (normal generations), 'sheet' (reference sheets), or 'look'. The same word an item's origin says. Omit to list all. |
+| `path` | string |  | Computer only. A folder on the user's computer, named by its path, to read what is inside it; the home folder may be written as ~. The app asks the person the first time an agent names a folder they have not allowed: they may allow it once, always, or decline, and a folder they allowed can be browsed further by the refs it returns. There is no search across the disk: name the folder. Never with folder. |
 | `query` | string |  | Stock only. Describe what to find. Omit it to read the collection's featured items. |
 | `smallCopies` | boolean |  | Link each image's small copy instead of the file itself, where the library keeps one: for drawing images small, as code that shows many at once does. Never for downloading or delivering a file, or showing it large. |
-| `sort` | `createdAt` \| `fileName` \| `sizeBytes` |  | The field to sort by. |
-| `source` | `all` \| `creations` \| `uploads` \| `exports` \| `stock` |  | Which media to read: 'all' (the default, every file the account keeps), 'creations' (studio generations), 'uploads' (files the user uploaded), 'exports' (renders of their projects), or 'stock' (the stock catalog, which is not part of 'all'). |
+| `sort` | `createdAt` \| `fileName` \| `sizeBytes` \| `modifiedAt` \| `name` |  | The field to sort by. |
+| `source` | `all` \| `creations` \| `uploads` \| `exports` \| `stock` \| `computer` |  | Which media to read: 'all' (the default, every file the account keeps), 'creations' (studio generations), 'uploads' (files the user uploaded), 'exports' (renders of their projects), 'stock' (the stock catalog, which is not part of 'all'), or 'computer' (the user's own computer through the ContentHero app: the folders they shared, or a folder you name by path; not part of 'all'). |
 | `status` | `completed` |  | A listed file exists once its generation completed, so this is the only value. |
 
 **Response**
@@ -199,6 +202,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | --- | --- | --- | --- |
 | `media` | object[] | Yes |  |
 | `nextCursor` | string or null | Yes |  |
+| `computerItems` | object[] |  |  |
 
 </Accordion>
 

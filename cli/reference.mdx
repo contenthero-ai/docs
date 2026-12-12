@@ -927,7 +927,7 @@ Generate a video from a prompt (optionally with frames / references)
 
 ### `contenthero import [url]`
 
-Bring something into your own library or a new project: a url (a file, free, or a video page on a supported site, which spends) into the library, or a deck into a new canvas project (--pptx, --canva). See --cost. A tracked post's video is content analyze --kind video
+Bring something into your own library or a new project: a url (a file, free, or a video page on a supported site, which spends) or a file or folder on your computer (--local-path) into the library, or a deck into a new canvas project (--pptx, --canva). See --cost. A tracked post's video is content analyze --kind video
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -935,6 +935,9 @@ Bring something into your own library or a new project: a url (a file, free, or 
 
 | Option | Purpose |
 | --- | --- |
+| `--local-path <path>` | a file or folder on your computer, the ContentHero app asks you before it opens a new folder; it stays on the computer |
+| `--local-ref <ref>` | a file or folder from 'media list --source computer', by its ref: added like --local-path |
+| `--computer <name>` | with --local-path or --local-ref: which computer, when more than one has the app open |
 | `--pptx <url>` | a PowerPoint or Google Slides file address: imported into a new canvas project |
 | `--canva <id>` | a Canva design id: imported into a new canvas project through the account's Canva connection |
 | `--content-type <mime>` | with a url: MIME type override (else taken from the response) |
@@ -942,7 +945,7 @@ Bring something into your own library or a new project: a url (a file, free, or 
 | `--title <text>` | with --pptx or --canva: the new project's title |
 | `--card <id>` | with --pptx or --canva: link the new project to this card in the same call (also needs planner:write) |
 | `--cost` | show what the import would spend instead of importing (nothing runs, nothing is charged) |
-| `--no-wait` | return at once instead of waiting for a url import |
+| `--no-wait` | return at once instead of waiting for a url, --local-path or --local-ref import |
 | `--timeout <seconds>` | how long to wait before handing back Defaults to `600`. |
 
 ## `kling-element`
@@ -1035,7 +1038,10 @@ List media you can place: the account's files (every file, or one part of the li
 
 | Option | Purpose |
 | --- | --- |
-| `--source <source>` | which media to read: all, creations, uploads, exports, stock (default all; stock is the stock catalog, not part of all) |
+| `--source <source>` | which media to read: all, creations, uploads, exports, stock, computer (default all; stock is the stock catalog and computer the folders shared with agents on your computer, neither part of all) |
+| `--folder <ref>` | computer only: the ref of a listed folder, to read what is inside it; with neither --folder nor --path, the folders you shared are listed |
+| `--path <path>` | computer only: a folder on your computer by path (~ is your home folder); the app asks you the first time it is not one you allowed. Not with --folder |
+| `--computer <name>` | computer only: which computer, when more than one has the app open |
 | `--collection <collection>` | Stock only, and required with it. Which part of the stock catalog to read: 'photos', 'videos', 'gifs', 'stickers' or 'sounds'. |
 | `--query <query>` | Stock only. Describe what to find. Omit it to read the collection's featured items. |
 | `--orientation <orientation>` | Stock photos and videos only. Narrow the results to one shape: 'landscape', 'portrait' or 'square'. Omit it to read every shape. |
