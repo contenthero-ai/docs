@@ -369,14 +369,14 @@ FILE mode: the audio file to process, as a URL or a previous output id. Omit in 
 
 <Badge>write</Badge>
 
-Transcribe speech to text from one source: an audio file by its public URL (audioUrl), a public video page by its link (videoUrl: YouTube, Instagram, TikTok, X), or a tracked post's video (contentId, with slide for a carousel's video) once analyze_content kind video has downloaded it. SPENDS CREDITS, metered by the length heard. Pass getCost to see the price first: nothing runs and nothing is charged. A post is priced from its stored copy's length and an audio file from its own; a file whose length cannot be read is priced only once it is transcribed, and the preview says so. A file run on the account's own ElevenLabs key costs nothing. A video link is priced by where its words come from: nothing when the words are already held, a flat price when the platform has them written, a higher flat price when they must be generated from the audio; it answers with the words, the video's title, channel, view count and length where the platform gives them, and the charge. A post is transcribed word by word: its one video becomes the post's transcript, which get_content then returns word-timed with transcript='words'; a carousel slide's words stay with that slide. A post is charged once, to whoever asks first, for what was heard, and is free once its words exist or are being made. A long video returns running: call this again with the same contentId and slide to follow it, which is free.
+Transcribe speech to text from one source: an audio file by its public URL (audioUrl), a public video page by its link (videoUrl: YouTube, Instagram, TikTok, X), or a tracked post (contentId). A video link and a tracked post read the captions of the video's page, generating them from its audio where the platform has none; neither needs a download, and the words are saved once per post. With wordTimed, or slide for a carousel's video, a tracked post's video is instead transcribed word by word from the copy analyze_content kind video downloaded. SPENDS CREDITS. Pass getCost to see the price first: nothing runs and nothing is charged. Reading captions is a flat price set by where the words come from, and nothing when they are already saved. A word-timed post video is metered by its length, charged once to whoever asks first, and free once its words exist or are being made. An audio file is metered by the length heard; one whose length cannot be read is priced only once it is transcribed, and the preview says so. A file run on the account's own ElevenLabs key costs nothing. A video link also answers with the video's title, channel, view count and length where the platform gives them. get_content returns a post's saved transcript; a word-timed one with transcript='words', while a carousel slide's words stay with that slide. A long video can return running: call this again with the same inputs to follow it.
 
 <ParamField body name="audioUrl" type="string">
 Public URL of the audio file to transcribe. Pass one of audioUrl, videoUrl or contentId.
 </ParamField>
 
 <ParamField body name="contentId" type="string">
-The tracked post whose video to transcribe: its id or short id, its link, or the platform's own id for it. Its video must be downloaded first with analyze_content kind video. Pass one of audioUrl, videoUrl or contentId.
+The tracked post whose video's words to read: its id or short id, its link, or the platform's own id for it. Pass one of audioUrl, videoUrl or contentId.
 </ParamField>
 
 <ParamField body name="diarize" type="boolean">
@@ -392,11 +392,15 @@ ISO language hint for an audio file. Auto-detected when omitted; a post's langua
 </ParamField>
 
 <ParamField body name="slide" type="integer">
-Which slide of a carousel post, by the position get_content reports for it: an image slide returns its image, a video slide its frames. Only with contentId.
+Which video slide of a carousel post, by the position get_content reports for it. Its video is transcribed word by word. Only with contentId.
 </ParamField>
 
 <ParamField body name="videoUrl" type="string">
 Link to a public video page (YouTube, Instagram, TikTok, X) whose spoken words to transcribe. Pass one of audioUrl, videoUrl or contentId.
+</ParamField>
+
+<ParamField body name="wordTimed" type="boolean">
+Time each word, by transcribing the post's downloaded video instead of reading its captions. Only with contentId.
 </ParamField>
 
 ### `get_status`

@@ -117,12 +117,13 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `audioUrl` | string |  | Public URL of the audio file to transcribe. Pass one of audioUrl, videoUrl or contentId. |
-| `contentId` | string |  | The tracked post whose video to transcribe: its id or short id, its link, or the platform's own id for it. Its video must be downloaded first with analyze_content kind video. Pass one of audioUrl, videoUrl or contentId. |
+| `contentId` | string |  | The tracked post whose video's words to read: its id or short id, its link, or the platform's own id for it. Pass one of audioUrl, videoUrl or contentId. |
 | `diarize` | boolean |  | Label each speaker (diarization), for an audio file. |
 | `getCost` | boolean |  | Return the credit cost estimate instead of transcribing (nothing runs, nothing is charged). |
 | `languageCode` | string |  | ISO language hint for an audio file. Auto-detected when omitted; a post's language is always detected. |
-| `slide` | integer |  | Which slide of a carousel post, by the position get_content reports for it: an image slide returns its image, a video slide its frames. Only with contentId. |
+| `slide` | integer |  | Which video slide of a carousel post, by the position get_content reports for it. Its video is transcribed word by word. Only with contentId. |
 | `videoUrl` | string |  | Link to a public video page (YouTube, Instagram, TikTok, X) whose spoken words to transcribe. Pass one of audioUrl, videoUrl or contentId. |
+| `wordTimed` | boolean |  | Time each word, by transcribing the post's downloaded video instead of reading its captions. Only with contentId. |
 
 </Accordion>
 

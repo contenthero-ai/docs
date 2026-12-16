@@ -43,7 +43,7 @@ Archive an asset, or restore it with --off (reversible; requires favorites:write
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `assetType` | yes | card \| brand_kit \| brand_kit_section \| project \| space \| style-library \| media |
+| `assetType` | yes | card \| brand_kit \| brand_kit_section \| project \| space \| template \| style_library \| media |
 | `id` | yes | the asset id, or the media id when assetType is media (a1B2c3D4-2 for one output of several) |
 
 | Option | Purpose |
@@ -741,7 +741,7 @@ Favorite an asset, or clear it with --off (requires favorites:write)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `assetType` | yes | card \| voice \| brand_kit \| project \| inspiration_content \| gallery \| transition \| space \| media |
+| `assetType` | yes | card \| voice \| brand_kit \| project \| inspiration_content \| gallery \| transition \| caption-template \| template \| space \| media |
 | `id` | yes | the asset id, or the media id when assetType is media (a1B2c3D4-2 for one output of several) |
 
 | Option | Purpose |
@@ -1784,7 +1784,7 @@ Move a tracked account within its list (requires inspiration:write)
 
 ### `contenthero transcribe [audioUrl]`
 
-Transcribe speech to text: an audio URL, a public video page with --video-url, or a tracked post's downloaded video with --content-id (spends credits; price it first with --cost)
+Transcribe speech to text: an audio URL, a public video page with --video-url, or a tracked post with --content-id (spends credits; price it first with --cost)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1793,7 +1793,8 @@ Transcribe speech to text: an audio URL, a public video page with --video-url, o
 | Option | Purpose |
 | --- | --- |
 | `--video-url <url>` | link to a public video page (YouTube, Instagram, TikTok, X) whose spoken words to transcribe |
-| `--content-id <id>` | the tracked post whose video to transcribe: its id or short id, its link, or the platform's own id for it, once content analyze --kind video has downloaded it |
+| `--content-id <id>` | the tracked post whose video's words to read: its id or short id, its link, or the platform's own id for it |
+| `--word-timed` | time each word, from the post's downloaded video (content analyze --kind video) instead of its captions (with --content-id) |
 | `--slide <n>` | which video of a carousel post, by the 0-based slide content analyze reports (with --content-id) |
 | `--cost` | show what transcribing costs instead of transcribing (nothing runs, nothing is charged) |
 | `--language <code>` | ISO language hint for an audio file (auto-detected when omitted) |
