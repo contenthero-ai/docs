@@ -5,7 +5,7 @@ description: "Every ContentHero CLI command, its arguments and its options."
 
 {/* GENERATED FILE from the ContentHero CLI. Do not edit by hand. */}
 
-Every command the CLI exposes, grouped by resource. 126 commands.
+Every command the CLI exposes, grouped by resource. 128 commands.
 
 Run `contenthero schema get commands` to get this same information as JSON, which is the discovery path for agents.
 
@@ -39,12 +39,12 @@ Change an account setting; only the flags you pass change
 
 ### `contenthero archive <assetType> <id>`
 
-Archive an asset, or restore it with --off (reversible; requires favorites:write)
+Archive an item, or restore it with --off (reversible; requires favorites:write)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `assetType` | yes | card \| brand_kit \| brand_kit_section \| project \| space \| template \| style_library \| media |
-| `id` | yes | the asset id, or the media id when assetType is media (a1B2c3D4-2 for one output of several) |
+| `assetType` | yes | card \| brand_kit \| brand_kit_section \| project \| space \| template \| style_library \| voice |
+| `id` | yes | the item's id |
 
 | Option | Purpose |
 | --- | --- |
@@ -305,10 +305,11 @@ Add an item to a brand kit's knowledge base (requires brand:write)
 | `--url <url>` | scrape and add a web page |
 | `--youtube <url>` | add a YouTube video transcript |
 | `--file <path>` | add a local document or image file (PDF, DOCX, PNG, etc.) |
+| `--output-id <id>` | add a library file by its id (the outputId a file upload answered) |
 | `--file-url <url>` | add a hosted file by URL the server fetches (large files, video, audio) |
 | `--file-ext <ext>` | extension for --file-url when not in the URL, e.g. pdf |
 | `--title <title>` | optional title (else derived) |
-| `--cost` | estimate the credit cost instead of adding (video and audio are measured, not processed) |
+| `--cost` | estimate the credit cost instead of adding (nothing is processed) |
 
 ### `contenthero brand-kit knowledge get <brandKitId> <knowledgeId>`
 
@@ -913,7 +914,7 @@ Generate a video from a prompt (optionally with frames / references)
 | `--upscale-factor <factor>` | Upscale factor, for an upscale model. Validated per model. |
 | `--source-duration <seconds>` | For an upscaling or background removal model: the length of the source video in seconds, used for pricing. Required by those models. |
 | `--script <text>` | For a lip sync model: text for the subject to speak, synthesized to speech. Requires voiceId; use this or referenceAudio. Before writing directions into the script, read the speech model's promptGuide with get_model. |
-| `--voice-id <id>` | For a lip sync model: the voice that speaks the script (list_voices names them). |
+| `--voice-id <id>` | For a lip sync model: the voice that speaks the script. Any voice id from list_voices or get_voice, saved or from the library. |
 | `--voice-name <name>` | For a lip sync model: human-readable voice name (display only). |
 | `--audio-duration <seconds>` | For a lip sync model with referenceAudio: the length of that clip in seconds, which improves cost accuracy. |
 | `--cost` | estimate the credit cost instead of generating (nothing runs, nothing is charged) |
@@ -944,6 +945,7 @@ Bring something into your own library or a new project: a url (a file, free, or 
 | `--name <name>` | with a url: file name override (used for the extension) |
 | `--title <text>` | with --pptx or --canva: the new project's title |
 | `--card <id>` | with --pptx or --canva: link the new project to this card in the same call (also needs planner:write) |
+| `--resolution <pixels>` | with a video page url: the most detail to take, the video's shorter side in pixels (default 1080); --cost lists what the page offers |
 | `--cost` | show what the import would spend instead of importing (nothing runs, nothing is charged) |
 | `--no-wait` | return at once instead of waiting for a url, --local-path or --local-ref import |
 | `--timeout <seconds>` | how long to wait before handing back Defaults to `600`. |
@@ -1802,6 +1804,20 @@ Transcribe speech to text: an audio URL, a public video page with --video-url, o
 | `--no-wait` | return at once while a post's transcription is still running |
 | `--timeout <sec>` | how long to follow a post's transcription (default 600) |
 
+## `trash`
+
+### `contenthero trash <mediaId>`
+
+Move a media file to the Trash, or restore it with --off (requires library:write)
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `mediaId` | yes | the media id (a1B2c3D4-2 for one output of several) |
+
+| Option | Purpose |
+| --- | --- |
+| `--off` | restore from the Trash |
+
 ## `upload`
 
 ### `contenthero upload <files>...`
@@ -1852,7 +1868,7 @@ See what the user is looking at, and see or hear your own work (requires context
 | `--from-sec <n>` | start of a source's window, in its own seconds (omit to start at its beginning) |
 | `--to-sec <n>` | end of a source's window, in its own seconds (omit to run to its end) |
 | `--at-sec <list>` | frames at exactly these seconds of a source, instead of spread across a window, separated by commas |
-| `--placement <where>` | Where a render, video or sound runs: 'device' (the default) is the user's own computer, free; if it cannot take the work now, the call returns at once with the reason and what the cloud would cost, and renders nothing. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees. A view that renders nothing ignores it. |
+| `--placement <where>` | Where a render, video or sound runs: 'device' (the default) is the user's own computer, free; if it cannot take the work, stops partway, or the work has a part only the cloud can draw, no part runs in the cloud: the error has code device_blocked with the reason and the files and parts it names, keeps any pages already drawn, and, only when the cloud can draw those files, names the placement to call again with and its cost. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees. A view that renders nothing ignores it. |
 | `--live` | also return what the user is looking at beside a render |
 | `--tracks <ids>` | render only these tracks, every clip on them, picture and sound, on the timeline's own frame numbers; the project is untouched (separated by commas) |
 | `--clips <ids>` | render only these clips, picture and sound, on the timeline's own frame numbers; the project is untouched (separated by commas) |
@@ -1878,11 +1894,36 @@ Get one voice by its voiceId
 
 ### `contenthero voice list`
 
-List saved voices (favorites first)
+List voices for speech and lip sync. By default the account's saved voices (favorites first, then most recently used); scope library searches the ElevenLabs Voice Library. Filter by search, language, accent, gender, age, use case and category. Any voiceId works in generate_audio and in generate_video with a lip sync model, saved or from the library; using one saves it to the account. rateMultiplier, when set, multiplies the price of a generation with that voice. Call get_voice for full detail.
 
 | Option | Purpose |
 | --- | --- |
+| `--library` | search the ElevenLabs Voice Library |
 | `--favorite` | only favorited voices |
+| `--featured` | Only ElevenLabs' featured voices (scope library). |
+| `--search <value>` | Words in the name or description. |
+| `--locale <value>` | A locale, such as en-US (scope library). |
+| `--sort <value>` | The field to sort by. |
+| `--order <value>` | The sort direction. |
+| `--language <value...>` | Language codes, such as en or de. Any of them matches. |
+| `--accent <value...>` | Accents, such as american or british. |
+| `--gender <value...>` | male, female or neutral. |
+| `--age <value...>` | young, middle_aged or old. |
+| `--use-case <value...>` | What the voice suits, such as narration or social_media. |
+| `--category <value...>` | saved: premade, library, clone, professionalClone, designed. library: professional, highQuality, famous. |
+| `--descriptive <value...>` | Words for how the voice sounds, such as calm (scope library). |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
+
+### `contenthero voice save <id>`
+
+Save a voice to the account's voices, or rename a saved one. Takes any voiceId, including one from the ElevenLabs Voice Library, and brings back an archived voice. Requires the library:write scope.
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `id` | yes | the voice id |
+
+| Option | Purpose |
+| --- | --- |
+| `--name <name>` | The account's own name for the voice. |
 

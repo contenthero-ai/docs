@@ -5,7 +5,7 @@ description: "The identity layer: avatars with their looks, the voices they spea
 
 {/* GENERATED FILE from the ContentHero tool contract. Do not edit by hand. */}
 
-The identity layer: avatars with their looks, the voices they speak with, and the Kling elements that keep a character, location or prop consistent across Kling generations. 12 tools.
+The identity layer: avatars with their looks, the voices they speak with, and the Kling elements that keep a character, location or prop consistent across Kling generations. 13 tools.
 
 Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero.ai` and by the `@contenthero/mcp` npm package. A <Badge>write</Badge> tool changes your account; a <Badge>read</Badge> tool does not.
 
@@ -139,28 +139,94 @@ The avatar id from list_avatars. Either its short id or its UUID.
 
 <Badge>read</Badge>
 
-List the account's saved voices (favorites first). Set favorited=true to show only favorites. Each has a voiceId for generate_video with a lip-sync model and for generate_audio (TTS). Call get_voice for full detail.
+List voices for speech and lip sync. By default the account's saved voices (favorites first, then most recently used); scope library searches the ElevenLabs Voice Library. Filter by search, language, accent, gender, age, use case and category. Any voiceId works in generate_audio and in generate_video with a lip sync model, saved or from the library; using one saves it to the account. rateMultiplier, when set, multiplies the price of a generation with that voice. Call get_voice for full detail.
+
+<ParamField body name="accent" type="string[]">
+Accents, such as american or british.
+</ParamField>
+
+<ParamField body name="age" type="string[]">
+young, middle_aged or old.
+</ParamField>
+
+<ParamField body name="category" type="string[]">
+saved: premade, library, clone, professionalClone, designed. library: professional, highQuality, famous.
+</ParamField>
 
 <ParamField body name="cursor" type="string">
 The previous page's cursor.
 </ParamField>
 
+<ParamField body name="descriptive" type="string[]">
+Words for how the voice sounds, such as calm (scope library).
+</ParamField>
+
 <ParamField body name="favorited" type="boolean">
-Only favorited voices.
+Only favorited voices (scope saved).
+</ParamField>
+
+<ParamField body name="featured" type="boolean">
+Only ElevenLabs' featured voices (scope library).
+</ParamField>
+
+<ParamField body name="gender" type="string[]">
+male, female or neutral.
+</ParamField>
+
+<ParamField body name="language" type="string[]">
+Language codes, such as en or de. Any of them matches.
 </ParamField>
 
 <ParamField body name="limit" type="integer">
 How many to return.
 </ParamField>
 
+<ParamField body name="locale" type="string">
+A locale, such as en-US (scope library).
+</ParamField>
+
+<ParamField body name="order" type="`asc` \| `desc`">
+The sort direction.
+</ParamField>
+
+<ParamField body name="scope" type="`saved` \| `library`">
+saved (default): the account's voices. library: the ElevenLabs Voice Library.
+</ParamField>
+
+<ParamField body name="search" type="string">
+Words in the name or description.
+</ParamField>
+
+<ParamField body name="sort" type="`lastUsedAt` \| `name` \| `createdAt` \| `trending` \| `clonedByCount` \| `usage1y`">
+The field to sort by.
+</ParamField>
+
+<ParamField body name="useCase" type="string[]">
+What the voice suits, such as narration or social_media.
+</ParamField>
+
 ### `get_voice`
 
 <Badge>read</Badge>
 
-Get one voice by its voiceId: provider, traits (accent/language/gender/age), description, and a preview URL.
+Get any voice by its voiceId, saved or from the ElevenLabs Voice Library: traits, preview URL, verified languages, price multiplier, the delivery settings a generation uses by default, and whether it is usable.
 
 <ParamField body name="voiceId" type="string" required>
-The voice id from list_voices.
+The voice id.
+</ParamField>
+
+### `save_voice`
+
+<Badge>write</Badge>
+
+Save a voice to the account's voices, or rename a saved one. Takes any voiceId, including one from the ElevenLabs Voice Library, and brings back an archived voice. Requires the library:write scope.
+
+<ParamField body name="voiceId" type="string" required>
+The voice id.
+</ParamField>
+
+<ParamField body name="name" type="string">
+The account's own name for the voice.
 </ParamField>
 
 ### `list_kling_elements`

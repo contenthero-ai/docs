@@ -217,7 +217,7 @@ The knowledge item id (from list_brand_knowledge or search_brand_knowledge). Eit
 
 <Badge>write</Badge>
 
-Add an item to a brand kit's knowledge base so it can be searched later. This is how the brand's knowledge grows over time: capture a lesson learned, a brand decision, an asset description, an article, or a video. Source can be text (a note), url (a page to scrape), youtube (a video transcript), or file. For a file, pass either fileData (base64, best for small documents and images) or fileUrl (a hosted URL the server fetches, needed for large files and video/audio). Requires the brand:write scope. SPENDS CREDITS for images, video and audio (text, links, YouTube and documents are free): pass getCost to preview the price first, which runs nothing and charges nothing.
+Add an item to a brand kit's knowledge base so it can be searched later. Source is text (a note), url (a page to read; a video link is read as its transcript), youtube, or file. For a file, upload it first with create_upload and complete_upload and pass its outputId, or pass the outputId of a file already in the library; fileData is for small files only, and fileUrl is for a file at an address the server can read. The file stays in the library; removing the knowledge item does not remove it. Video and audio are accepted up to the length the service states when it refuses a longer one. Adding is asynchronous: the answer is the item with its status. It becomes ready when its content is searchable, or failed with a reason. Read its status with get_brand_knowledge or list_brand_knowledge before relying on it in search_brand_knowledge. Requires the brand:write scope; uploading needs library:write. SPENDS CREDITS for images, video and audio (a video or audio file is priced with its transcript; text, links and documents are free): pass getCost to preview the price first, which runs nothing and charges nothing. What it cost is on the item once it is ready or failed.
 
 <ParamField body name="brandKitId" type="string" required>
 The brand kit id. Either its short id or its UUID.
@@ -232,15 +232,19 @@ For sourceType "file": base64-encoded file bytes (small documents and images).
 </ParamField>
 
 <ParamField body name="fileExt" type="string">
-For sourceType "file": the extension without a dot, e.g. "pdf". Inferred from fileUrl when omitted.
+For sourceType "file" with fileData: the extension without a dot.
 </ParamField>
 
 <ParamField body name="fileUrl" type="string">
-For sourceType "file": a hosted URL the server fetches (large files, video, audio).
+For sourceType "file": an https address of a file the server downloads into the library (large files, video, audio). A web page is not a file: use sourceType url for a page.
 </ParamField>
 
 <ParamField body name="getCost" type="boolean">
 Return the credit cost estimate instead of adding (video and audio are measured, not processed; nothing is charged).
+</ParamField>
+
+<ParamField body name="outputId" type="string">
+For sourceType "file": the library file to add, by the outputId create_upload answered (or the id of any file already in the library).
 </ParamField>
 
 <ParamField body name="text" type="string">

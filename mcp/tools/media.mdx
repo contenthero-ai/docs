@@ -5,7 +5,7 @@ description: "The library: browse, search, import, upload and download the media
 
 {/* GENERATED FILE from the ContentHero tool contract. Do not edit by hand. */}
 
-The library: browse, search, import, upload and download the media an account owns, favorite, archive or share any item, and read and write comment threads on a project or card. import also brings a deck in as a new canvas project. 20 tools.
+The library: browse, search, import, upload and download the media an account owns, favorite, archive or share any item, and read and write comment threads on a project or card. import also brings a deck in as a new canvas project. 21 tools.
 
 Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero.ai` and by the `@contenthero/mcp` npm package. A <Badge>write</Badge> tool changes your account; a <Badge>read</Badge> tool does not.
 
@@ -13,7 +13,7 @@ Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero
 
 <Badge>read</Badge>
 
-List media you can place. With no `source`, or a library source, it reads the account's own files: every file, or one part of the library, each item naming the part it is in. With `source` stock it reads the stock catalog instead: licensed photos, videos, GIFs, stickers and built-in sounds that are not the account's files until used. A stock read names one `collection` and may take a `query`; it comes back in the catalog's own order and does not take the library's filters or sort. Every item shows its media id, its name and its resolved URL. Place an item by its media id. Call get_media to SEE an item (image blocks), or view to see a clip's frames. With `source` computer it reads the user's own computer through the ContentHero app, one folder level per page, by name, size and modified date, newest first unless sorted otherwise, under `computerItems` instead of `media`. With neither `folder` nor `path` it lists the folders the user shared. Pass `path` to name a folder on the computer (the home folder may be written as ~), or `folder` with an item's `ref` to open a folder the listing gave; pass a file's or folder's `ref` to import as `localRef` to add it. The first time you name a folder the user has not allowed, the app asks them, and the read waits for the answer; a folder allowed once or always can be browsed further with its refs. A computer reads nothing the user did not allow, and nothing searches the whole disk. A stock page can hold fewer items than asked, and repeating a read can return different items; only an absent `nextCursor` means there are no more.
+List media you can place. With no `source`, or a library source, it reads the account's own files: every file, or one part of the library, each item naming the part it is in. Archived files are left out unless archived is set. With `source` stock it reads the stock catalog instead: licensed photos, videos, GIFs, stickers and built-in sounds that are not the account's files until used. A stock read names one `collection` and may take a `query`; it comes back in the catalog's own order and does not take the library's filters or sort. Every item shows its media id, its name and its resolved URL. Place an item by its media id. Call get_media to SEE an item (image blocks), or view to see a clip's frames. With `source` computer it reads the user's own computer through the ContentHero app, one folder level per page, by name, size and modified date, newest first unless sorted otherwise, under `computerItems` instead of `media`. With neither `folder` nor `path` it lists the folders the user shared. Pass `path` to name a folder on the computer (the home folder may be written as ~), or `folder` with an item's `ref` to open a folder the listing gave; pass a file's or folder's `ref` to import as `localRef` to add it. The first time you name a folder the user has not allowed, the app asks them, and the read waits for the answer; a folder allowed once or always can be browsed further with its refs. A computer reads nothing the user did not allow, and nothing searches the whole disk. A stock page can hold fewer items than asked, and repeating a read can return different items; only an absent `nextCursor` means there are no more.
 
 <ParamField body name="archived" type="boolean">
 Only archived files.
@@ -103,7 +103,7 @@ The media to show, up to 100 items per call.
 
 <Badge>read</Badge>
 
-Semantically search the account's editable media library (their generated creations, uploads, stock they have used, and brand assets) by describing the content in natural language. Returns matching assets ranked by relevance, each with its media kind, a description, tags, and, for videos, the timestamps of the specific scenes that matched, so a precise moment can be located. Use this to find existing material to place, reference, or build with, rather than generating new media, whenever the user refers to footage, images, audio, or clips they already have. Optionally restrict results to specific media kinds. This searches only the account's own usable library, never inspiration, published posts, or knowledge. To browse stock they have not used, call list_media with source stock. Call get_media to SEE a match (image blocks), or view to see a clip's frames.
+Semantically search the account's editable media library (their generated creations, uploads, stock they have used, and brand assets) by describing the content in natural language. Returns matching assets ranked by relevance, each with its media kind, a description, tags, and, for videos, the timestamps of the specific scenes that matched, so a precise moment can be located. Use this to find existing material to place, reference, or build with, rather than generating new media, whenever the user refers to footage, images, audio, or clips they already have. Optionally restrict results to specific media kinds. This searches only the account's own usable library, never inspiration, published posts, or knowledge. Archived files are left out. To browse stock they have not used, call list_media with source stock. Call get_media to SEE a match (image blocks), or view to see a clip's frames.
 
 <ParamField body name="query" type="string" required>
 A natural-language description of the media to find, describing its visible or audible content.
@@ -129,7 +129,7 @@ Link each image's small copy instead of the file itself, where the library keeps
 
 <Badge>write</Badge>
 
-Bring something into your own library or a new project. Pass exactly one source, and what comes back follows it. localPath (a file or folder on the user's computer) adds images, video and audio to the library while the files stay on that computer, through the ContentHero app, free; the app asks the person before it opens a folder they have not allowed yet, and a path they decline is refused. The app must be open, and computer names which computer when more than one is open. url: a file address (an image, video or audio file) becomes a file of your own in the library, as an upload does, free; a video page address on a supported site becomes one too, and spends credits: the most its download may cost is held and it is charged for what arrived. An imported file is named by fileName, or else by the name its source gives the file, and is renamed, described and filed into folders like any upload. pptxUrl (a PowerPoint or Google Slides file) or canvaDesignId (a Canva design, through the account's Canva connection) becomes a new canvas project with editable layers, free; cardId links it to its card in the same call. Pass getCost to see what an import would spend first, and for localPath how many files and how much storage it would use: nothing is added and nothing is charged. Imported media is referenced by its outputId in generate_* and on a card via update_card. A media import still running at the end of the call returns pending: wait for it with get_status, which answers with the imported file's own media id (for localPath, kind add, with the media ids and counts). A tracked post's video is not imported: analyze_content with kind video downloads it for analysis. Scopes: library:write for a url or localPath, editor:write for a project (and planner:write with cardId).
+Bring something into your own library or a new project. Pass exactly one source, and what comes back follows it. localPath (a file or folder on the user's computer) adds images, video and audio to the library while the files stay on that computer, through the ContentHero app, free; the app asks the person before it opens a folder they have not allowed yet, and a path they decline is refused. The app must be open, and computer names which computer when more than one is open. url: a file address (an image, video or audio file) becomes a file of your own in the library, as an upload does, free; a video page address on a supported site becomes one too, and spends credits: the most its download may cost is held and it is charged for what arrived. An imported file is named by fileName, or else by the name its source gives the file, and is renamed, described and filed into folders like any upload. pptxUrl (a PowerPoint or Google Slides file) or canvaDesignId (a Canva design, through the account's Canva connection) becomes a new canvas project with editable layers, free; cardId links it to its card in the same call. resolution (a page address only) is the most detail to take, the video's shorter side in pixels, default 1080. Pass getCost to see what an import would spend first, with the levels the page offers and each one's price in quote (an address that cannot be imported is refused there, before anything is held), and for localPath how many files and how much storage it would use: nothing is added and nothing is charged. Imported media is referenced by its outputId in generate_* and on a card via update_card. A media import still running at the end of the call returns pending: wait for it with get_status, which answers with the imported file's own media id (for localPath, kind add, with the media ids and counts). A tracked post's video is not imported: analyze_content with kind video downloads it for analysis. Scopes: library:write for a url or localPath, editor:write for a project (and planner:write with cardId).
 
 <ParamField body name="canvaDesignId" type="string">
 A Canva design id: imported into a new canvas project through the account's Canva connection (fails with canva_not_connected when it is not linked).
@@ -163,6 +163,10 @@ A file or folder on the user's computer, added to the library while the file sta
 A PowerPoint or Google Slides file address: imported into a new canvas project.
 </ParamField>
 
+<ParamField body name="resolution" type="integer">
+With url, a video page: the most detail to take, as the video's shorter side in pixels (for example 720 or 1080). Default 1080. getCost lists the levels the page offers with their prices.
+</ParamField>
+
 <ParamField body name="title" type="string">
 With pptxUrl or canvaDesignId: the new project's title.
 </ParamField>
@@ -175,17 +179,17 @@ A public https address: a file, imported free into the library, or a video page 
 
 <Badge>read</Badge>
 
-Download any file of the account's out of ContentHero to keep: a generation (every output, or one output by its -\<n\> media id), an upload, an import, a library file, or a project's export, named by its media id or export id. Answers each file's name and a save link that names the file, needs no sign-in and does not expire: fetch the link for the file itself. Free: it reads what is already stored. A file not made yet is refused with the step that follows it.
+Download any file of the account's out of ContentHero to keep: a generation (every output, or one output by its -\<n\> media id), an upload, an import, a library file, or a project's export, named by its media id or export id. Answers each file's name and a save link that names the file, needs no sign-in and does not expire: fetch the link for the file itself. Also takes a tracked post (its id, short id, link or platform id): its stored video at the best detail held, as a short lived save link that stops working after 15 minutes (ask again for a new one); a carousel comes as one zip of its stored slides, its videos and images, and names each slide it could not hold with why (missing). Free: it reads what is already stored, and never downloads. A file not made yet, or a post video with no stored copy, is refused with the step that follows it (analyze_content kind video).
 
 <ParamField body name="id" type="string" required>
-A media id (a generation, -\<n\> for one of its outputs, an upload, an import, a library file) or an export id.
+A media id (a generation, -\<n\> for one of its outputs, an upload, an import, a library file), an export id, or a tracked post.
 </ParamField>
 
 ### `create_upload`
 
 <Badge>write</Badge>
 
-Begin uploading local files as library media. Takes each file's name, type and size in bytes, and answers for each an upload target, which is a temporary write permission and not a media address. A single target: PUT the whole file to its url with exactly its headers. A multipart target: the file goes in parts of the size it states, each signed with sign_upload_parts; PUT each part to its url and keep the ETag header of the store's answer. Then call complete_upload once for the batch. The finished media is referenced by its outputId in generate_* and on a card via update_card. Besides images, video, audio and documents, it takes JSON data files and 3D models: binary glTF (.glb) or a self-contained .gltf (buffers and images inline as data: URIs). For a file already at a public address, use import. Requires the library:write scope.
+Begin uploading local files as library media. Takes each file's name, type and size in bytes, and answers for each an upload target, which is a temporary write permission and not a media address. A single target: PUT the whole file to its url with exactly its headers. A multipart target: the file goes in parts of the size it states, each signed with sign_upload_parts; PUT each part to its url and keep the ETag header of the store's answer. Then call complete_upload once for the batch. The finished media is referenced by its outputId in generate_*, in add_brand_knowledge, and on a card via update_card. Besides images, video, audio and documents, it takes JSON data files and 3D models: binary glTF (.glb) or a self-contained .gltf (buffers and images inline as data: URIs). For a file already at a public address, use import. Requires the library:write scope.
 
 <ParamField body name="files" type="object[]" required>
 The files to upload.
@@ -365,22 +369,32 @@ A media id, for media. A bare id for a generation with several outputs is refuse
 
 <Badge>write</Badge>
 
-Archive or UNarchive an asset: pass archived:false to restore it (default true). ContentHero never hard-deletes, so this is always reversible. For one output of a generation, pass its mediaId (a1B2c3D4-2 for one output of several). For anything else, pass assetType + id (card, brand_kit, brand_kit_section, project, space, template, style_library). Archiving is a timestamp and nothing else is touched, so a scheduled card restores as scheduled. Requires the favorites:write scope. Idempotent in both directions.
+Archive or UNarchive an item: pass archived:false to restore it (default true). Pass assetType + id (card, brand_kit, brand_kit_section, project, space, template, style_library, voice). A voice is named by its voiceId: archiving removes it from the account's voices and deletes nothing at ElevenLabs. Archiving hides the item and keeps it: it is a timestamp and nothing else is touched, so a scheduled card restores as scheduled. A media file is not archived: move it to the Trash with trash. Requires the favorites:write scope. Idempotent in both directions.
+
+<ParamField body name="assetType" type="`card` \| `brand_kit` \| `brand_kit_section` \| `project` \| `space` \| `template` \| `style_library` \| `voice`" required>
+The kind of item.
+</ParamField>
+
+<ParamField body name="id" type="string" required>
+The item's id.
+</ParamField>
 
 <ParamField body name="archived" type="boolean">
 Default true. Pass false to RESTORE (unarchive).
 </ParamField>
 
-<ParamField body name="assetType" type="`card` \| `brand_kit` \| `brand_kit_section` \| `project` \| `space` \| `template` \| `style_library`">
-The kind of asset, for anything that is not media. Pass with id.
+### `trash`
+
+<Badge>write</Badge>
+
+Move a media file to the Trash, or restore it with trashed:false. Pass its mediaId: an upload, any other library file, or one output of a generation (a1B2c3D4-2 for one output of several). It is the same Trash the app uses: the file stops counting toward storage at once, can be restored for 30 days, and is then removed for good. A file that a project or card still uses is not removed while it is used. Cards, projects and other items that are not files are archived, never trashed. Requires the library:write scope. Idempotent in both directions.
+
+<ParamField body name="mediaId" type="string" required>
+A media item's id: an upload or any other file in the library, or a generation's output. A bare id for a generation with several outputs is refused with their media ids listed.
 </ParamField>
 
-<ParamField body name="id" type="string">
-The asset's id, with assetType.
-</ParamField>
-
-<ParamField body name="mediaId" type="string">
-A generated output's media id. A bare id for a generation with several outputs is refused with their media ids listed.
+<ParamField body name="trashed" type="boolean">
+Default true. Pass false to RESTORE it from the Trash.
 </ParamField>
 
 ### `share`

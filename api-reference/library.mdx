@@ -63,9 +63,11 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 | `computer` | string |  | With localPath or localRef: the name of the computer, needed when more than one has the app open. |
 | `contentType` | string |  | With url: a MIME override (else taken from the response). |
 | `fileName` | string |  | With url: the name the file takes in the library, its extension included. Without it, the file takes the name its source gives it. |
+| `folderId` | string |  | With url: a manual library folder to file the finished file into. A folder that is not yours, or a smart folder, is refused before anything starts. |
 | `getCost` | boolean |  | Return what this import would spend instead of importing (nothing runs, nothing is charged). 0 for a file address, a project or a path on the computer. With localPath or localRef it also answers how many files and how much storage the add would use. |
 | `localPath` | string |  | A file or folder on the user's computer, added to the library while the file stays on the computer, through the ContentHero app. The app asks the person before it opens a folder they have not allowed yet; a path they decline is refused. The app must be open. |
 | `localRef` | string |  | A file or folder the user shared with agents, named by the ref list_media gave for it with source computer: added like localPath, while the file stays on the computer. A ref is good for a day and only on the computer that gave it. |
+| `resolution` | integer |  | With url, a video page: the most detail to take, as the video's shorter side in pixels (for example 720 or 1080). Default 1080. getCost lists the levels the page offers with their prices. |
 | `url` | string |  | A public https address: a file, imported free into the library, or a video page on a supported site, whose video is downloaded into the library and spends. |
 
 </Accordion>
@@ -165,6 +167,7 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 | --- | --- | --- | --- |
 | `POST` | `/favorite` | `favorites:write` | Favorite or unfavorite any asset: a media item by `mediaId`, anything else by `assetType` and `id`. |
 | `POST` | `/archive` | `favorites:write` | Archive or restore any asset. Reversible; deleting is a separate call on each resource. |
+| `POST` | `/trash` | `library:write` | Move a media file to the Trash, or restore it. A trashed file is kept for the grace period, then removed. |
 | `POST` | `/share` | `studio:write` and `editor:write` | Make an item's public link, or stop sharing it. One route for every shareable kind. |
 
 <AccordionGroup>
@@ -188,10 +191,20 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `assetType` | `card` \| `brand_kit` \| `brand_kit_section` \| `project` \| `space` \| `template` \| `style_library` \| `voice` | Yes | The kind of item. |
+| `id` | string | Yes | The item's id. |
 | `archived` | boolean |  | Default true. Pass false to RESTORE (unarchive). |
-| `assetType` | `card` \| `brand_kit` \| `brand_kit_section` \| `project` \| `space` \| `template` \| `style_library` |  | The kind of asset, for anything that is not media. Pass with id. |
-| `id` | string |  | The asset's id, with assetType. |
-| `mediaId` | string |  | A generated output's media id. A bare id for a generation with several outputs is refused with their media ids listed. |
+
+</Accordion>
+
+<Accordion title="POST /trash">
+
+**Body**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `mediaId` | string | Yes | A media item's id: an upload or any other file in the library, or a generation's output. A bare id for a generation with several outputs is refused with their media ids listed. |
+| `trashed` | boolean |  | Default true. Pass false to RESTORE it from the Trash. |
 
 </Accordion>
 

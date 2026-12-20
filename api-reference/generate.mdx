@@ -284,8 +284,9 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `POST` | `/avatars/{avatarId}/looks` | `studio:write` | File images you already own onto an avatar as looks. To generate a new look, call `POST /studio/generate` with `avatarId`. |
 | `POST` | `/avatars/{avatarId}/sheets` | `studio:write` | Attach images you already own to an avatar as sheets. Each answer carries the sheet as the sheets list returns it. |
 | `DELETE` | `/avatars/{avatarId}/looks/{lookId}` | `studio:write` | Remove one look from an avatar. The image goes to the trash and is recoverable for 30 days. |
-| `GET` | `/voices` | None | List your saved voices, favorites first, then most recently used. |
-| `GET` | `/voices/{voiceId}` | None | One saved voice in full. |
+| `GET` | `/voices` | None | List your saved voices, favorites first, then most recently used, or search the ElevenLabs Voice Library (`scope=library`). |
+| `GET` | `/voices/{voiceId}` | None | Any voice in full, saved or from the library. |
+| `PUT` | `/voices/{voiceId}` | `library:write` | Save a voice to your account, or rename a saved one. |
 | `GET` | `/kling-elements` | None | List your Kling elements: named reference groups you can address in a prompt as `@name`. |
 | `POST` | `/kling-elements` | `studio:write` | Create a Kling element from a name, a description and two to four images or one video. |
 | `GET` | `/kling-elements/{id}` | None | One Kling element. |
@@ -373,9 +374,32 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `accent` | string[] |  | Accents, such as american or british. |
+| `age` | string[] |  | young, middle_aged or old. |
+| `category` | string[] |  | saved: premade, library, clone, professionalClone, designed. library: professional, highQuality, famous. |
 | `cursor` | string |  | The previous page's cursor. |
-| `favorited` | boolean |  | Only favorited voices. |
+| `descriptive` | string[] |  | Words for how the voice sounds, such as calm (scope library). |
+| `favorited` | boolean |  | Only favorited voices (scope saved). |
+| `featured` | boolean |  | Only ElevenLabs' featured voices (scope library). |
+| `gender` | string[] |  | male, female or neutral. |
+| `language` | string[] |  | Language codes, such as en or de. Any of them matches. |
 | `limit` | integer |  | How many to return. |
+| `locale` | string |  | A locale, such as en-US (scope library). |
+| `order` | `asc` \| `desc` |  | The sort direction. |
+| `scope` | `saved` \| `library` |  | saved (default): the account's voices. library: the ElevenLabs Voice Library. |
+| `search` | string |  | Words in the name or description. |
+| `sort` | `lastUsedAt` \| `name` \| `createdAt` \| `trending` \| `clonedByCount` \| `usage1y` |  | The field to sort by. |
+| `useCase` | string[] |  | What the voice suits, such as narration or social_media. |
+
+</Accordion>
+
+<Accordion title="PUT /voices/{voiceId}">
+
+**Body**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `name` | string |  | The account's own name for the voice. |
 
 </Accordion>
 

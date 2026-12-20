@@ -198,7 +198,7 @@ Reference images: each a URL or a previous output id to chain. On a lip sync mod
 </ParamField>
 
 <ParamField body name="referenceVideos" type="string[]">
-Video references (URL or output id).
+Video references (URL or output id). In an input mode that takes both a source video and reference videos, the first is the source video.
 </ParamField>
 
 <ParamField body name="resolution" type="string">
@@ -238,7 +238,7 @@ Upscale factor, for an upscale model. Validated per model.
 </ParamField>
 
 <ParamField body name="voiceId" type="string">
-For a lip sync model: the voice that speaks the script (list_voices names them).
+For a lip sync model: the voice that speaks the script. Any voice id from list_voices or get_voice, saved or from the library.
 </ParamField>
 
 <ParamField body name="voiceName" type="string">
@@ -304,7 +304,7 @@ For a speech model: the words to speak. Read the model's promptGuide with get_mo
 </ParamField>
 
 <ParamField body name="voiceId" type="string">
-For a speech model: the voice id (list_voices names them).
+For a speech model: any voice id from list_voices or get_voice, saved or from the library.
 </ParamField>
 
 <ParamField body name="voiceName" type="string">

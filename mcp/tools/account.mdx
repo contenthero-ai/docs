@@ -122,7 +122,7 @@ The window's picture analysis: its cuts, fades, black, camera movement, the text
 </ParamField>
 
 <ParamField body name="placement" type="`device` \| `cloud`">
-Where a render, video or sound runs: 'device' (the default) is the user's own computer, free; if it cannot take the work now, the call returns at once with the reason and what the cloud would cost, and renders nothing. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees. A view that renders nothing ignores it.
+Where a render, video or sound runs: 'device' (the default) is the user's own computer, free; if it cannot take the work, stops partway, or the work has a part only the cloud can draw, no part runs in the cloud: the error has code device_blocked with the reason and the files and parts it names, keeps any pages already drawn, and, only when the cloud can draw those files, names the placement to call again with and its cost. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees. A view that renders nothing ignores it.
 </ParamField>
 
 <ParamField body name="projectId" type="string">
