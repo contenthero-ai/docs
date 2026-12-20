@@ -27,7 +27,7 @@ A space is a board.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `archived` | boolean |  | Only archived spaces. Archived spaces are excluded by default, matching the grid in the app. |
+| `archived` | boolean |  | Only archived spaces (left out otherwise). |
 | `cursor` | string |  | The previous page's cursor. |
 | `favorited` | boolean |  | Only favorited spaces. |
 | `limit` | integer |  | How many to return. |
@@ -44,8 +44,8 @@ A space is a board.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | string | Yes | The space name. |
-| `coverCrop` | object or null |  | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. |
-| `coverUrl` | string or null |  | A cover image URL for the space tile. |
+| `coverCrop` | object or null |  | Cover crop; null centers it. Send with a cover change or alone. |
+| `coverUrl` | string or null |  | Cover image URL. |
 | `duplicateFrom` | string |  | Copy this space's stages into the new one. Cards are never copied. |
 
 </Accordion>
@@ -56,8 +56,8 @@ A space is a board.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `coverCrop` | object or null |  | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. |
-| `coverUrl` | string or null |  | A new cover image URL. Pass an empty string to remove the cover entirely. |
+| `coverCrop` | object or null |  | Cover crop; null centers it. Send with a cover change or alone. |
+| `coverUrl` | string or null |  | A new cover URL; an empty string removes the cover. |
 | `name` | string |  | A new name. |
 
 </Accordion>
@@ -89,7 +89,7 @@ Each space has its own stages, in order.
 | --- | --- | --- | --- |
 | `cursor` | string |  | The previous page's cursor. |
 | `limit` | integer |  | How many to return. |
-| `spaceId` | string |  | Which space's stages, from list_spaces. Omit only when you mean the account's default space; an account with no space gets an empty list. |
+| `spaceId` | string |  | A space from list_spaces. Omit only for the account's default space (empty list if it has none). |
 
 </Accordion>
 
@@ -99,12 +99,12 @@ Each space has its own stages, in order.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `name` | string | Yes | The column name, for example "In Review". Must contain a letter or number. |
-| `afterId` | string |  | Place it immediately after this item of the same list. |
-| `beforeId` | string |  | Place it immediately before this item of the same list. |
-| `color` | string or null |  | A hex color such as "#3B82F6". |
-| `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
-| `spaceId` | string |  | Which board, from list_spaces. Omit only when you mean the account's default space; an account with no space is refused until one is created. |
+| `name` | string | Yes | Column name, with a letter or number. |
+| `afterId` | string |  | Place it right after this item of the same list. |
+| `beforeId` | string |  | Place it right before this item of the same list. |
+| `color` | string or null |  | Hex color, such as "#3B82F6". |
+| `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
+| `spaceId` | string |  | A space from list_spaces. Omit only for the account's default space; an account with no space is refused until one is created. |
 
 </Accordion>
 
@@ -115,11 +115,11 @@ Each space has its own stages, in order.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `spaceId` | string | Yes | The board this stage is on, from list_stages or list_spaces. |
-| `afterId` | string |  | Place it immediately after this item of the same list. |
-| `beforeId` | string |  | Place it immediately before this item of the same list. |
-| `color` | string or null |  | A new hex color such as "#3B82F6". |
-| `name` | string |  | A new name. The slug follows it automatically. |
-| `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
+| `afterId` | string |  | Place it right after this item of the same list. |
+| `beforeId` | string |  | Place it right before this item of the same list. |
+| `color` | string or null |  | Hex color, such as "#3B82F6". |
+| `name` | string |  | A new name; the slug follows. |
+| `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 
 </Accordion>
 
@@ -130,7 +130,7 @@ Each space has its own stages, in order.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `spaceId` | string | Yes | The board this stage is on. |
-| `targetStageId` | string or null |  | Where this column's cards should go. Required unless the column is empty. |
+| `targetStageId` | string or null |  | Where this column's cards go. Required unless it is empty. |
 
 </Accordion>
 
@@ -160,17 +160,17 @@ A card is the unit of work: its title, notes and cover, the posts that publish i
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `archived` | boolean |  | Only ARCHIVED cards. Archived cards are excluded by default, matching the board. |
+| `archived` | boolean |  | Only ARCHIVED cards (left out otherwise). |
 | `cursor` | string |  | The previous page's cursor. |
 | `isFavorite` | boolean |  | Only favorited cards. |
 | `limit` | integer |  | How many to return. |
 | `order` | `asc` \| `desc` |  | The sort direction. |
 | `platform` | `youtube` \| `instagram` \| `tiktok` \| `facebook` \| `linkedin` \| `x` \| `threads` \| `general` |  | Filter by the post platform. |
-| `search` | string |  | Case-insensitive title search, scoped to the chosen space. |
+| `search` | string |  | Case-insensitive title search within the space. |
 | `sort` | `updatedAt` \| `createdAt` \| `scheduledAt` \| `title` \| `position` |  | The field to sort by. |
-| `spaceId` | string |  | Which space's board to list, from list_spaces, or 'all' for every space. Omit ONLY when you mean the account's default space (an account with no space gets an empty list); omitting it does not search every board. |
-| `stage` | string |  | Filter by a stage id, slug, or name. Resolved within the chosen space. Needed for sort position, which reads that stage's own order. |
-| `tag` | string |  | Only cards carrying this tag: its short id, its UUID, or a word in its name. |
+| `spaceId` | string |  | A space from list_spaces, or 'all' for every space. Omit ONLY for the account's default space (empty list if it has none). |
+| `stage` | string |  | Stage id, slug or name, resolved within the space. Needed to sort by position. |
+| `tag` | string |  | Only cards with this tag: short id, UUID, or a word in its name. |
 
 </Accordion>
 
@@ -180,21 +180,21 @@ A card is the unit of work: its title, notes and cover, the posts that publish i
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `platform` | `youtube` \| `instagram` \| `tiktok` \| `facebook` \| `linkedin` \| `x` \| `threads` \| `general` | Yes | Primary platform for the post. |
-| `title` | string | Yes | Post title (required). |
-| `afterId` | string |  | Place it immediately after this item of the same list. |
+| `platform` | `youtube` \| `instagram` \| `tiktok` \| `facebook` \| `linkedin` \| `x` \| `threads` \| `general` | Yes | Primary platform. |
+| `title` | string | Yes | Card title. |
+| `afterId` | string |  | Place it right after this item of the same list. |
 | `assets` | object[] |  | The assets to attach on creation, in order. |
-| `beforeId` | string |  | Place it immediately before this item of the same list. |
-| `contentType` | string or null |  | What kind of content the card holds, in a word. |
-| `coverCrop` | object or null |  | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. |
-| `coverOutputId` | string or null |  | A media token (short id, output id or first 8 characters, optionally with "-N") for the cover, resolved to its URL. Use this or coverUrl. |
-| `coverUrl` | string or null |  | Public URL for the post cover (the card thumbnail). |
-| `notes` | string or null |  | Working notes on the card. Plain text or markdown; tables render here. No emojis. |
-| `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
+| `beforeId` | string |  | Place it right before this item of the same list. |
+| `contentType` | string or null |  | The kind of content, in a word. |
+| `coverCrop` | object or null |  | Cover crop; null centers it. Send with a cover change or alone. |
+| `coverOutputId` | string or null |  | A media token for the cover (short id, output id or its first 8 characters, optional "-N"). Use this or coverUrl. |
+| `coverUrl` | string or null |  | Cover (card thumbnail) URL. |
+| `notes` | string or null |  | Plain text or markdown; tables render. No emojis. |
+| `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 | `posts` | object[] |  | The posts to attach on creation, each \{ platform, ... \}, one per platform. |
-| `spaceId` | string or null |  | Which board to create the card on, from list_spaces. Omit only when you mean the account's default space; an account with no space is refused until one is created. |
-| `stage` | string or null |  | Stage id, slug, or name. Defaults to the first stage. |
-| `tags` | string[] |  | Tag names to set on the post (must already exist; see list_tags / create_tag). Replaces the set. |
+| `spaceId` | string or null |  | A space from list_spaces. Omit only for the account's default space; an account with no space is refused until one is created. |
+| `stage` | string or null |  | Stage id, slug or name. Default: the first stage. |
+| `tags` | string[] |  | Tag names (must already exist; see list_tags / create_tag). Replaces the set. |
 
 </Accordion>
 
@@ -204,32 +204,32 @@ A card is the unit of work: its title, notes and cover, the posts that publish i
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `afterId` | string |  | Place it immediately after this item of the same list. |
-| `assets` | object[] |  | The post's assets IN ORDER, each \{ id \} to keep an existing one or ONE of \{ outputId \} \| \{ assetUrl, assetType? \} \| \{ contentId \} \| \{ projectId \} to add. REPLACES the list; [] clears it. |
-| `beforeId` | string |  | Place it immediately before this item of the same list. |
-| `blogSlug` | string or null |  | The slug the card's blog post publishes under, when the address is already chosen. Lowercase words joined by single hyphens, at most 60 characters. When set, it is used instead of one written for the post. null clears it. |
-| `cardIds` | string[] |  | Update several cards at once. Fields that describe ONE card (title, notes, cover) still require exactly one. |
-| `contentType` | string or null |  | What kind of content the card holds, in a word. An empty string clears it. |
-| `coverCrop` | object or null |  | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. |
-| `coverOutputId` | string or null |  | A media token (short id, output id or first 8 characters, optionally with "-N") for the cover, resolved to its URL. |
-| `coverUrl` | string or null |  | Public URL for the post cover. |
-| `expectedRevision` | integer |  | REQUIRED when writing notes: the revision get_card reported for this card. A card's notes have four independent writers, each reading the whole document and writing it back, so without this the last writer silently erases the others and still gets a success. If the card changed since you read it, the call fails with a conflict carrying the current notes and revision: merge onto those and retry with the revision they came with. Never guess it or add one to it, because it only advances when notes actually change. |
+| `afterId` | string |  | Place it right after this item of the same list. |
+| `assets` | object[] |  | IN ORDER (the carousel order, so reorder by resending ids). Each \{ id \} keeps one; or add by EXACTLY ONE of \{ outputId \} \| \{ assetUrl, assetType? \} \| \{ contentId \} \| \{ projectId \}, which get_card reads back under the same name. Duplicates are refused. REPLACES the list; [] clears it. |
+| `beforeId` | string |  | Place it right before this item of the same list. |
+| `blogSlug` | string or null |  | A chosen slug for the card's blog post, used instead of a generated one: lowercase words joined by single hyphens, at most 60 characters. null clears it. |
+| `cardIds` | string[] |  | Several cards at once, in place of cardId (with spaceId, moves a selection). title, notes and cover need exactly one. |
+| `contentType` | string or null |  | The kind of content, in a word. An empty string clears it. |
+| `coverCrop` | object or null |  | Cover crop; null centers it. Send with a cover change or alone. |
+| `coverOutputId` | string or null |  | A media token for the cover (short id, output id or its first 8 characters, optional "-N"). |
+| `coverUrl` | string or null |  | Cover URL. |
+| `expectedRevision` | integer |  | REQUIRED to write notes: the revision get_card reported. If the notes changed since, the call fails with a conflict carrying the current notes and revision: merge onto those and retry with that revision. Never guess or increment it. |
 | `isFavorite` | boolean |  | Favorite or unfavorite the card. |
 | `metadata` | object or null |  | The card's metadata. |
-| `notes` | string or null |  | Working notes on the card. Plain text or markdown; tables render here. No emojis. |
+| `notes` | string or null |  | Plain text or markdown; tables render. No emojis. |
 | `notesEdits` | object[] |  | Change the notes in place without resending them. Each edit is \{ append: text \}, which adds to the end, or \{ find, replace \}, where find must match exactly one place in the current notes. Edits apply in order, all or none, to the notes as they are when the call arrives, so no expectedRevision is needed. Prefer this to notes for any change smaller than a rewrite. |
-| `platform` | `youtube` \| `instagram` \| `tiktok` \| `facebook` \| `linkedin` \| `x` \| `threads` \| `general` |  | The card's primary platform. This is a label on the card; what actually publishes is its posts. |
-| `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
-| `posts` | object[] |  | The card's posts, each \{ platform, format?, connectedAccountId?, platformSpecificData?, scheduledAt?, status? \}. REPLACES the set, keyed by platform; [] detaches all. |
+| `platform` | `youtube` \| `instagram` \| `tiktok` \| `facebook` \| `linkedin` \| `x` \| `threads` \| `general` |  | The card's platform label; what publishes is its posts. |
+| `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
+| `posts` | object[] |  | Each \{ platform, format?, connectedAccountId?, platformSpecificData?, scheduledAt?, status? \}. REPLACES the set, keyed by platform; [] detaches all. |
 | `publishUrl` | string or null |  | Where the card was published. |
 | `publishedAt` | string or null |  | When the card was published. |
-| `scheduledAt` | string or null |  | ISO time to publish. Sets the card AND every post. null clears the schedule. |
+| `scheduledAt` | string or null |  | ISO publish time for the card AND every post (a post's own scheduledAt overrides it). null clears. |
 | `script` | string or null |  | The card's script. |
-| `spaceId` | string or null |  | Move the card to a different space (id or slug). Without a stage, it lands in that space's stage whose slug matches its current one, or that space's first stage. |
-| `stage` | string or null |  | Move the card to this stage (id, slug, or name). |
+| `spaceId` | string or null |  | Move to this space (id or slug). Without a stage it lands in the stage whose slug matches its current one, else the first. |
+| `stage` | string or null |  | Move to this stage (id, slug or name). |
 | `status` | string |  | The card's status. |
-| `tags` | string[] |  | Tag names to set on the post (must already exist; replaces the set). Omit to leave tags unchanged. |
-| `title` | string |  | Rename the card. Keep it short: a long title wraps and makes the column unreadable. |
+| `tags` | string[] |  | Tag names (must already exist). Replaces the set; omit to leave unchanged. |
+| `title` | string |  | New title. Keep it short: a long one wraps. |
 
 </Accordion>
 
@@ -309,7 +309,7 @@ PATCH /cards/{id}
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `name` | string | Yes | The tag name (lowercased on save). |
+| `name` | string | Yes | The tag name. |
 
 </Accordion>
 

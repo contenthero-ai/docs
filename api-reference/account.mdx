@@ -67,45 +67,45 @@ curl https://app.contenthero.ai/api/v1/account \
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `assetId` | string |  | A clip of the user's to see and hear, by its asset id: the id get_project reports in a clip's source. Or pass mediaUrl or contentId. |
-| `atSec` | number[] |  | Frames at exactly these seconds of a source, instead of spread across a window. |
-| `capture` | boolean |  | Also return a picture of the user's screen as shown now, including unsaved and transient state. Use it only when the task depends on what the screen shows; to see your work, render it instead. |
-| `clipIds` | string[] |  | Render only these clips, picture and sound, on the timeline's own frame numbers. The project is untouched. |
-| `commentId` | string |  | See a comment thread, by the id list_comments reports: its text beside the frames it points at, with the commented spot drawn on them (a pin for a point, an outline for an area, the clips it names highlighted). The anchor chooses the frames, so name none. Takes projectId, width and live; renderId, page and wait read frames still rendering. A thread on a project someone else owns is read as text only. |
-| `contentId` | string |  | A tracked post's video to see and hear, by its id or short id, its link, or the platform's own id for it, once analyze_content kind video has downloaded it. Or pass assetId or mediaUrl. |
-| `count` | integer |  | How many frames to spread from the first frame of the range, or of a source's window, to its last, both included. Omit for one frame at the focus point, or about one a second of a range. |
-| `cursor` | string |  | Read the next page of every list of find, where or picture: pass the answer's nextCursor, with the same other inputs. |
-| `detector` | `pointer` \| `face` |  | The class of thing where answers from the file's own analysis instead of a phrase: a screen recording's pointer, or faces (where, never who). Leave find out. With track, a box you give is followed as that class. |
-| `find` | string |  | Describe what to look for in the picture. Returns the moments of the source or project window that show it, best first, as times (and timeline frames for a project), matching what is pictured, the text on screen and the words spoken over it, each naming which of the three found it. The moments are candidates: confirm the ones that matter by viewing frames at their times, or ask where. |
-| `frame` | integer |  | Editor: which single timeline frame to render. Omit to render the current playhead frame. |
-| `frames` | integer[] |  | Editor: exactly these timeline frames, in this order. |
-| `fromFrame` | integer |  | Start timeline frame of the range, for several frames, sound or video. Omit to start at the beginning. |
-| `fromSec` | number |  | Start of a source's window, in its own seconds. Omit to start at its beginning. |
-| `layout` | `frames` \| `sheets` |  | 'frames' returns each frame as its own image; 'sheets' tiles them into contact sheets, an edit's frames numbered and a source's labeled with its second under each tile. Omit to choose by how many fit one result. |
-| `levels` | boolean |  | How loud each sounding clip of your edit is heard over fromFrame to toFrame, read from the saved project without rendering: each clip's loudness as it plays, after its volume, volume keyframes, fades and mute, in stretches of timeline frames with their loudness in LUFS, its mean while anyone speaks and while no one does, whether it carries a voice, and where anyone speaks. trackIds and clipIds narrow it to those tracks and clips. A clip whose level is not known says so and why, instead of a number. It measures and changes nothing: read it before setting clip volumes or volume keyframes, place them from the frames and levels it reports, and read it again after. Hear the whole mix with sound. |
-| `limit` | integer |  | How many items of each list a page of find, where or picture holds. Omit for the default. |
-| `live` | boolean |  | Also return what the user is looking at beside a render. |
-| `mediaUrl` | string |  | A clip of the user's to see and hear, by its media URL, rather than your edit. Or pass assetId or contentId. |
-| `page` | integer |  | Which page of the render, or of a source's frames, to read, starting at 1. |
-| `perSecond` | number |  | How many frames to take per second of the range, or of a source's window, stepping from its first frame; never more than the footage has. |
-| `picture` | boolean |  | The window's picture analysis: its cuts, fades, black, camera movement, the text on screen and where faces are (never who), each with its times and position. For a project it reads each clip's source and maps it to the timeline, and adds the edit's own cuts in editCuts: where a clip starts where the one before it ends without playing on from it. It does not see what covers a clip or what has no source, and names each clip it does not see with why; a render of the range shows those. Where a screen recording's pointer is, and its shape. To follow it to the exact frame, ask where with detector pointer and track the candidate. |
-| `placement` | `device` \| `cloud` |  | Where a render, video or sound runs: 'device' (the default) is the user's own computer, free; if it cannot take the work, stops partway, or the work has a part only the cloud can draw, no part runs in the cloud: the error has code device_blocked with the reason and the files and parts it names, keeps any pages already drawn, and, only when the cloud can draw those files, names the placement to call again with and its cost. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees. A view that renders nothing ignores it. |
-| `projectId` | string |  | The project to view or render. Omit for the surface the user is on now. Needed to render when no one is viewing. |
-| `region` | object |  | Render only this rectangle, \{ x, y, width, height \} in composition units (get_project's compositionSpace), to inspect detail. Without width it comes back at native pixels. For a source, the rectangle is in its own pixels. |
-| `render` | boolean |  | Render your work from the saved project: one composed frame or slide, the one in focus unless frame, slideId or slideIndex names another, or the frames that frames, count or perSecond name. Frames across a range show motion, timing and pacing, finer the closer together they are. |
-| `renderId` | string |  | Read a render already started, by its renderId, as a pending answer's readWith names it. Pass only page with it. |
-| `slide` | integer |  | Which slide of a carousel post, by the position get_content reports for it: an image slide returns its image, a video slide its frames. Only with contentId. |
-| `slideId` | string |  | Canvas: the id of the slide to render. Omit to render the focused slide. |
-| `slideIndex` | integer |  | Canvas: the 1-based slide index to render (alternative to slideId). |
-| `sound` | boolean |  | Hear and measure sound: your edit's range mixed as an export mixes it, instead of its picture, by fromFrame and toFrame; or a source's window as it is, by fromSec and toSec, beside any frames asked for. |
-| `toFrame` | integer |  | End timeline frame of the range. Omit to run to the end. |
-| `toSec` | number |  | End of a source's window, in its own seconds. Omit to run to its end. |
-| `track` | string or object |  | Follow one thing on every frame of the window: a candidate's id from a where answer, or a time of the source and a box on its frame that you found yourself. Returns one track per stretch it is seen, its box on each frame as keyframes, and its edges where it appears and leaves. An edge is not always on the exact frame: view the frames either side before cutting on it. A thing without a firm outline is followed with a loose box, and very fast motion can end a track early or split it. Slower the first time a seed is asked, and a read after that. |
-| `trackIds` | string[] |  | Render only these tracks, every clip on them, picture and sound, on the timeline's own frame numbers. The project is untouched. |
-| `video` | boolean |  | Watch the range play with its sound, to judge motion, timing, transitions and pacing. Takes fromFrame and toFrame, or a source's window. |
+| `assetId` | string |  | A user's clip to see and hear: the asset id in get_project's clip source. Or mediaUrl or contentId. |
+| `atSec` | number[] |  | Exactly these source seconds, instead of spread frames. |
+| `capture` | boolean |  | Also picture the user's screen now, including unsaved and transient state; takes a moment and briefly interrupts the page. Use only when the task depends on the screen; to see your work, render. |
+| `clipIds` | string[] |  | Render only these clips, picture and sound, on the timeline's frame numbers; project untouched. |
+| `commentId` | string |  | A comment thread from list_comments: messages, authors and its anchored frames with the spot drawn (pin for a point, outline with a corner pin for an area, clips highlighted and numbered for a time span). Name no frames. Shows the project as saved now, so content may have moved; comment.anchor says what it was written against. Takes projectId, width and live; renderId, page and wait read frames still rendering. Another owner's project's thread is text only. |
+| `contentId` | string |  | A tracked post (id, short id, link or platform id), once analyze_content kind video has downloaded its video. Or assetId or mediaUrl. |
+| `count` | integer |  | Frames spread from first to last of the range or source window, both included. Default one at the focus point, or about one a second of a range. |
+| `cursor` | string |  | Next page of every find, where or picture list: the answer's nextCursor, with the same other inputs. |
+| `detector` | `pointer` \| `face` |  | With where, instead of find: the file's own analysis of a screen recording's pointer, or faces (where, never who). With track, your box is followed as that class. |
+| `find` | string |  | What to look for in the source or project window (picture, on-screen text, spoken words). Returns candidate moments, best first, as times (and frames for a project), each naming what matched; confirm by viewing frames or ask where. |
+| `frame` | integer |  | Editor: one timeline frame; default the playhead. |
+| `frames` | integer[] |  | Editor: exactly these timeline frames, in order. |
+| `fromFrame` | integer |  | Range start frame, for frames, sound or video; default the beginning. |
+| `fromSec` | number |  | Source window start, in its own seconds; default its beginning. |
+| `layout` | `frames` \| `sheets` |  | 'frames': one image each. 'sheets': tiled contact sheets (edit frames numbered, source frames labeled in seconds). Default by how many fit. |
+| `levels` | boolean |  | Loudness of each sounding clip of your edit over fromFrame to toFrame, from the saved project without rendering, after volume, keyframes, fades and mute: LUFS per frame stretch, mean while anyone speaks and while no one does, whether it has a voice and where speech is. trackIds and clipIds narrow it; an unknown level says why. Changes nothing: read it before setting clip volumes or keyframes, place them from its frames and levels, then read again. Use sound to hear the mix. |
+| `limit` | integer |  | Items per list per page of find, where or picture. |
+| `live` | boolean |  | With render: also what the user is looking at. |
+| `mediaUrl` | string |  | A user's clip by media URL. Or assetId or contentId. |
+| `page` | integer |  | 1-based page of the render or source frames. |
+| `perSecond` | number |  | Frames per second of the range or source window, from its first frame; never more than the footage has. |
+| `picture` | boolean |  | The window's cuts, fades, black, camera movement, on-screen text, face positions (never who), and a screen recording's pointer position and shape, with times. A project reads each clip's source mapped to the timeline, plus editCuts (a clip starting where the previous ends without continuing it). It does not see what covers a clip or what has no source, and names each unseen clip with why (render to see them). To follow a pointer exactly, ask where with detector pointer and track the candidate. |
+| `placement` | `device` \| `cloud` |  | Where a render, video or sound runs. 'device' (default): the user's computer, free. If it cannot take or finish the work, or part needs the cloud, nothing runs in the cloud: a device_blocked error gives the reason, files and parts, keeps drawn pages and, only if the cloud can draw them, the placement to call with and its cost. 'cloud' spends credits and records your call as the user's approval: name it only after they agree. Ignored when nothing renders. |
+| `projectId` | string |  | Project to view or render; default the surface the user is on. Required to render when no one is viewing. |
+| `region` | object |  | Only this rectangle, in composition units (get_project compositionSpace). Without width it returns at native pixels. For a source, the rectangle is in its own pixels. |
+| `render` | boolean |  | Render your saved project: the focused frame or slide unless frame, slideId, slideIndex, frames, count or perSecond says otherwise. Frames across a range show motion, timing and pacing, finer the closer together. |
+| `renderId` | string |  | A started render, as a pending answer's readWith names it. Pass only page with it. |
+| `slide` | integer |  | With contentId: carousel position from get_content. An image slide returns its image (no download needed), a video slide its frames. |
+| `slideId` | string |  | Canvas: slide to render; default the focused one. |
+| `slideIndex` | integer |  | Canvas: 1-based alternative to slideId. |
+| `sound` | boolean |  | Hear and measure sound: your edit's fromFrame to toFrame mixed as exported, instead of picture; or a source's fromSec to toSec, beside any frames. |
+| `toFrame` | integer |  | Range end frame; default the end. |
+| `toSec` | number |  | Source window end; default its end. |
+| `track` | string or object |  | Follow one thing across the window: a where candidate id, or a source time and box you found. Returns a track per stretch seen: box keyframes and appear/leave edges. Edges can be off a frame: view both sides before cutting on one. Soft outlines get a loose box; very fast motion can end or split a track. Slower the first time per seed. |
+| `trackIds` | string[] |  | Render only these tracks (all their clips), picture and sound, on the timeline's frame numbers; project untouched. |
+| `video` | boolean |  | Play the range or source window with its sound, to judge motion, timing, transitions and pacing. |
 | `wait` | number |  | Seconds to wait for a render started by this call before answering pending. Only the route takes it: an in-app turn waits as long as the turn allows. |
-| `where` | boolean |  | Also where on the frame each thing find describes may be: candidates, best first, each with an id, a confidence, its time span, its box normalized to the frame, what found it, and a time and box to check it on. View that frame to confirm the one you mean, then pass its id as track. When none is the thing, view the window's frames yourself, find it, and pass its time and box as track. Small things are found less often: check their candidates before trusting the first. Slower the first time a phrase is asked of a file, and a read after that. |
-| `width` | integer |  | The width in pixels of each image returned, the crop's when a region is named, to check legibility at the size it will be seen. Height follows the aspect ratio. Anything the server changed is listed in adjusted. |
+| `where` | boolean |  | With find: also where on the frame, candidates best first with id, confidence, time span, normalized box, what found it and a time and box to check. View to confirm, then pass the id as track; if none is right, find it in frames yourself and pass time and box as track. Small things are found less often: check them before trusting the first. Slower the first time per phrase and file. |
+| `width` | integer |  | Width in px of each image returned (of the crop, with region), to check legibility at viewing size; height follows the aspect. |
 
 </Accordion>
 

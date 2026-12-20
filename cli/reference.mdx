@@ -237,10 +237,10 @@ Rename an avatar, set its default look or voice, or move it among your avatars
 | Option | Purpose |
 | --- | --- |
 | `--name <name>` | new name, at least 3 characters |
-| `--description <text>` | What the avatar is, in words. An empty string clears it. |
+| `--description <text>` | The avatar in words. An empty string clears it. |
 | `--default-look <lookId>` | look to make the default (also becomes the profile photo) |
 | `--voice <voiceId>` | default voice id, or "none" to clear it |
-| `--image-crop <json>` | How the profile photo is cropped, as a square crop value; null centers it. A new profile photo without a crop is centered. Given as JSON. |
+| `--image-crop <json>` | Square crop of the profile photo; null centers it (as does a new photo sent without one). Given as JSON. |
 | `--after <id>` | place it immediately after this item of the same list |
 | `--before <id>` | place it immediately before this item of the same list |
 | `--position <end>` | place it at an end of the list instead of beside an item |
@@ -407,12 +407,12 @@ Create a post (requires planner:write)
 | Option | Purpose |
 | --- | --- |
 | `--platform <platform>` | primary platform: youtube, instagram, tiktok, facebook, linkedin, x, threads, general |
-| `--content-type <word>` | What kind of content the card holds, in a word. |
+| `--content-type <word>` | The kind of content, in a word. |
 | `--space <space>` | which space's board (from `contenthero space list`); default space if omitted |
 | `--stage <stage>` | stage id, slug, or name (defaults to the first stage) |
 | `--cover-url <url>` | public URL for the post cover |
 | `--cover-output-id <id>` | media token (short id, output id or first 8 characters, optionally with "-N") for the cover |
-| `--cover-crop <json>` | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. Given as JSON. |
+| `--cover-crop <json>` | Cover crop; null centers it. Send with a cover change or alone. Given as JSON. |
 | `--tags <list>` | comma-separated tag names (must exist; see `tag list`) |
 | `--after <id>` | place it immediately after this item of the same list |
 | `--before <id>` | place it immediately before this item of the same list |
@@ -456,7 +456,7 @@ Update a post's fields, including its stage and its place in its column (require
 | --- | --- |
 | `--title <text>` |  |
 | `--platform <platform>` |  |
-| `--content-type <word>` | What kind of content the card holds, in a word. An empty string clears it. |
+| `--content-type <word>` | The kind of content, in a word. An empty string clears it. |
 | `--stage <stage>` | move the post to this stage (id, slug, or name) |
 | `--space <space>` | move the card to another space (id or slug); without --stage it lands in that space's matching stage, or its first |
 | `--also <id>` | another card id to apply this to; repeatable. Fields describing ONE card (title, notes, cover) still need exactly one |
@@ -465,7 +465,7 @@ Update a post's fields, including its stage and its place in its column (require
 | `--notes-edits <json>` | change the notes in place, as JSON, IN ORDER: \{"append":"..."\} adds to the end; \{"find":"...","replace":"..."\} swaps the one place find matches. All or none; no --expected-revision needed |
 | `--cover-url <url>` | public URL for the post cover |
 | `--cover-output-id <id>` | media token (short id, output id or first 8 characters, optionally with "-N") for the cover |
-| `--cover-crop <json>` | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. Given as JSON. |
+| `--cover-crop <json>` | Cover crop; null centers it. Send with a cover change or alone. Given as JSON. |
 | `--tags <list>` | comma-separated tag names (replaces the set; must exist) |
 | `--schedule <when>` | ISO-8601 publish time for the card AND its posts, or "clear" |
 | `--blog-slug <slug>` | the slug the card's blog post publishes under, or "clear" |
@@ -479,7 +479,7 @@ Update a post's fields, including its stage and its place in its column (require
 
 ### `contenthero comments create <assetType> <id> <body>`
 
-Write on a comment thread, as the action says. create starts a thread on a project or a card (assetType and id) with a body; on a project it also takes an anchor saying what the comment points at, and the expectedRevision the anchor was placed against, which refuses a project that has changed since so the anchor is placed again against the current timeline. reply adds a message to a thread (commentId, the id of its first message). resolve closes a thread, with an optional note written as a reply in the same step. reopen opens a resolved thread again. Name the people a message addresses in mentions, by the user ids messages carry; they must belong to the account. A message written here is marked as an agent's, so a person's thread stops waiting on a reply once it is answered. Comments are never deleted. Work a thread by replying with what changed and then resolving it. When a comment is unclear, ask in the thread instead of guessing: the latest message is then the agent's, so the thread waits on the person. A thread that names someone else is theirs to answer. Returns the whole thread. Requires the comments:write scope.
+Write on a comment thread. create starts one on a project or card (assetType, id, body); a project also takes anchor and expectedRevision. reply adds a message (commentId). resolve closes a thread, optionally with a note. reopen reopens it. Messages are marked as an agent's, so answering a person ends the thread's wait for a reply. Comments are never deleted. Work a thread by replying with what changed, then resolving. If a comment is unclear, ask in the thread instead of guessing, leaving it waiting on the person. A thread naming someone else is theirs to answer. Returns the whole thread. Requires the comments:write scope.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -489,7 +489,7 @@ Write on a comment thread, as the action says. create starts a thread on a proje
 
 | Option | Purpose |
 | --- | --- |
-| `--mention <userId>` | The people the message names, by user id. They must be members of the account. |
+| `--mention <userId>` | People the message addresses, by the user ids messages carry. Account members only. |
 | `--target <target>` | what a project comment points at |
 | `--at <seconds>` | the moment the comment points at |
 | `--end <seconds>` | the end of the stretch it points at |
@@ -500,11 +500,11 @@ Write on a comment thread, as the action says. create starts a thread on a proje
 | `--h <fraction>` | the box height as a fraction of the picture |
 | `--clip <clipId>` | a clip the comment points at; repeatable |
 | `--track <trackId>` | the track a stretch comment points at |
-| `--revision <n>` | A project: the revision the anchor was placed against. A project that has moved on since is refused, so the clips under the anchor are never read from a different timeline. |
+| `--revision <n>` | Project: the revision the anchor was placed against. Refused if the project moved on: place the anchor again against the current timeline. |
 
 ### `contenthero comments list <assetType> <id>`
 
-Read the comment threads on one project or card, a page at a time. Open threads by default; status asks for resolved or all. A thread is its first message and every reply, each message showing who wrote it and whether an agent did. needsReply is true when the latest message is a person's and nobody has answered it. A comment on a project points at something: a spot or box on the picture at a moment, the clips it touches, or a stretch of one track. Each thread gives the clips its anchor covered when it was placed and the clips it covers in the project as saved now, so a clip that has moved or left shows in only one of the two. A project's threads come in timeline order and can be narrowed to a stretch of seconds or to one slide; a card's come newest first. An agent works the open threads that need a reply and are addressed to no one: addressedTo lists the people the latest person's message names, and a thread that names someone belongs to that person, so it is read and reported but left to them. Pass the id of a thread's first message wherever a comment is named. Reading a project's comments requires the editor:read scope; a card's needs none.
+Read comment threads on a project or card, paged. A thread is its first message and replies, each showing its author and whether an agent wrote it. needsReply: the latest message is a person's and unanswered. A project comment points at a spot or box on the picture, clips, or a stretch of one track; each thread gives the clips covered when placed and those covered in the saved project now, so a moved or removed clip shows in only one. Project threads come in timeline order, card threads newest first. An agent works open threads that need a reply and are addressed to no one: addressedTo lists people the latest person's message names, and such a thread is theirs: read and report it, but leave it. Name a comment by the id of its thread's first message. Project comments need the editor:read scope; card comments none.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -513,11 +513,11 @@ Read the comment threads on one project or card, a page at a time. Open threads 
 
 | Option | Purpose |
 | --- | --- |
-| `--status <status>` | Which threads: open, resolved, or all. Default open. |
-| `--needs-reply` | Only threads that wait for a reply (true), or only those that do not (false). |
+| `--status <status>` | Default open. |
+| `--needs-reply` | Waiting for a reply (true) or not (false). |
 | `--mentions-me` | Only threads in which a message names the caller. |
-| `--from-sec <seconds>` | A project: only threads pointing at or after this second of the timeline. |
-| `--to-sec <seconds>` | A project: only threads pointing at or before this second of the timeline. |
+| `--from-sec <seconds>` | Project: threads at or after this timeline second. |
+| `--to-sec <seconds>` | Project: threads at or before this timeline second. |
 | `--slide <slideId>` | A canvas design: only threads on this slide. |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
@@ -543,7 +543,7 @@ Reply to a comment thread, by the id of its first message.
 
 | Option | Purpose |
 | --- | --- |
-| `--mention <userId>` | The people the message names, by user id. They must be members of the account. |
+| `--mention <userId>` | People the message addresses, by the user ids messages carry. Account members only. |
 
 ### `contenthero comments resolve <commentId>`
 
@@ -689,6 +689,7 @@ Export a project to a file: video, stills, documents, and for an editor project 
 | `--format <format>` | a format `contenthero schema get export` lists (default mp4) |
 | `--resolution <res>` | output resolution for ANY format: 480p\|720p\|1080p\|2k\|4k. Defaults 720p for an editor mp4, the project native size for a still. 1080p+ is plan-gated |
 | `--quality <q>` | mp4 quality: low\|recommended\|high |
+| `--slides <ids>` | canvas only, every format: comma-separated ids of the slides to export, as `projects get` returns them; a hidden slide is exported only when named (default every visible slide) |
 | `--frame <n>` | editor still (png/jpg) only: timeline frame to render (default 0) |
 | `--no-watermark` | remove the watermark (plan-gated) |
 | `--loudness <lufs\|off>` | video and sound only: this export's loudness, a target in LUFS or off, in place of the project's own (default the project's) |
@@ -834,9 +835,9 @@ Generate audio with ElevenLabs: speech (TTS), music, or a sound effect
 | `--prompt-influence <0-1>` | for sfx: how literally to follow the prompt |
 | `--voice-settings <json>` | for TTS: delivery dials as JSON, as get_model lists them for the voice |
 | `--composition-plan <json>` | Music only, instead of prompt: the song section by section. Its length is the sum of its chunks, so durationSeconds is not sent with it. |
-| `--seed <n>` | For music with a compositionPlan: a seed, so the same plan gives a more consistent result. Not taken with a prompt. |
-| `--with-timestamps` | Music only: also return the sung words with their start and end times, and save them as the song's transcript. |
-| `--store-for-inpainting` | Music only: keep the song with the provider so a later compositionPlan can reuse stretches of it, which is how one section is edited. |
+| `--seed <n>` | Music with compositionPlan only (not prompt): seed for more consistent results. |
+| `--with-timestamps` | Music only: also return sung words with start and end times, saved as the song's transcript. |
+| `--store-for-inpainting` | Music only: keep the song with the provider so a later compositionPlan can reuse stretches of it (to edit one section). |
 | `--cost` | estimate the credit cost instead of generating |
 | `--project <id>` | editor project to place the result on (omit for a standalone library output) |
 | `--placement <json>` | placement intent as JSON, e.g. \{"mode":"atPlayhead"\} (omit to place at the playhead when known, else append) |
@@ -855,19 +856,19 @@ Generate one or more images from a prompt (optionally image-to-image)
 | `-m, --model <id>` | image model id (see `contenthero model list --type image`) |
 | `--aspect <ratio>` | aspect ratio, e.g. 16:9, 1:1, 9:16 |
 | `--resolution <res>` | resolution, e.g. 1K, 2K, 4K (model-dependent) |
-| `--quality <quality>` | Quality mode, for models that expose it separately. Validated per model. |
-| `--output-format <format>` | Output format declared by the model, subject to its input and background restrictions. |
-| `--background <background>` | Background handling declared by the model, subject to output format compatibility. |
-| `--frame-count <count>` | GIF frame count declared by the model. Available only for GIF output. |
-| `--frame-duration-ms <milliseconds>` | GIF frame duration in milliseconds, subject to the model limits. |
-| `--frame-size <size>` | GIF frame size from the model declared presets, subject to its sprite sheet limits. |
+| `--quality <quality>` | Quality mode, where the model has one. |
+| `--output-format <format>` | Format the model declares, subject to input and background restrictions. |
+| `--background <background>` | Background handling the model declares, subject to output format. |
+| `--frame-count <count>` | GIF output only: frame count the model declares. |
+| `--frame-duration-ms <milliseconds>` | GIF frame duration (ms), within model limits. |
+| `--frame-size <size>` | GIF frame size from the model's presets, within sprite sheet limits. |
 | `-n, --num <count>` | number of variations (1-4) |
 | `--ref <urlOrId>` | reference image (URL or output id); repeatable |
 | `--avatar <id>` | file the result onto this avatar as a new look (see `contenthero avatar list`) |
-| `--upscale-factor <factor>` | Upscale factor, for an upscale model. Validated per model. |
-| `--type <sheetType>` | One of the sheet types listed by get_model('reference-sheets'). |
-| `--panel-count <count>` | How many panels the sheet holds, a whole number within the range get_model('reference-sheets') reports. Omitted uses the sheet type's default. |
-| `--name <name>` | Optional name for the sheet. |
+| `--upscale-factor <factor>` | For upscale models; validated per model. |
+| `--type <sheetType>` | A sheet type from get_model('reference-sheets'). |
+| `--panel-count <count>` | Panels, within get_model('reference-sheets') range; default per sheet type. |
+| `--name <name>` | Name for the sheet. |
 | `--cost` | estimate the credit cost instead of generating (nothing runs, nothing is charged) |
 | `--no-wait` | return the outputId immediately instead of waiting for the render |
 | `--timeout <seconds>` | how long to wait before handing back the outputId Defaults to `600`. |
@@ -889,11 +890,11 @@ Generate a video from a prompt (optionally with frames / references)
 | `--aspect <ratio>` | aspect ratio, e.g. 16:9, 9:16 |
 | `--resolution <res>` | resolution, e.g. 720p, 1080p, 4K (model-dependent) |
 | `--duration <seconds>` | clip length in seconds (model-dependent) |
-| `--draft` | Enable Draft on a model that declares the setting. Its declared resolution applies. |
-| `--upgrade-from-output-id <id>` | Upgrade a completed draft output owned by the caller. The model must declare draftUpgrade. Shot settings are inherited and cannot change. |
-| `--upgrade-slot <slot>` | The output slot of the source draft. Omitted selects the first output. |
-| `--output-format <format>` | Output format for a draft upgrade, validated by the server. |
-| `--return-last-frame` | Also return the last frame of a draft upgrade. |
+| `--draft` | Enable Draft where declared; its declared resolution applies. |
+| `--upgrade-from-output-id <id>` | Upgrade your completed draft output (model must declare draftUpgrade). Shot settings are inherited and fixed. |
+| `--upgrade-slot <slot>` | The source draft's output slot; default the first. |
+| `--output-format <format>` | Draft upgrade output format. |
+| `--return-last-frame` | Draft upgrade: also return the last frame. |
 | `--keep-input-length` | keep the input video's full length (video edit only) |
 | `--audio` | enable generated audio (models that support it) |
 | `-n, --num <count>` | number of variations (1-4) |
@@ -911,12 +912,12 @@ Generate a video from a prompt (optionally with frames / references)
 | `--multi-shot` | multi-shot with the cuts planned by the model, on a model whose shots include auto (model get); to write each shot yourself, pass --shots instead |
 | `--shots <json>` | write each shot yourself, on a model whose shots include custom: JSON array of \{ prompt, duration \} objects |
 | `--input-mode <id>` | the input mode, by id from model get; omit to let the attached inputs decide |
-| `--upscale-factor <factor>` | Upscale factor, for an upscale model. Validated per model. |
-| `--source-duration <seconds>` | For an upscaling or background removal model: the length of the source video in seconds, used for pricing. Required by those models. |
-| `--script <text>` | For a lip sync model: text for the subject to speak, synthesized to speech. Requires voiceId; use this or referenceAudio. Before writing directions into the script, read the speech model's promptGuide with get_model. |
-| `--voice-id <id>` | For a lip sync model: the voice that speaks the script. Any voice id from list_voices or get_voice, saved or from the library. |
-| `--voice-name <name>` | For a lip sync model: human-readable voice name (display only). |
-| `--audio-duration <seconds>` | For a lip sync model with referenceAudio: the length of that clip in seconds, which improves cost accuracy. |
+| `--upscale-factor <factor>` | For upscale models; validated per model. |
+| `--source-duration <seconds>` | Source video seconds, for pricing. Required by upscaling and background removal models. |
+| `--script <text>` | Lip sync: text to speak. Requires voiceId; use this or referenceAudio. Read the speech model's promptGuide (get_model) before writing directions in it. |
+| `--voice-id <id>` | Lip sync: voice for script, any id from list_voices or get_voice (saved or library). |
+| `--voice-name <name>` | Lip sync: voice name, display only. |
+| `--audio-duration <seconds>` | Lip sync with referenceAudio: clip seconds, for a more accurate cost. |
 | `--cost` | estimate the credit cost instead of generating (nothing runs, nothing is charged) |
 | `--no-wait` | return the outputId immediately instead of waiting for the render |
 | `--timeout <seconds>` | how long to wait before handing back the outputId Defaults to `600`. |
@@ -1134,7 +1135,7 @@ Publish a card's posts NOW (requires publish:write; pushes to live socials)
 
 ### `contenthero project apply <projectId>`
 
-Edit a video timeline with a batch of operations, the same ones every ContentHero agent uses, applied by the server and shown in the open editor at once. Each operation is an object with an `op` name and its fields. get_schema kind 'timeline' lists every operation with its shape and the rules they all follow; read an operation in full by its name before using one you have not read, and build a clip from its type's example there. A code clip imports project modules, which an operation sets or copies from another of your projects. Read clip, track and transition ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result reports each operation, with what the compiler found in any code an operation wrote, and what the edit left in the project that may not render as intended, clip by clip. Prefer an edit the person can review and turn back over one that cannot be reversed, and make a destructive one only when they asked for it. With linkage on, deleting a main-track clip also deletes every clip on a linked track that starts inside it, whatever its length; a delete's withLinked: false leaves those clips, and every delete's result names each clip it removed beyond the ones it names. dryRun applies the batch without saving it and answers what it would do, side effects included. A clip's length on the timeline follows its source and its speed: change its speed, not its length. Project settings change with update_project. expectedRevision is the project revision you last read, and it means the same on update_project, update_timeline and update_canvas. An edit built on an older revision still applies when no change since touched what it touches. When one did, nothing is written and the answer is a conflict naming the current revision and what overlapped: read the project again and redo the edit. Omit it to apply to the project as it is. Every edit can be undone, and each returns the new revision. A retry that repeats the same operation id returns the revision already committed and never applies the batch twice. Requires the editor:write scope.
+Edit a video timeline with a batch of operations, each an object with an `op` name and its fields. get_schema kind 'timeline' lists every operation with its shape and shared rules; read an operation in full by name before first using it, and build a clip from its type's example there. Code clips import project modules, which an operation sets or copies from another of your projects. Read clip, track and transition ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result reports each operation with compiler findings for written code, and what may not render as intended, clip by clip. Prefer reversible edits; make destructive ones only when asked. With linkage on, deleting a main-track clip also deletes every linked-track clip starting inside it, whatever its length; withLinked: false on the delete keeps them; delete results name every extra clip removed. A clip's timeline length follows its source and speed: change speed, not length. Project settings change with update_project. Every edit can be undone and returns the new revision. A retry that repeats the same operation id returns the revision already committed and never applies the batch twice. Requires the editor:write scope.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1145,8 +1146,8 @@ Edit a video timeline with a batch of operations, the same ones every ContentHer
 | `--ops <json>` | the ops as a JSON array string |
 | `--ops-file <path>` | read the ops JSON array from a file |
 | `--intent <text>` | a short description of the edit (for attribution) |
-| `--expected-revision <n>` | The project revision you last read, from get_project or the last edit. An older one still applies when nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and what overlapped. Omit to apply to the project as it is. |
-| `--dry-run` | Apply the operations without saving them: the answer reports what the batch would do, each operation as it would apply or be refused and every clip a delete would remove beyond the ones it names, and the project is left unchanged. |
+| `--expected-revision <n>` | The revision you last read (get_project or the last edit). An older one still applies if nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and the overlap: read again and redo. Omit to apply to the project as it is. |
+| `--dry-run` | Save nothing; report what the batch would do: each operation applied or refused, and every extra clip a delete would remove. |
 
 ### `contenthero project create`
 
@@ -1291,7 +1292,7 @@ Change a project: its title, brand kit and cover, and its settings, which are th
 | `--brand-kit <id>` | the brand kit to associate, or none to clear it |
 | `--cover <choice>` | the cover: auto (follows the composition), frame:\<n\> (a chosen frame or slide index), or media:\<id\> (a library image) |
 | `--cover-position <x,y>` | where the cover is framed, as percentages of its width and height, or none for the default framing |
-| `--expected-revision <n>` | The project revision you last read, from get_project or the last edit. An older one still applies when nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and what overlapped. Omit to apply to the project as it is. On update_project it guards the settings in the document; the title, brand kit and cover are not versioned. |
+| `--expected-revision <n>` | The revision you last read (get_project or the last edit). An older one still applies if nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and the overlap: read again and redo. Omit to apply to the project as it is. Guards settings only; title, brand kit and cover are not versioned. |
 
 ### `contenthero project version create <projectId>`
 
@@ -1398,7 +1399,7 @@ Create a space. --duplicate-from copies another space's STAGES, never its cards
 | Option | Purpose |
 | --- | --- |
 | `--cover <url>` | cover image URL for the space tile |
-| `--cover-crop <json>` | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. Given as JSON. |
+| `--cover-crop <json>` | Cover crop; null centers it. Send with a cover change or alone. Given as JSON. |
 | `--duplicate-from <id>` | copy this space's stages into the new one |
 
 ### `contenthero space delete <id>`
@@ -1444,7 +1445,7 @@ Rename a space or change its cover. A PATCH: a flag you omit leaves that field a
 | `--name <text>` | a new name |
 | `--cover <url>` | a new cover image URL |
 | `--no-cover` | remove the cover entirely (and its framing) |
-| `--cover-crop <json>` | How the cover is cropped, as a crop value; null centers it. Send it with a cover change or alone. Given as JSON. |
+| `--cover-crop <json>` | Cover crop; null centers it. Send with a cover change or alone. Given as JSON. |
 
 ## `stage`
 
@@ -1524,7 +1525,7 @@ Show where background jobs are; blocks until they finish unless --no-wait
 
 ### `contenthero style-library create <name>`
 
-Create a style library on this account, and publish its first version when modules are sent. A style library is shared code, not a CSS style. Its modules come from `modules` sent inline, from `fromProject` (modules of one project, read from its saved state, with imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version provides to a project beyond its code: each entry names a module and one of its named exports, and is a placeable clip or a transition, checked at publish like the modules. A library module may import the sandbox's modules and its own library's modules, never a project module. The name is fixed once created, because the code of every clip that imports the library names it. Publishing runs the same checks as saving a project module: code that does not compile, an import it cannot resolve, or a module that reads something another module does not provide is refused with the reason.
+Create a style library on this account (shared code, not a CSS style), publishing its first version when modules are sent. Modules come from `modules` (inline), `fromProject` (one project's saved modules, imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version gives a project beyond code: each names a module and a named export, as a placeable clip or a transition. Library modules may import sandbox modules and their own library's, never a project module. The name is permanent: importing clips name it. Publishing checks like saving a project module: code that does not compile, an unresolved import, a module reading what another does not provide, or a bad element is refused with the reason.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1542,28 +1543,28 @@ Create a style library on this account, and publish its first version when modul
 
 ### `contenthero style-library get <styleLibraryId>`
 
-Read one style library, named by its id, its short id or its name: its description, the published versions with their notes (newest first), the projects pinning it, and one version (the newest, or version) as a manifest: each module with its size and the names it exports, and the elements the version provides. No code is sent until module names one module of that version, which comes back whole. A published version never changes. A project uses a library only after set_style_library pins a version in it.
+Read one style library: description, published versions with notes (newest first), projects pinning it, and one version (newest, or version) as a manifest: each module's size and export names, and the elements it provides. Published versions never change. A project uses a library only after set_style_library pins a version in it.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `styleLibraryId` | yes | The style library's id, short id or name, from list_style_libraries. |
+| `styleLibraryId` | yes | Id, short id or name, from list_style_libraries. |
 
 | Option | Purpose |
 | --- | --- |
 | `--at-version <n>` | The version to read. The newest when absent. |
-| `--module <name>` | A module of that version to read with its code. Absent sends no code: the version's manifest and what each module exports. |
+| `--module <name>` | A module of that version to return with its code. Absent sends no code. |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 
 ### `contenthero style-library list`
 
-List the style libraries on this account, and ContentHero's own, which every account can read and pin. A style library is shared code that projects pin and import: components, design tokens, motion and sound cues, never a CSS style. Each entry gives its name, scope (account or system), description, latest version and when it was last updated. Archived libraries are left out unless archived is true. Scope narrows the list to one kind. Returns a page at a time; pass the answer's cursor for the next.
+List style libraries: this account's and ContentHero's (readable and pinnable by every account). A style library is shared code projects pin and import (components, design tokens, motion and sound cues), never a CSS style. Entries give name, scope, description, latest version and last update. Archived ones are left out unless archived is true.
 
 | Option | Purpose |
 | --- | --- |
 | `--archived` | Only archived style libraries. |
 | `--search <text>` | Search style library names. |
-| `--scope <scope>` | Only this account's own style libraries (account) or only ContentHero's (system). Both when absent. |
+| `--scope <scope>` | account: your own. system: ContentHero's. Both when absent. |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 | `--sort <field>` | the field to sort by |
@@ -1571,11 +1572,11 @@ List the style libraries on this account, and ContentHero's own, which every acc
 
 ### `contenthero style-library update <styleLibraryId>`
 
-Publish the next version of a style library, edit its description, or both. A published version never changes: publishing adds one, and `notes` says what changed. Send modules inline (`code`, `edits` against `baseVersion`, or `null` to drop a module), from a project with `fromProject`, or both. Send `elements` to declare what the version provides: absent keeps the elements of the base version, a list replaces them, an empty list clears them. A project that pins an earlier version is untouched until its own set_style_library moves it. Archive a style library with the archive tool, never by deleting: its versions are kept so every project that pins one still renders.
+Publish the next version of a style library, edit its description, or both. Published versions never change. Send modules inline (`modules`), from a project (`fromProject`), or both. Projects pinning an earlier version are untouched until their own set_style_library moves them. Remove a library only with the archive tool, never by deleting: versions are kept so pinning projects still render.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `styleLibraryId` | yes | The style library's id, short id or name, from list_style_libraries. |
+| `styleLibraryId` | yes | Id, short id or name, from list_style_libraries. |
 
 | Option | Purpose |
 | --- | --- |
@@ -1677,7 +1678,7 @@ Get one template, with its code and controls
 
 | Option | Purpose |
 | --- | --- |
-| `--project <projectId>` | A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one. |
+| `--project <projectId>` | Read style elements as this project sees them: pinned library versions, else newest. |
 
 ### `contenthero template list`
 
@@ -1686,7 +1687,7 @@ List ContentHero's templates and your own, without their code
 | Option | Purpose |
 | --- | --- |
 | `--scope <scope>` | system \| user \| style \| all (default all); style needs --project |
-| `--project <projectId>` | A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one. |
+| `--project <projectId>` | Read style elements as this project sees them: pinned library versions, else newest. |
 | `--kind <kind>` | code \| shape \| emoji \| logo (logos are listed only with this) |
 | `--category <category>` | only this category; repeatable |
 | `--search <text>` | every word, in any order, in the name or the tags; for logos, also in a logo's other names, best match first |
@@ -1856,7 +1857,7 @@ See what the user is looking at, and see or hear your own work (requires context
 | `--layout <layout>` | 'frames' returns each frame as its own image; 'sheets' tiles them into contact sheets, an edit's frames numbered and a source's labeled with its second under each tile (omit to choose by how many fit one response) |
 | `--sound` | hear and measure sound: your edit's range mixed as an export mixes it, instead of its picture, by --from-frame and --to-frame; or a source's window as it is, by --from-sec and --to-sec, beside any frames asked for |
 | `--video` | watch the range play with its sound, to judge motion, timing, transitions and pacing; a terminal cannot take video, so it returns frames across the range and the sound measured. Takes --from-frame and --to-frame, or a source's window |
-| `--comment <id>` | See a comment thread, by the id list_comments reports: its text beside the frames it points at, with the commented spot drawn on them (a pin for a point, an outline for an area, the clips it names highlighted). The anchor chooses the frames, so name none. Takes projectId, width and live; renderId, page and wait read frames still rendering. A thread on a project someone else owns is read as text only. |
+| `--comment <id>` | A comment thread from list_comments: messages, authors and its anchored frames with the spot drawn (pin for a point, outline with a corner pin for an area, clips highlighted and numbered for a time span). Name no frames. Shows the project as saved now, so content may have moved; comment.anchor says what it was written against. Takes projectId, width and live; renderId, page and wait read frames still rendering. Another owner's project's thread is text only. |
 | `--render-id <id>` | read a render already started, by the renderId it returned |
 | `--page <n>` | which page of the render, or of a source's frames, to read, starting at 1 |
 | `--wait <seconds>` | how long to wait for results before answering; what is not ready is read later with --render-id |
@@ -1868,18 +1869,18 @@ See what the user is looking at, and see or hear your own work (requires context
 | `--from-sec <n>` | start of a source's window, in its own seconds (omit to start at its beginning) |
 | `--to-sec <n>` | end of a source's window, in its own seconds (omit to run to its end) |
 | `--at-sec <list>` | frames at exactly these seconds of a source, instead of spread across a window, separated by commas |
-| `--placement <where>` | Where a render, video or sound runs: 'device' (the default) is the user's own computer, free; if it cannot take the work, stops partway, or the work has a part only the cloud can draw, no part runs in the cloud: the error has code device_blocked with the reason and the files and parts it names, keeps any pages already drawn, and, only when the cloud can draw those files, names the placement to call again with and its cost. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees. A view that renders nothing ignores it. |
+| `--placement <where>` | Where a render, video or sound runs. 'device' (default): the user's computer, free. If it cannot take or finish the work, or part needs the cloud, nothing runs in the cloud: a device_blocked error gives the reason, files and parts, keeps drawn pages and, only if the cloud can draw them, the placement to call with and its cost. 'cloud' spends credits and records your call as the user's approval: name it only after they agree. Ignored when nothing renders. |
 | `--live` | also return what the user is looking at beside a render |
 | `--tracks <ids>` | render only these tracks, every clip on them, picture and sound, on the timeline's own frame numbers; the project is untouched (separated by commas) |
 | `--clips <ids>` | render only these clips, picture and sound, on the timeline's own frame numbers; the project is untouched (separated by commas) |
-| `--find <text>` | Describe what to look for in the picture. Returns the moments of the source or project window that show it, best first, as times (and timeline frames for a project), matching what is pictured, the text on screen and the words spoken over it, each naming which of the three found it. The moments are candidates: confirm the ones that matter by viewing frames at their times, or ask where. |
-| `--where` | Also where on the frame each thing find describes may be: candidates, best first, each with an id, a confidence, its time span, its box normalized to the frame, what found it, and a time and box to check it on. View that frame to confirm the one you mean, then pass its id as track. When none is the thing, view the window's frames yourself, find it, and pass its time and box as track. Small things are found less often: check their candidates before trusting the first. Slower the first time a phrase is asked of a file, and a read after that. |
-| `--picture` | The window's picture analysis: its cuts, fades, black, camera movement, the text on screen and where faces are (never who), each with its times and position. For a project it reads each clip's source and maps it to the timeline, and adds the edit's own cuts in editCuts: where a clip starts where the one before it ends without playing on from it. It does not see what covers a clip or what has no source, and names each clip it does not see with why; a render of the range shows those. Where a screen recording's pointer is, and its shape. To follow it to the exact frame, ask where with detector pointer and track the candidate. |
-| `--levels` | How loud each sounding clip of your edit is heard over fromFrame to toFrame, read from the saved project without rendering: each clip's loudness as it plays, after its volume, volume keyframes, fades and mute, in stretches of timeline frames with their loudness in LUFS, its mean while anyone speaks and while no one does, whether it carries a voice, and where anyone speaks. trackIds and clipIds narrow it to those tracks and clips. A clip whose level is not known says so and why, instead of a number. It measures and changes nothing: read it before setting clip volumes or volume keyframes, place them from the frames and levels it reports, and read it again after. Hear the whole mix with sound. |
-| `--detector <class>` | The class of thing where answers from the file's own analysis instead of a phrase: a screen recording's pointer, or faces (where, never who). Leave find out. With track, a box you give is followed as that class. One of: pointer, face. |
-| `--track <id-or-seed>` | Follow one thing on every frame of the window: a candidate's id from a where answer, or a time of the source and a box on its frame that you found yourself. Returns one track per stretch it is seen, its box on each frame as keyframes, and its edges where it appears and leaves. An edge is not always on the exact frame: view the frames either side before cutting on it. A thing without a firm outline is followed with a loose box, and very fast motion can end a track early or split it. Slower the first time a seed is asked, and a read after that. Pass a candidate's id, or a seed as JSON: \{"atSec":\<seconds\>,"box":\{"x":..,"y":..,"w":..,"h":..\}\}. |
-| `--limit <n>` | How many items of each list a page of find, where or picture holds. Omit for the default. |
-| `--cursor <cursor>` | Read the next page of every list of find, where or picture: pass the answer's nextCursor, with the same other inputs. |
+| `--find <text>` | What to look for in the source or project window (picture, on-screen text, spoken words). Returns candidate moments, best first, as times (and frames for a project), each naming what matched; confirm by viewing frames or ask where. |
+| `--where` | With find: also where on the frame, candidates best first with id, confidence, time span, normalized box, what found it and a time and box to check. View to confirm, then pass the id as track; if none is right, find it in frames yourself and pass time and box as track. Small things are found less often: check them before trusting the first. Slower the first time per phrase and file. |
+| `--picture` | The window's cuts, fades, black, camera movement, on-screen text, face positions (never who), and a screen recording's pointer position and shape, with times. A project reads each clip's source mapped to the timeline, plus editCuts (a clip starting where the previous ends without continuing it). It does not see what covers a clip or what has no source, and names each unseen clip with why (render to see them). To follow a pointer exactly, ask where with detector pointer and track the candidate. |
+| `--levels` | Loudness of each sounding clip of your edit over fromFrame to toFrame, from the saved project without rendering, after volume, keyframes, fades and mute: LUFS per frame stretch, mean while anyone speaks and while no one does, whether it has a voice and where speech is. trackIds and clipIds narrow it; an unknown level says why. Changes nothing: read it before setting clip volumes or keyframes, place them from its frames and levels, then read again. Use sound to hear the mix. |
+| `--detector <class>` | With where, instead of find: the file's own analysis of a screen recording's pointer, or faces (where, never who). With track, your box is followed as that class. One of: pointer, face. |
+| `--track <id-or-seed>` | Follow one thing across the window: a where candidate id, or a source time and box you found. Returns a track per stretch seen: box keyframes and appear/leave edges. Edges can be off a frame: view both sides before cutting on one. Soft outlines get a loose box; very fast motion can end or split a track. Slower the first time per seed. Pass a candidate's id, or a seed as JSON: \{"atSec":\<seconds\>,"box":\{"x":..,"y":..,"w":..,"h":..\}\}. |
+| `--limit <n>` | Items per list per page of find, where or picture. |
+| `--cursor <cursor>` | Next page of every find, where or picture list: the answer's nextCursor, with the same other inputs. |
 | `--save <path>` | write the produced image(s), a render's (with a heard range's evidence sheet), or a source's keyframes, its evidence sheet and its sound's picture, to this file (several append -1, -2, ...) |
 
 ## `voice`
@@ -1894,7 +1895,7 @@ Get one voice by its voiceId
 
 ### `contenthero voice list`
 
-List voices for speech and lip sync. By default the account's saved voices (favorites first, then most recently used); scope library searches the ElevenLabs Voice Library. Filter by search, language, accent, gender, age, use case and category. Any voiceId works in generate_audio and in generate_video with a lip sync model, saved or from the library; using one saves it to the account. rateMultiplier, when set, multiplies the price of a generation with that voice. Call get_voice for full detail.
+List voices for speech and lip sync: by default the account's saved ones (favorites first, then most recently used). Any voiceId, saved or from the library, works in generate_audio and in generate_video with a lip sync model; using one saves it to the account. rateMultiplier, when set, multiplies that voice's generation price.
 
 | Option | Purpose |
 | --- | --- |
@@ -1905,19 +1906,19 @@ List voices for speech and lip sync. By default the account's saved voices (favo
 | `--locale <value>` | A locale, such as en-US (scope library). |
 | `--sort <value>` | The field to sort by. |
 | `--order <value>` | The sort direction. |
-| `--language <value...>` | Language codes, such as en or de. Any of them matches. |
-| `--accent <value...>` | Accents, such as american or british. |
+| `--language <value...>` | Codes such as en or de; any matches. |
+| `--accent <value...>` | Such as american or british. |
 | `--gender <value...>` | male, female or neutral. |
 | `--age <value...>` | young, middle_aged or old. |
-| `--use-case <value...>` | What the voice suits, such as narration or social_media. |
+| `--use-case <value...>` | Such as narration or social_media. |
 | `--category <value...>` | saved: premade, library, clone, professionalClone, designed. library: professional, highQuality, famous. |
-| `--descriptive <value...>` | Words for how the voice sounds, such as calm (scope library). |
+| `--descriptive <value...>` | How it sounds, such as calm (scope library). |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 
 ### `contenthero voice save <id>`
 
-Save a voice to the account's voices, or rename a saved one. Takes any voiceId, including one from the ElevenLabs Voice Library, and brings back an archived voice. Requires the library:write scope.
+Save a voice (any voiceId, the ElevenLabs Voice Library included) to the account, or rename a saved one. Restores an archived voice. Requires the library:write scope.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1925,5 +1926,5 @@ Save a voice to the account's voices, or rename a saved one. Takes any voiceId, 
 
 | Option | Purpose |
 | --- | --- |
-| `--name <name>` | The account's own name for the voice. |
+| `--name <name>` | The account's name for the voice. |
 

@@ -13,7 +13,7 @@ Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero
 
 <Badge>read</Badge>
 
-List the account's brand kits (default first). Excludes archived kits unless archived=true; set favorited=true for only favorites. Call get_brand_kit for one kit's full brand context (voice, visual identity, audience, sections, accounts, knowledge) to write on-brand content.
+List the account's brand kits, default first. get_brand_kit gives one kit's full brand context for writing on-brand content.
 
 <ParamField body name="archived" type="boolean">
 Only archived brand kits (default excludes archived).
@@ -35,26 +35,26 @@ How many to return.
 
 <Badge>read</Badge>
 
-Get one brand kit. A brand kit is a set of named sections, each one Markdown document, plus its visual identity. THREE WAYS TO READ, chosen by what you pass: (1) detail:'summary' lists every section with its key, role, version, length and outline (its own headings) but NO body, the cheap first read, so start there and decide what the task needs; (2) any of keys, roles or tabs returns just those sections with their bodies (the filters combine with AND), and history:true adds each one's earlier versions; (3) neither returns the whole kit: every section, visual identity (logos, colors, typography), linked brand and inspiration accounts, and a knowledge-base summary. A section's key is stable and is how you address it; its role says what a starter section means and is the same in every kit, whatever the user named it. Every read includes open suggestions with id, target, sectionId, proposed, current, currentVersion and createdAt. Every section carries a version: pass it back as expectedVersion when you change it with update_brand_kit.
+Get one brand kit: named sections, each a Markdown document, plus visual identity. Read detail:'summary' FIRST (each section's key, role, version, length and headings, no bodies), then just the sections you need with keys, roles or tabs (combined with AND), plus history:true for earlier versions. With neither you get the whole kit: sections, logos, colors, typography, linked brand and inspiration accounts, and a knowledge summary. A section is addressed by its stable key; its role is the same in every kit, whatever the user named it. Every read includes open suggestions (id, target, sectionId, proposed, current, currentVersion, createdAt). Pass a section's version as expectedVersion to update_brand_kit.
 
 <ParamField body name="brandKitId" type="string" required>
-The brand kit id from list_brand_kits. Either its short id or its UUID.
+The brand kit id from list_brand_kits (short id or UUID).
 </ParamField>
 
 <ParamField body name="detail" type="`summary` \| `full`">
-'summary' lists every section without its body; 'full', the default, returns the whole kit. Cannot be combined with a filter.
+'summary' (no bodies) or 'full' (default, the whole kit). Not with a filter.
 </ParamField>
 
 <ParamField body name="history" type="boolean">
-With a filter, also return each section's earlier versions, newest first.
+With a filter: also each section's earlier versions, newest first.
 </ParamField>
 
 <ParamField body name="keys" type="string[]">
-Section keys, as the summary lists them.
+Section keys.
 </ParamField>
 
 <ParamField body name="roles" type="string[]">
-Section roles, as the summary lists them.
+Section roles.
 </ParamField>
 
 <ParamField body name="tabs" type="string[]">
@@ -65,30 +65,30 @@ Section roles, as the summary lists them.
 
 <Badge>write</Badge>
 
-Create a brand kit. THREE SOURCES, chosen by what you pass: (1) EMPTY, just a name, then fill it in with update_brand_kit; or FROM A SOCIAL PROFILE, pass its url in brandAccounts (your own) or inspirationAccounts (a creator you watch) with no name at all, and the kit is named after the handle and starts ingesting that account's posts if it is YouTube or Instagram; (2) IMPORTED, pass websiteUrls (primary first) and/or the brand's own YouTube or Instagram in brandAccounts, with extract:true, and ContentHero takes colors and typography from the first website, appends logos and assets from every website, and analyzes every website and those accounts' posts to write the kit's empty sections, which is by far the fastest way to get a real kit; (3) A COPY, pass duplicateFrom with an existing kit id, which copies its sections and brand media (assets re-link rather than duplicate, so a copy costs no storage). Every new kit starts with its starter sections, empty. A brand with NO WEBSITE (so nothing to extract) is built by passing its content directly: sections, written by key into those starter sections, and logos, whose entries may name outputId to bring in a generation you just made rather than a url. With extract it RETURNS IMMEDIATELY, before the kit has any content: that empty kit is the handle, and the sections fill in over the next few minutes (longer while a newly linked account's posts arrive), so poll analysisStatus and extractionStatus with get_brand_kit rather than assuming it failed. name is OPTIONAL when websiteUrls or a social profile url is given: it defaults to the first site's hostname or the @handle, a placeholder extraction or you overwrite later. Brand kits are capped by plan, so this fails with a limit error near the cap, and a duplicate counts against it like any other kit. Requires the brand:write scope.
+Create a brand kit. Kits are capped by plan (a duplicate counts). Three ways: (1) EMPTY: a name, or a profile url in brandAccounts or inspirationAccounts with no name (the kit is named after the handle, and YouTube or Instagram posts start ingesting); fill it with update_brand_kit. (2) IMPORT: websiteUrls and/or the brand's own YouTube or Instagram in brandAccounts, with extract:true: colors and fonts from the first website, logos and assets from every website, and the empty sections written from the websites and posts; by far the fastest way to a real kit. (3) COPY: duplicateFrom. Every new kit has empty starter sections. For a brand with NO website, pass sections and logos. With extract it RETURNS IMMEDIATELY with an empty kit that fills over a few minutes (longer while a new account's posts arrive): poll analysisStatus and extractionStatus with get_brand_kit rather than assuming failure. Requires the brand:write scope.
 
 <ParamField body name="assets" type="object[]">
-The kit's brand assets, each \{ url | outputId, name? \}.
+Each \{ url | outputId, name? \}.
 </ParamField>
 
 <ParamField body name="brandAccounts" type="value[]">
-The brand's own profiles, linked to this kit as its brand side. Each entry is one of your tracked accounts, by its id or short id, its profile link, its handle, or the platform's own id for it, or \{ platform?, handleOrUrl \} to ADD one and start ingesting it.
+The brand's own profiles (its brand side): a tracked account, or \{ platform?, handleOrUrl \} to add one.
 </ParamField>
 
 <ParamField body name="brandColors" type="object[]">
-The kit's palette, each \{ hex, name?, role? \}.
+Each \{ hex, name?, role? \}.
 </ParamField>
 
 <ParamField body name="duplicateFrom" type="string">
-Copy an existing brand kit id instead of starting empty.
+A kit id to copy: its sections and brand media (assets re-link, costing no storage).
 </ParamField>
 
 <ParamField body name="extract" type="boolean">
-Import the kit from websiteUrls and its own accounts in brandAccounts. Returns at once; poll analysisStatus and extractionStatus.
+Import the kit from websiteUrls and own accounts in brandAccounts.
 </ParamField>
 
 <ParamField body name="inspirationAccounts" type="value[]">
-Competitor/creator profiles they watch. Same entry shape as brandAccounts.
+Profiles they watch; entries as brandAccounts.
 </ParamField>
 
 <ParamField body name="logos" type="object[]">
@@ -96,7 +96,7 @@ The kit's logos, each \{ url | outputId, name?, isPrimary?, isDisplay?, layout?,
 </ParamField>
 
 <ParamField body name="name" type="string">
-The kit's name. Optional when websiteUrls or a social profile is given.
+Optional when websiteUrls or a profile url is given: defaults to the site's hostname or the @handle, which you or extraction may overwrite.
 </ParamField>
 
 <ParamField body name="sections" type="object[]">
@@ -104,53 +104,53 @@ Section content, each \{ key, body \} to fill a starter section, or \{ sectionNa
 </ParamField>
 
 <ParamField body name="typography" type="object">
-The kit's fonts, \{ titleFont?, bodyFont? \}.
+\{ titleFont?, bodyFont? \}.
 </ParamField>
 
 <ParamField body name="websiteUrls" type="string[]">
-The brand's websites, primary first. The first supplies colors and fonts; every website supplies logos, assets and analysis evidence.
+Primary first. The first supplies colors and fonts; all supply logos, assets and analysis evidence.
 </ParamField>
 
 ### `update_brand_kit`
 
 <Badge>write</Badge>
 
-Update a brand kit: its section content, colors and fonts, brand media, which kit is the DEFAULT, and which tracked accounts it is LINKED to. Only what you pass changes. Get the current kit first with get_brand_kit. SECTION CONTENT is written with sections, naming only the sections you change, all or nothing. An entry with a key edits that section: body (Markdown) replaces the whole section, revertTo restores an earlier version as a new one, sectionName renames it, width sets its card to full or half. An entry without a key adds a section of your own, with sectionName and tab. Pass each edited section's version as expectedVersion: if any of them changed since you read it, NOTHING is written and the error lists each stale section's current version and body, so re-read, reapply your change, and retry. To remove a section, archive it with archive (assetType brand_kit_section). A section entry's afterId, beforeId or position moves that section within its tab; its neighbors are section ids. Requires the brand:write scope. afterId, beforeId or position moves the kit itself among the caller's kits. extract:true refreshes every website and own readable account: empty fields fill, differing filled fields become suggestions, and logos append. It returns immediately; 409 means a run is already active (poll analysisStatus and extractionStatus via get_brand_kit). resolveSuggestions approves or rejects open suggestions; an approval with value saves an edited replacement. Decisions compare against current values at request time; a concurrent change returns a typed conflict with the current value. Decisions run in order; earlier resolutions remain if a later decision fails. logos/assets/brandAccounts/inspirationAccounts are DECLARATIVE: a patch REPLACES the whole list, so pass the full set and use [] to clear. THIS IS ALSO HOW YOU ADD NEW MEDIA TO A KIT: a logo or asset entry names either a url it already has, or outputId to bring in a generation that is not in the kit yet ('\<id\>', or '\<id\>-2' for variation 2 of a batch), whose bytes get COPIED into the kit so trashing that generation later cannot empty it. To add a logo, read the kit, append one entry, and send the whole list back; sending an outputId twice adds it twice. brandAccounts are the brand's own profiles (its performance), linked to the kit as its brand side, which never marks them as the user's own; inspirationAccounts are competitors and creators they watch; they are separate lists because they mean opposite things. AN ENTRY IS EITHER one of your tracked accounts, by its id or short id, its profile link, its handle, or the platform's own id for it, OR \{ platform?, handleOrUrl \} to ADD a profile that is not tracked yet, which is what STARTS ingesting its posts (a full profile url carries its own platform, so platform is only needed for a bare handle). isDefault only accepts true (passing false would leave the account with no default at all, so to move the default, name the kit that should hold it).
+Update a brand kit; only what you pass changes. Call get_brand_kit first. SECTIONS: an entry with a key edits that section (body replaces all of it, revertTo restores an earlier version as a new one, sectionName renames, width sets full or half); without a key it adds one. Pass expectedVersion: if any section changed since you read it, NOTHING is written and the error lists each stale section's current version and body, so reapply and retry. Remove a section with the archive tool (assetType brand_kit_section). A section entry's afterId, beforeId or position moves it within its tab (neighbors are section ids); at the top level they move the kit among the caller's kits. NEW MEDIA: a logo or asset entry takes a url the kit has, or outputId ('\<id\>-2' is variation 2), whose bytes are COPIED into the kit, so trashing the generation later cannot empty it. To add one, read the kit, append it and send the whole list; an outputId sent twice is added twice. brandAccounts are the brand's own profiles (its performance), which never marks them as the user's own; inspirationAccounts are competitors and creators they watch. An approval in resolveSuggestions may carry an edited value. Requires the brand:write scope.
 
 <ParamField body name="brandKitId" type="string" required>
-The brand kit id. Either its short id or its UUID.
+The brand kit id (short id or UUID).
 </ParamField>
 
 <ParamField body name="afterId" type="string">
-Place it immediately after this item of the same list.
+Place it right after this item of the same list.
 </ParamField>
 
 <ParamField body name="assets" type="object[]">
-The kit's brand assets, each \{ url | outputId, name? \}. REPLACES the list; [] clears it.
+Each \{ url | outputId, name? \}. REPLACES the list; [] clears it.
 </ParamField>
 
 <ParamField body name="beforeId" type="string">
-Place it immediately before this item of the same list.
+Place it right before this item of the same list.
 </ParamField>
 
 <ParamField body name="brandAccounts" type="value[]">
-The brand's own profiles, linked to this kit as its brand side. Each entry is one of your tracked accounts, by its id or short id, its profile link, its handle, or the platform's own id for it, or \{ platform?, handleOrUrl \} to ADD one and start ingesting it. REPLACES the list; [] clears it.
+The brand's own profiles (its brand side): a tracked account, or \{ platform?, handleOrUrl \} to add one. REPLACES the list; [] clears it.
 </ParamField>
 
 <ParamField body name="brandColors" type="object[]">
-The kit's palette, each \{ hex, name?, role? \}. REPLACES the list; [] clears it.
+Each \{ hex, name?, role? \}. REPLACES the list; [] clears it.
 </ParamField>
 
 <ParamField body name="extract" type="boolean">
-Refresh from every website and own readable account. Empty fields fill, differing filled fields become suggestions, and logos append. Returns immediately; 409 while running. Poll analysisStatus and extractionStatus.
+Refresh from every website and own readable account: empty fields fill, differing filled fields become suggestions, and logos append. Returns at once; 409 while a run is active. Poll analysisStatus and extractionStatus with get_brand_kit.
 </ParamField>
 
 <ParamField body name="inspirationAccounts" type="value[]">
-Competitor/creator profiles they watch. Same entry shape as brandAccounts. REPLACES the list; [] clears it.
+Profiles they watch; entries as brandAccounts. REPLACES the list; [] clears it.
 </ParamField>
 
 <ParamField body name="isDefault" type="boolean">
-Make this the default kit, un-defaulting every other.
+Make this the default kit (the others stop being it). To move the default, set this on the kit that should hold it.
 </ParamField>
 
 <ParamField body name="logos" type="object[]">
@@ -158,11 +158,11 @@ The kit's logos, each \{ url | outputId, name?, isPrimary?, isDisplay?, layout?:
 </ParamField>
 
 <ParamField body name="name" type="string">
-Rename the kit. This is the label in the UI, not the business name.
+Rename the kit (its UI label, not the business name).
 </ParamField>
 
 <ParamField body name="position" type="`top` \| `bottom`">
-Place it at an end of the list instead of beside an item. Name neighbors or a position, not both.
+An end of the list, instead of a neighbor (not both).
 </ParamField>
 
 <ParamField body name="resolveSuggestions" type="object[]">
@@ -174,21 +174,21 @@ Section writes: only the sections you change, all or nothing. \{ key, body, expe
 </ParamField>
 
 <ParamField body name="typography" type="object or null">
-The kit's fonts, \{ titleFont?, bodyFont? \}. MERGES: a font left out keeps its value; null clears both.
+\{ titleFont?, bodyFont? \}. MERGES: a font left out keeps its value; null clears both.
 </ParamField>
 
 <ParamField body name="websiteUrls" type="string[]">
-The brand's websites, primary first. REPLACES the list; [] clears it. Stored only: pass extract to import from them.
+Primary first. REPLACES the list; [] clears it. Stored only: pass extract to import from them.
 </ParamField>
 
 ### `list_brand_knowledge`
 
 <Badge>read</Badge>
 
-The complete, paginated index of a brand kit's knowledge items (titles and metadata, no bodies). Use it to browse what exists, or to find an item's id before get_brand_knowledge or remove_brand_knowledge. For relevance retrieval, use search_brand_knowledge instead. Requires the brand:read scope.
+Paginated index of a brand kit's knowledge items (titles and metadata, no bodies), for instance to find an id for get_brand_knowledge or remove_brand_knowledge. For relevance retrieval use search_brand_knowledge. Requires the brand:read scope.
 
 <ParamField body name="brandKitId" type="string" required>
-The brand kit id. Either its short id or its UUID.
+The brand kit id (short id or UUID).
 </ParamField>
 
 <ParamField body name="cursor" type="string">
@@ -203,24 +203,24 @@ How many to return.
 
 <Badge>read</Badge>
 
-Get one knowledge item's stored body by id (the capped anchor text; the full document is embedded for search, not stored verbatim). Use search_brand_knowledge for the deep content. Requires the brand:read scope.
+Get one knowledge item's stored body: the capped anchor text. The full document is only embedded for search, so use search_brand_knowledge for deep content. Requires the brand:read scope.
 
 <ParamField body name="brandKitId" type="string" required>
-The brand kit id. Either its short id or its UUID.
+The brand kit id (short id or UUID).
 </ParamField>
 
 <ParamField body name="knowledgeId" type="string" required>
-The knowledge item id (from list_brand_knowledge or search_brand_knowledge). Either its short id or its UUID.
+The id from list_brand_knowledge or search_brand_knowledge (short id or UUID).
 </ParamField>
 
 ### `add_brand_knowledge`
 
 <Badge>write</Badge>
 
-Add an item to a brand kit's knowledge base so it can be searched later. Source is text (a note), url (a page to read; a video link is read as its transcript), youtube, or file. For a file, upload it first with create_upload and complete_upload and pass its outputId, or pass the outputId of a file already in the library; fileData is for small files only, and fileUrl is for a file at an address the server can read. The file stays in the library; removing the knowledge item does not remove it. Video and audio are accepted up to the length the service states when it refuses a longer one. Adding is asynchronous: the answer is the item with its status. It becomes ready when its content is searchable, or failed with a reason. Read its status with get_brand_knowledge or list_brand_knowledge before relying on it in search_brand_knowledge. Requires the brand:write scope; uploading needs library:write. SPENDS CREDITS for images, video and audio (a video or audio file is priced with its transcript; text, links and documents are free): pass getCost to preview the price first, which runs nothing and charges nothing. What it cost is on the item once it is ready or failed.
+Add an item to a brand kit's knowledge base for later search. The file of a file source stays in the library even if the item is removed. Video and audio are accepted up to the length a refusal states. Adding is asynchronous: the item returns with a status and becomes ready (searchable) or failed with a reason; check with get_brand_knowledge or list_brand_knowledge before relying on it. SPENDS CREDITS for images, video and audio (video and audio include the transcript; text, links and documents are free); the cost is on the item once ready or failed. Requires the brand:write scope; uploading needs library:write.
 
 <ParamField body name="brandKitId" type="string" required>
-The brand kit id. Either its short id or its UUID.
+The brand kit id (short id or UUID).
 </ParamField>
 
 <ParamField body name="sourceType" type="`text` \| `url` \| `youtube` \| `file`" required>
@@ -228,63 +228,63 @@ How the content is provided.
 </ParamField>
 
 <ParamField body name="fileData" type="string">
-For sourceType "file": base64-encoded file bytes (small documents and images).
+For file: base64 bytes (small documents and images).
 </ParamField>
 
 <ParamField body name="fileExt" type="string">
-For sourceType "file" with fileData: the extension without a dot.
+With fileData: the extension without a dot.
 </ParamField>
 
 <ParamField body name="fileUrl" type="string">
-For sourceType "file": an https address of a file the server downloads into the library (large files, video, audio). A web page is not a file: use sourceType url for a page.
+For file: an https file address the server downloads into the library (large files, video, audio). For a web page use sourceType url.
 </ParamField>
 
 <ParamField body name="getCost" type="boolean">
-Return the credit cost estimate instead of adding (video and audio are measured, not processed; nothing is charged).
+Preview the credit cost: nothing is added or charged.
 </ParamField>
 
 <ParamField body name="outputId" type="string">
-For sourceType "file": the library file to add, by the outputId create_upload answered (or the id of any file already in the library).
+For file: the outputId of a library file (upload first with create_upload and complete_upload).
 </ParamField>
 
 <ParamField body name="text" type="string">
-For sourceType "text": the note body.
+For text: the note body.
 </ParamField>
 
 <ParamField body name="title" type="string">
-Optional title (otherwise derived from the content).
+Default: derived from the content.
 </ParamField>
 
 <ParamField body name="url" type="string">
-For sourceType "url" or "youtube": the link.
+For url or youtube: the link (url reads a page; a video link is read as its transcript).
 </ParamField>
 
 ### `remove_brand_knowledge`
 
 <Badge>write</Badge>
 
-Remove a knowledge item and its embedding chunks from a brand kit's knowledge base. Requires the brand:write scope.
+Remove a knowledge item and its embedding chunks. Requires the brand:write scope.
 
 <ParamField body name="brandKitId" type="string" required>
-The brand kit id. Either its short id or its UUID.
+The brand kit id (short id or UUID).
 </ParamField>
 
 <ParamField body name="knowledgeId" type="string" required>
-The knowledge item id to remove. Either its short id or its UUID.
+The knowledge item id (short id or UUID).
 </ParamField>
 
 ### `search_brand_knowledge`
 
 <Badge>read</Badge>
 
-Semantic search over a brand kit's knowledge base (everything the owner has uploaded: notes, docs, articles, video transcripts). Returns the most relevant passages, ranked. This is the deep-grounding read: use it to pull what the brand has said about a topic before drafting or deciding. Requires the brand:read scope.
+Semantic search over a brand kit's knowledge base (notes, docs, articles, video transcripts), returning ranked passages. Use it to pull what the brand has said on a topic before drafting or deciding. Requires the brand:read scope.
 
 <ParamField body name="brandKitId" type="string" required>
-The brand kit id (from list_brand_kits / get_brand_kit). Either its short id or its UUID.
+The brand kit id (short id or UUID).
 </ParamField>
 
 <ParamField body name="query" type="string" required>
-What to search for, in natural language.
+Natural-language search.
 </ParamField>
 
 <ParamField body name="limit" type="integer">

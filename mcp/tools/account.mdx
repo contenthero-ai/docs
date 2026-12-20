@@ -13,7 +13,7 @@ Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero
 
 <Badge>read</Badge>
 
-Get your ContentHero account: the credit balance, what is available to spend, credits reserved for work in progress, what was spent this month, the monthly spend cap, the plan and auto top-up. For a tracked social account, use get_tracked_account.
+Get your ContentHero account: credit balance, available and reserved credits, spend this month, monthly spend cap, plan and auto top-up. For a tracked social account, use get_tracked_account.
 
 Takes no parameters.
 
@@ -21,7 +21,7 @@ Takes no parameters.
 
 <Badge>write</Badge>
 
-Update your ContentHero account. Only the fields you pass change. spendCap sets the monthly spend cap in credits, or null removes it: every credit spent this month counts toward it, and anything that would cross it is refused until the cap resets on the 1st of the month (UTC). Changing it needs the billing:write scope and the account's owner. Returns the account as it now is.
+Update your ContentHero account; only the fields you pass change. Every credit spent in a month counts toward spendCap, and anything that would cross it is refused until it resets on the 1st (UTC). Changing it needs the billing:write scope and the account owner. Returns the updated account.
 
 <ParamField body name="spendCap" type="integer or null">
 The monthly spend cap in credits, or null for no cap.
@@ -31,187 +31,187 @@ The monthly spend cap in credits, or null for no cap.
 
 <Badge>read</Badge>
 
-See what the user is looking at, and see or hear your own work or a source. A view returns only what it names: your render, a source, or the user's screen; add live to a render to also get what the user is looking at. With nothing to render and no source, it returns the live context of the open app: the active surface, the focused element, the playhead and the selection, from the most recently active session, with the live participants. capture adds a picture of the user's screen as shown now, including unsaved and transient state; it takes a moment and briefly interrupts the page. render shows your work as it will play, rendered from the saved project: one composed frame or slide, the one in focus unless frame, slideId or slideIndex names another; for a timeline, frames, a count over a range, or perSecond over a range name several. count spreads that many frames from the first frame of the window to its last; perSecond steps from the first; frames and atSec are exact. Several frames come back one by one when they fit one result and otherwise as contact sheets with each frame labeled under its tile, in pages; nothing caps how many. width is the width of each image returned, the crop's when a region is named; without width a region comes back at native pixels. Each image names the frames it shows, sampled says how many were rendered, and anything the server changed is listed in adjusted with why. A contact sheet is a lossy, downscaled copy of its frames: use it to look, never to measure or to test whether two renders differ, because compression and scaling alter pixels that did not change. A difference found between sheets is not evidence of a difference between frames. trackIds and clipIds render only those tracks and clips, picture and sound, on the timeline's own frame numbers, leaving the project untouched, so the person can keep editing while you review. sound renders a range of the mix as an export mixes it, before an export's delivery leveling, and measures it (integrated loudness, true peak, loudness range, sample peak, where sounds start, stereo width, band balance), with a waveform and spectrogram picture and a link to the audio. Its sound is also analyzed and rendered as one evidence sheet, as a source's window is below, on the sound's own seconds from the start of the range; the measurement stays the loudness to deliver by. video watches a range play with its sound; where video cannot be received, as here, it returns frames across the range and the sound measured. To see and hear a source rather than your edit, name a clip of the user's with assetId (the id get_project reports in a clip's source) or mediaUrl, or a tracked post's video with contentId (and slide for a carousel) once analyze_content kind video has downloaded it, and window it with fromSec and toSec in its own seconds. A post's image slide, named with contentId and slide, comes back as its image at width, with nothing to download first. A source's frames follow the same rules as your edit's, labeled with their seconds. A source read carries the source alone, and only the parts asked for. sound measures the window as it is, beside any frames; with video you watch it play. With sound, a stored source's window also carries its sound analysis for that window: speech, sound candidates with their measured descriptors, levels against the voice, offset from the beat and repetition pattern, music and beats, loudness, and each stem's level; made once per file, and made the first time its sound is read. The window also comes as one evidence sheet: its frames, the spoken words and a spectrogram strip per stem on one time axis, each sound candidate marked by its number. A candidate is measured, never named: judge what it is from its strip and its descriptors. find, where and picture ask a source, or a project's window over fromFrame and toFrame, of its picture analysis and answer in numbers rather than images, so a view with only them returns no frames. A file's picture analysis is made once and shared: a coarse one, one picture per shot, exists from upload, and the full one is made the first time the file is studied; until the full one is ready, the answer says it is coarse and how the full one stands. Every list in their answer comes a page at a time: limit sets how many of each list a page holds, and passing the answer's nextCursor back as cursor reads the next page of all of them. Anything not ready yet (a render's page, a sound analysis, an evidence sheet, a where) says when it started, when it is expected, the exact inputs that read it again (readWith, or the same inputs again when it names none), and why it has not ended when it is blocked or late. Read it again with exactly those inputs. A render that is not ready answers with a renderId: read it again with that id instead of rendering again. When rendering is busy the answer says how many seconds to wait before asking again. When the user is charged credits for what a view made, the answer says how many. Renders are ephemeral and need no live tab, only a projectId when no one is viewing. Check your work here, never with export, which makes a file the user keeps. Requires the context:read scope. commentId shows a comment thread from list_comments: its messages with their authors, and the frames its anchor points at with the commented spot drawn on them: a pin for a point, an outline with the pin at its corner for an area, the clips it names highlighted and numbered across a span of time. Name no frames with it; the anchor chooses them. It shows the project as saved now, so the spot may sit on content that has since moved; comment.anchor says what the thread was written against. A render, video or sound draws on the user's own computer by default. A computer that cannot take it returns the call at once with the reason and what the cloud would cost, and nothing is drawn until you name placement cloud, which the user must agree to first.
+See what the user is looking at, and see or hear your own work or a source. A view returns only what it names: your render, a source, or the user's screen; add live to a render to also get what the user is looking at. With nothing to render and no source, it returns the live context of the open app (from the most recently active session): active surface, focused element, playhead, selection and live participants. Several frames come back one by one when they fit one result, else as contact sheets in pages; nothing caps how many. Each image names its frames, sampled says how many were rendered, and adjusted lists what the server changed and why. A contact sheet is a lossy, downscaled copy: use it to look, never to measure or to test whether two renders differ (a difference between sheets is not evidence of one between frames). Where video cannot be received, as here, video returns frames across the range and the sound measured. To see and hear a source rather than your edit, name a clip of the user's with assetId or mediaUrl, or a tracked post's video with contentId (and slide for a carousel) once analyze_content kind video has downloaded it; a source read carries only the source and the parts asked for. sound on your edit measures the mix before an export's delivery leveling (integrated loudness, true peak, loudness range, sample peak, where sounds start, stereo width, band balance), with a waveform and spectrogram picture and an audio link; that measurement is the loudness to deliver by. With sound, the range, or a stored source's window, also carries a sound analysis (speech, sound candidates with measured descriptors, levels against the voice, offset from the beat and repetition pattern, music and beats, loudness, each stem's level), made once per file when its sound is first read, and one evidence sheet: frames, spoken words and a spectrogram strip per stem on one time axis (your edit's in seconds from the range start), each candidate numbered. A candidate is measured, never named: judge what it is from its strip and descriptors. find, where and picture ask a picture analysis of a source, or of a project's fromFrame to toFrame, and answer in numbers, so a view with only them returns no frames. A file's analysis is made once and shared: a coarse one (one picture per shot) exists from upload and the full one is made when first studied; until then the answer says it is coarse and how the full one stands. Anything not ready (a render's page, sound analysis, evidence sheet, where) says when it started and is expected, the exact inputs that read it again (readWith, or the same inputs when it names none), and why if blocked or late: read it again with exactly those. A render that is not ready answers with a renderId: read it again with that id instead of rendering again. When rendering is busy the answer says how many seconds to wait before asking again. Credits charged for a view are stated in its answer. Renders are ephemeral and need no live tab, only a projectId when no one is viewing. Check your work here, never with export, which makes a file the user keeps. Requires the context:read scope.
 
 <ParamField body name="assetId" type="string">
-A clip of the user's to see and hear, by its asset id: the id get_project reports in a clip's source. Or pass mediaUrl or contentId.
+A user's clip to see and hear: the asset id in get_project's clip source. Or mediaUrl or contentId.
 </ParamField>
 
 <ParamField body name="atSec" type="number[]">
-Frames at exactly these seconds of a source, instead of spread across a window.
+Exactly these source seconds, instead of spread frames.
 </ParamField>
 
 <ParamField body name="capture" type="boolean">
-Also return a picture of the user's screen as shown now, including unsaved and transient state. Use it only when the task depends on what the screen shows; to see your work, render it instead.
+Also picture the user's screen now, including unsaved and transient state; takes a moment and briefly interrupts the page. Use only when the task depends on the screen; to see your work, render.
 </ParamField>
 
 <ParamField body name="clipIds" type="string[]">
-Render only these clips, picture and sound, on the timeline's own frame numbers. The project is untouched.
+Render only these clips, picture and sound, on the timeline's frame numbers; project untouched.
 </ParamField>
 
 <ParamField body name="commentId" type="string">
-See a comment thread, by the id list_comments reports: its text beside the frames it points at, with the commented spot drawn on them (a pin for a point, an outline for an area, the clips it names highlighted). The anchor chooses the frames, so name none. Takes projectId, width and live; renderId, page and wait read frames still rendering. A thread on a project someone else owns is read as text only.
+A comment thread from list_comments: messages, authors and its anchored frames with the spot drawn (pin for a point, outline with a corner pin for an area, clips highlighted and numbered for a time span). Name no frames. Shows the project as saved now, so content may have moved; comment.anchor says what it was written against. Takes projectId, width and live; renderId, page and wait read frames still rendering. Another owner's project's thread is text only.
 </ParamField>
 
 <ParamField body name="contentId" type="string">
-A tracked post's video to see and hear, by its id or short id, its link, or the platform's own id for it, once analyze_content kind video has downloaded it. Or pass assetId or mediaUrl.
+A tracked post (id, short id, link or platform id), once analyze_content kind video has downloaded its video. Or assetId or mediaUrl.
 </ParamField>
 
 <ParamField body name="count" type="integer">
-How many frames to spread from the first frame of the range, or of a source's window, to its last, both included. Omit for one frame at the focus point, or about one a second of a range.
+Frames spread from first to last of the range or source window, both included. Default one at the focus point, or about one a second of a range.
 </ParamField>
 
 <ParamField body name="cursor" type="string">
-Read the next page of every list of find, where or picture: pass the answer's nextCursor, with the same other inputs.
+Next page of every find, where or picture list: the answer's nextCursor, with the same other inputs.
 </ParamField>
 
 <ParamField body name="detector" type="`pointer` \| `face`">
-The class of thing where answers from the file's own analysis instead of a phrase: a screen recording's pointer, or faces (where, never who). Leave find out. With track, a box you give is followed as that class.
+With where, instead of find: the file's own analysis of a screen recording's pointer, or faces (where, never who). With track, your box is followed as that class.
 </ParamField>
 
 <ParamField body name="find" type="string">
-Describe what to look for in the picture. Returns the moments of the source or project window that show it, best first, as times (and timeline frames for a project), matching what is pictured, the text on screen and the words spoken over it, each naming which of the three found it. The moments are candidates: confirm the ones that matter by viewing frames at their times, or ask where.
+What to look for in the source or project window (picture, on-screen text, spoken words). Returns candidate moments, best first, as times (and frames for a project), each naming what matched; confirm by viewing frames or ask where.
 </ParamField>
 
 <ParamField body name="frame" type="integer">
-Editor: which single timeline frame to render. Omit to render the current playhead frame.
+Editor: one timeline frame; default the playhead.
 </ParamField>
 
 <ParamField body name="frames" type="integer[]">
-Editor: exactly these timeline frames, in this order.
+Editor: exactly these timeline frames, in order.
 </ParamField>
 
 <ParamField body name="fromFrame" type="integer">
-Start timeline frame of the range, for several frames, sound or video. Omit to start at the beginning.
+Range start frame, for frames, sound or video; default the beginning.
 </ParamField>
 
 <ParamField body name="fromSec" type="number">
-Start of a source's window, in its own seconds. Omit to start at its beginning.
+Source window start, in its own seconds; default its beginning.
 </ParamField>
 
 <ParamField body name="layout" type="`frames` \| `sheets`">
-'frames' returns each frame as its own image; 'sheets' tiles them into contact sheets, an edit's frames numbered and a source's labeled with its second under each tile. Omit to choose by how many fit one result.
+'frames': one image each. 'sheets': tiled contact sheets (edit frames numbered, source frames labeled in seconds). Default by how many fit.
 </ParamField>
 
 <ParamField body name="levels" type="boolean">
-How loud each sounding clip of your edit is heard over fromFrame to toFrame, read from the saved project without rendering: each clip's loudness as it plays, after its volume, volume keyframes, fades and mute, in stretches of timeline frames with their loudness in LUFS, its mean while anyone speaks and while no one does, whether it carries a voice, and where anyone speaks. trackIds and clipIds narrow it to those tracks and clips. A clip whose level is not known says so and why, instead of a number. It measures and changes nothing: read it before setting clip volumes or volume keyframes, place them from the frames and levels it reports, and read it again after. Hear the whole mix with sound.
+Loudness of each sounding clip of your edit over fromFrame to toFrame, from the saved project without rendering, after volume, keyframes, fades and mute: LUFS per frame stretch, mean while anyone speaks and while no one does, whether it has a voice and where speech is. trackIds and clipIds narrow it; an unknown level says why. Changes nothing: read it before setting clip volumes or keyframes, place them from its frames and levels, then read again. Use sound to hear the mix.
 </ParamField>
 
 <ParamField body name="limit" type="integer">
-How many items of each list a page of find, where or picture holds. Omit for the default.
+Items per list per page of find, where or picture.
 </ParamField>
 
 <ParamField body name="live" type="boolean">
-Also return what the user is looking at beside a render.
+With render: also what the user is looking at.
 </ParamField>
 
 <ParamField body name="mediaUrl" type="string">
-A clip of the user's to see and hear, by its media URL, rather than your edit. Or pass assetId or contentId.
+A user's clip by media URL. Or assetId or contentId.
 </ParamField>
 
 <ParamField body name="page" type="integer">
-Which page of the render, or of a source's frames, to read, starting at 1.
+1-based page of the render or source frames.
 </ParamField>
 
 <ParamField body name="perSecond" type="number">
-How many frames to take per second of the range, or of a source's window, stepping from its first frame; never more than the footage has.
+Frames per second of the range or source window, from its first frame; never more than the footage has.
 </ParamField>
 
 <ParamField body name="picture" type="boolean">
-The window's picture analysis: its cuts, fades, black, camera movement, the text on screen and where faces are (never who), each with its times and position. For a project it reads each clip's source and maps it to the timeline, and adds the edit's own cuts in editCuts: where a clip starts where the one before it ends without playing on from it. It does not see what covers a clip or what has no source, and names each clip it does not see with why; a render of the range shows those. Where a screen recording's pointer is, and its shape. To follow it to the exact frame, ask where with detector pointer and track the candidate.
+The window's cuts, fades, black, camera movement, on-screen text, face positions (never who), and a screen recording's pointer position and shape, with times. A project reads each clip's source mapped to the timeline, plus editCuts (a clip starting where the previous ends without continuing it). It does not see what covers a clip or what has no source, and names each unseen clip with why (render to see them). To follow a pointer exactly, ask where with detector pointer and track the candidate.
 </ParamField>
 
 <ParamField body name="placement" type="`device` \| `cloud`">
-Where a render, video or sound runs: 'device' (the default) is the user's own computer, free; if it cannot take the work, stops partway, or the work has a part only the cloud can draw, no part runs in the cloud: the error has code device_blocked with the reason and the files and parts it names, keeps any pages already drawn, and, only when the cloud can draw those files, names the placement to call again with and its cost. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees. A view that renders nothing ignores it.
+Where a render, video or sound runs. 'device' (default): the user's computer, free. If it cannot take or finish the work, or part needs the cloud, nothing runs in the cloud: a device_blocked error gives the reason, files and parts, keeps drawn pages and, only if the cloud can draw them, the placement to call with and its cost. 'cloud' spends credits and records your call as the user's approval: name it only after they agree. Ignored when nothing renders.
 </ParamField>
 
 <ParamField body name="projectId" type="string">
-The project to view or render. Omit for the surface the user is on now. Needed to render when no one is viewing.
+Project to view or render; default the surface the user is on. Required to render when no one is viewing.
 </ParamField>
 
 <ParamField body name="region" type="object">
-Render only this rectangle, \{ x, y, width, height \} in composition units (get_project's compositionSpace), to inspect detail. Without width it comes back at native pixels. For a source, the rectangle is in its own pixels.
+Only this rectangle, in composition units (get_project compositionSpace). Without width it returns at native pixels. For a source, the rectangle is in its own pixels.
 </ParamField>
 
 <ParamField body name="render" type="boolean">
-Render your work from the saved project: one composed frame or slide, the one in focus unless frame, slideId or slideIndex names another, or the frames that frames, count or perSecond name. Frames across a range show motion, timing and pacing, finer the closer together they are.
+Render your saved project: the focused frame or slide unless frame, slideId, slideIndex, frames, count or perSecond says otherwise. Frames across a range show motion, timing and pacing, finer the closer together.
 </ParamField>
 
 <ParamField body name="renderId" type="string">
-Read a render already started, by its renderId, as a pending answer's readWith names it. Pass only page with it.
+A started render, as a pending answer's readWith names it. Pass only page with it.
 </ParamField>
 
 <ParamField body name="slide" type="integer">
-Which slide of a carousel post, by the position get_content reports for it: an image slide returns its image, a video slide its frames. Only with contentId.
+With contentId: carousel position from get_content. An image slide returns its image (no download needed), a video slide its frames.
 </ParamField>
 
 <ParamField body name="slideId" type="string">
-Canvas: the id of the slide to render. Omit to render the focused slide.
+Canvas: slide to render; default the focused one.
 </ParamField>
 
 <ParamField body name="slideIndex" type="integer">
-Canvas: the 1-based slide index to render (alternative to slideId).
+Canvas: 1-based alternative to slideId.
 </ParamField>
 
 <ParamField body name="sound" type="boolean">
-Hear and measure sound: your edit's range mixed as an export mixes it, instead of its picture, by fromFrame and toFrame; or a source's window as it is, by fromSec and toSec, beside any frames asked for.
+Hear and measure sound: your edit's fromFrame to toFrame mixed as exported, instead of picture; or a source's fromSec to toSec, beside any frames.
 </ParamField>
 
 <ParamField body name="toFrame" type="integer">
-End timeline frame of the range. Omit to run to the end.
+Range end frame; default the end.
 </ParamField>
 
 <ParamField body name="toSec" type="number">
-End of a source's window, in its own seconds. Omit to run to its end.
+Source window end; default its end.
 </ParamField>
 
 <ParamField body name="track" type="string or object">
-Follow one thing on every frame of the window: a candidate's id from a where answer, or a time of the source and a box on its frame that you found yourself. Returns one track per stretch it is seen, its box on each frame as keyframes, and its edges where it appears and leaves. An edge is not always on the exact frame: view the frames either side before cutting on it. A thing without a firm outline is followed with a loose box, and very fast motion can end a track early or split it. Slower the first time a seed is asked, and a read after that.
+Follow one thing across the window: a where candidate id, or a source time and box you found. Returns a track per stretch seen: box keyframes and appear/leave edges. Edges can be off a frame: view both sides before cutting on one. Soft outlines get a loose box; very fast motion can end or split a track. Slower the first time per seed.
 </ParamField>
 
 <ParamField body name="trackIds" type="string[]">
-Render only these tracks, every clip on them, picture and sound, on the timeline's own frame numbers. The project is untouched.
+Render only these tracks (all their clips), picture and sound, on the timeline's frame numbers; project untouched.
 </ParamField>
 
 <ParamField body name="video" type="boolean">
-Watch the range play with its sound, to judge motion, timing, transitions and pacing. Takes fromFrame and toFrame, or a source's window.
+Play the range or source window with its sound, to judge motion, timing, transitions and pacing.
 </ParamField>
 
 <ParamField body name="where" type="boolean">
-Also where on the frame each thing find describes may be: candidates, best first, each with an id, a confidence, its time span, its box normalized to the frame, what found it, and a time and box to check it on. View that frame to confirm the one you mean, then pass its id as track. When none is the thing, view the window's frames yourself, find it, and pass its time and box as track. Small things are found less often: check their candidates before trusting the first. Slower the first time a phrase is asked of a file, and a read after that.
+With find: also where on the frame, candidates best first with id, confidence, time span, normalized box, what found it and a time and box to check. View to confirm, then pass the id as track; if none is right, find it in frames yourself and pass time and box as track. Small things are found less often: check them before trusting the first. Slower the first time per phrase and file.
 </ParamField>
 
 <ParamField body name="width" type="integer">
-The width in pixels of each image returned, the crop's when a region is named, to check legibility at the size it will be seen. Height follows the aspect ratio. Anything the server changed is listed in adjusted.
+Width in px of each image returned (of the crop, with region), to check legibility at viewing size; height follows the aspect.
 </ParamField>
 
 ### `get_schema`
 
 <Badge>read</Badge>
 
-Get a vocabulary another call accepts, by kind. 'platform': with no platform, the platforms this account can publish to, each with its formats and whether a connected account exists; with a platform (and optionally a format), the fields, options (enums) and character limits a post requires per format. Ground a post's platformSettings against it instead of guessing the fields. 'timeline': the EDITOR timeline schema, in two steps. Without a name, its index: every update_timeline op with its shape, every clip and track type, and the rules every op follows. With a name, that one entry in full: an op with its rules, or a clip type with its fields (each with who writes it, its range and its allowed values), the shared field groups it has and a copy-pasteable `example` clip; the name 'animations' reads the presets add_animation, add_transition and apply_combo take. detail 'full' reads the whole schema at once. Read the index, then the entries you need, before building any clip with update_timeline. 'layer': the CANVAS schema, in the same two steps. Without a name, its index: every update_canvas op with its shape, every layer type, and the rules every op follows. With a name, that one entry in full: an op with its rules, or a layer type with its fields and the shared field groups it has. detail 'full' reads the whole schema at once. Read the index, then the entries you need, before building any layer with update_canvas. 'export': the export formats and their options per project type, so you know what export accepts. 'link': the grammar of app addresses and every noun and section it takes (what each opens, its tabs, what a tab's item names) plus the app's origin, so you can build a link to any item from its noun and id. 'code': the authoring guide for a code clip or code layer (a video, audio or image whose content is code): what the sandbox can import and what it cannot use, the box the code draws in, the sound it can synthesize, the brand prop names, the size limit, the workflow and examples; read it before writing or changing a clip's code. 'effect': every effect code or a video or image clip can use, by group, with what it does, where code imports it, and whether a clip can carry it; with a name, that effect's parameters with their ranges and defaults, and which of them keyframe on a clip. Read it before giving anything effects. 'timeline', 'layer', 'export', 'code' and 'effect' require the editor:read scope.
+Get a vocabulary another call accepts, by kind. 'platform': the platforms this account can publish to, with their formats and whether a connected account exists; or one platform's post fields, enums and character limits per format. Ground a post's platformSettings on it, never guess the fields. 'timeline' (editor, update_timeline) and 'layer' (canvas, update_canvas): without name, the index of every op with its shape, every type (clip and track, or layer) and the rules all ops follow; with name, one entry in full: an op with its rules, or a type with its fields (a clip's say who writes each, its range and allowed values), its shared field groups and, for a clip, a copy-pasteable `example`. Read the index, then the entries you need, before building. 'export': export formats and options per project type. 'link': the grammar of app addresses, every noun and section (what each opens, its tabs, what a tab's item names) and the app origin, to build a link to any item from its noun and id. 'code': the authoring guide for code clips and layers (sandbox imports and limits, drawing box, synthesized sound, brand prop names, size limit, workflow, examples); read it before writing or changing a clip's code. 'input': the full shape of a tool input the tool list carries in short. 'effect': every effect code or a video or image clip can use, by group (what it does, where code imports it, whether a clip can carry it); with name, its parameters, ranges, defaults and which keyframe on a clip. Read it before giving anything effects. 'timeline', 'layer', 'export', 'code' and 'effect' require the editor:read scope.
 
-<ParamField body name="kind" type="`platform` \| `timeline` \| `layer` \| `export` \| `link` \| `code` \| `effect`" required>
+<ParamField body name="kind" type="`platform` \| `timeline` \| `layer` \| `export` \| `link` \| `code` \| `effect` \| `input`" required>
 Which vocabulary to read.
 </ParamField>
 
 <ParamField body name="detail" type="`full`">
-kinds 'timeline' and 'layer' only: 'full' reads the whole schema at once. It is large; read the index and the entries you need instead unless you need everything.
+kinds 'timeline' and 'layer' only: the whole schema at once. Large; prefer the index and the entries you need.
 </ParamField>
 
 <ParamField body name="format" type="string">
-kind 'platform' with a platform only: a format to narrow to (e.g. "reel", "short", "story", "thread").
+kind 'platform' with a platform only: narrow to one format (e.g. "reel", "short", "story", "thread").
 </ParamField>
 
 <ParamField body name="jsonSchema" type="boolean">
-kinds 'timeline' and 'layer' only, with a type's name or detail 'full': also return each type's full JSON Schema. It is large; ask for it only to validate a whole item before sending it.
+kinds 'timeline' and 'layer' only, with name or detail 'full': also return full JSON Schema. Large; only to validate a whole item before sending it.
 </ParamField>
 
 <ParamField body name="name" type="string">
-kind 'effect': the effect to read in full (such as "glow"); omit to list the effects. kind 'timeline': one op or clip type to read in full, or 'animations' for the presets; omit for the index. kind 'layer': one op or layer type to read in full; omit for the index.
+kind 'effect': an effect (e.g. "glow"). kind 'input': \<tool\>.\<field\>. kind 'timeline' or 'layer': one op or type, or (timeline) 'animations' for the add_animation, add_transition and apply_combo presets. Omit for the list or index.
 </ParamField>
 
 <ParamField body name="platform" type="`youtube` \| `instagram` \| `tiktok` \| `facebook` \| `linkedin` \| `x` \| `threads` \| `general`">
-kind 'platform' only: the platform to read (such as "instagram"). Omit to list every platform.
+kind 'platform' only: e.g. "instagram". Omit to list every platform.
 </ParamField>
 

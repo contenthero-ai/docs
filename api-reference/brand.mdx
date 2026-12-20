@@ -41,18 +41,18 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `assets` | object[] |  | The kit's brand assets, each \{ url \| outputId, name? \}. |
-| `brandAccounts` | value[] |  | The brand's own profiles, linked to this kit as its brand side. Each entry is one of your tracked accounts, by its id or short id, its profile link, its handle, or the platform's own id for it, or \{ platform?, handleOrUrl \} to ADD one and start ingesting it. |
-| `brandColors` | object[] |  | The kit's palette, each \{ hex, name?, role? \}. |
-| `extract` | boolean |  | Import the kit from websiteUrls and its own accounts in brandAccounts. Returns at once; poll analysisStatus and extractionStatus. |
+| `assets` | object[] |  | Each \{ url \| outputId, name? \}. |
+| `brandAccounts` | value[] |  | The brand's own profiles (its brand side): a tracked account, or \{ platform?, handleOrUrl \} to add one. |
+| `brandColors` | object[] |  | Each \{ hex, name?, role? \}. |
+| `extract` | boolean |  | Import the kit from websiteUrls and own accounts in brandAccounts. |
 | `id` | string |  | A caller-minted UUID, so the create can be repeated safely. |
-| `inspirationAccounts` | value[] |  | Competitor/creator profiles they watch. Same entry shape as brandAccounts. |
+| `inspirationAccounts` | value[] |  | Profiles they watch; entries as brandAccounts. |
 | `logos` | object[] |  | The kit's logos, each \{ url \| outputId, name?, isPrimary?, isDisplay?, layout?, colorMode? \}. Use outputId to bring in a generation. |
-| `name` | string |  | The kit's name. Optional when websiteUrls or a social profile is given. |
+| `name` | string |  | Optional when websiteUrls or a profile url is given: defaults to the site's hostname or the @handle, which you or extraction may overwrite. |
 | `sections` | object[] |  | Section content, each \{ key, body \} to fill a starter section, or \{ sectionName, tab, body? \} to add your own. |
 | `sourceType` | string |  | Where the kit came from: url, manual or pdf. |
-| `typography` | object |  | The kit's fonts, \{ titleFont?, bodyFont? \}. |
-| `websiteUrls` | string[] |  | The brand's websites, primary first. The first supplies colors and fonts; every website supplies logos, assets and analysis evidence. |
+| `typography` | object |  | \{ titleFont?, bodyFont? \}. |
+| `websiteUrls` | string[] |  | Primary first. The first supplies colors and fonts; all supply logos, assets and analysis evidence. |
 
 </Accordion>
 
@@ -62,10 +62,10 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `detail` | `summary` \| `full` |  | 'summary' lists every section without its body; 'full', the default, returns the whole kit. Cannot be combined with a filter. |
-| `history` | boolean |  | With a filter, also return each section's earlier versions, newest first. |
-| `keys` | string[] |  | Section keys, as the summary lists them. |
-| `roles` | string[] |  | Section roles, as the summary lists them. |
+| `detail` | `summary` \| `full` |  | 'summary' (no bodies) or 'full' (default, the whole kit). Not with a filter. |
+| `history` | boolean |  | With a filter: also each section's earlier versions, newest first. |
+| `keys` | string[] |  | Section keys. |
+| `roles` | string[] |  | Section roles. |
 | `tabs` | string[] |  | 'overview', 'voice' or 'visual'. |
 
 </Accordion>
@@ -76,22 +76,22 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `afterId` | string |  | Place it immediately after this item of the same list. |
+| `afterId` | string |  | Place it right after this item of the same list. |
 | `archive` | boolean |  | Archive the kit. Not combined with any other field. |
-| `assets` | object[] |  | The kit's brand assets, each \{ url \| outputId, name? \}. REPLACES the list; [] clears it. |
-| `beforeId` | string |  | Place it immediately before this item of the same list. |
-| `brandAccounts` | value[] |  | The brand's own profiles, linked to this kit as its brand side. Each entry is one of your tracked accounts, by its id or short id, its profile link, its handle, or the platform's own id for it, or \{ platform?, handleOrUrl \} to ADD one and start ingesting it. REPLACES the list; [] clears it. |
-| `brandColors` | object[] |  | The kit's palette, each \{ hex, name?, role? \}. REPLACES the list; [] clears it. |
-| `extract` | boolean |  | Refresh from every website and own readable account. Empty fields fill, differing filled fields become suggestions, and logos append. Returns immediately; 409 while running. Poll analysisStatus and extractionStatus. |
-| `inspirationAccounts` | value[] |  | Competitor/creator profiles they watch. Same entry shape as brandAccounts. REPLACES the list; [] clears it. |
-| `isDefault` | boolean |  | Make this the default kit, un-defaulting every other. |
+| `assets` | object[] |  | Each \{ url \| outputId, name? \}. REPLACES the list; [] clears it. |
+| `beforeId` | string |  | Place it right before this item of the same list. |
+| `brandAccounts` | value[] |  | The brand's own profiles (its brand side): a tracked account, or \{ platform?, handleOrUrl \} to add one. REPLACES the list; [] clears it. |
+| `brandColors` | object[] |  | Each \{ hex, name?, role? \}. REPLACES the list; [] clears it. |
+| `extract` | boolean |  | Refresh from every website and own readable account: empty fields fill, differing filled fields become suggestions, and logos append. Returns at once; 409 while a run is active. Poll analysisStatus and extractionStatus with get_brand_kit. |
+| `inspirationAccounts` | value[] |  | Profiles they watch; entries as brandAccounts. REPLACES the list; [] clears it. |
+| `isDefault` | boolean |  | Make this the default kit (the others stop being it). To move the default, set this on the kit that should hold it. |
 | `logos` | object[] |  | The kit's logos, each \{ url \| outputId, name?, isPrimary?, isDisplay?, layout?: horizontal\|stacked\|icon\|wordmark, colorMode?: full_color\|light\|dark\|grayscale \}. REPLACES the list; [] clears it. Exactly one ends up primary (the kit's cover); name none and the first wins. |
-| `name` | string |  | Rename the kit. This is the label in the UI, not the business name. |
-| `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
+| `name` | string |  | Rename the kit (its UI label, not the business name). |
+| `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 | `resolveSuggestions` | object[] |  | Resolve suggestions in order. Each decision compares against the current value at request time; a concurrent change returns 409 with the current value. Earlier decisions remain resolved if a later one fails. |
 | `sections` | object[] |  | Section writes: only the sections you change, all or nothing. \{ key, body, expectedVersion \} edits one; \{ sectionName, tab, body? \} adds one. |
-| `typography` | object or null |  | The kit's fonts, \{ titleFont?, bodyFont? \}. MERGES: a font left out keeps its value; null clears both. |
-| `websiteUrls` | string[] |  | The brand's websites, primary first. REPLACES the list; [] clears it. Stored only: pass extract to import from them. |
+| `typography` | object or null |  | \{ titleFont?, bodyFont? \}. MERGES: a font left out keeps its value; null clears both. |
+| `websiteUrls` | string[] |  | Primary first. REPLACES the list; [] clears it. Stored only: pass extract to import from them. |
 
 </Accordion>
 
@@ -197,15 +197,15 @@ Re-read, reapply your change to the current body, and send the new version.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `sourceType` | `text` \| `url` \| `youtube` \| `file` | Yes | How the content is provided. |
-| `fileData` | string |  | For sourceType "file": base64-encoded file bytes (small documents and images). |
-| `fileExt` | string |  | For sourceType "file" with fileData: the extension without a dot. |
-| `fileUrl` | string |  | For sourceType "file": an https address of a file the server downloads into the library (large files, video, audio). A web page is not a file: use sourceType url for a page. |
-| `getCost` | boolean |  | Return the credit cost estimate instead of adding (video and audio are measured, not processed; nothing is charged). |
-| `outputId` | string |  | For sourceType "file": the library file to add, by the outputId create_upload answered (or the id of any file already in the library). |
+| `fileData` | string |  | For file: base64 bytes (small documents and images). |
+| `fileExt` | string |  | With fileData: the extension without a dot. |
+| `fileUrl` | string |  | For file: an https file address the server downloads into the library (large files, video, audio). For a web page use sourceType url. |
+| `getCost` | boolean |  | Preview the credit cost: nothing is added or charged. |
+| `outputId` | string |  | For file: the outputId of a library file (upload first with create_upload and complete_upload). |
 | `tags` | object[] |  | Ignored. Tags are not set when an item is added. |
-| `text` | string |  | For sourceType "text": the note body. |
-| `title` | string |  | Optional title (otherwise derived from the content). |
-| `url` | string |  | For sourceType "url" or "youtube": the link. |
+| `text` | string |  | For text: the note body. |
+| `title` | string |  | Default: derived from the content. |
+| `url` | string |  | For url or youtube: the link (url reads a page; a video link is read as its transcript). |
 
 </Accordion>
 
@@ -215,7 +215,7 @@ Re-read, reapply your change to the current body, and send the new version.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `query` | string | Yes | What to search for, in natural language. |
+| `query` | string | Yes | Natural-language search. |
 | `limit` | integer |  | Max matches (default 8). |
 | `threshold` | number |  | Minimum similarity 0-1 (default 0.45). |
 

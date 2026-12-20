@@ -13,7 +13,7 @@ Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero
 
 <Badge>read</Badge>
 
-List the account's avatars. Each avatar has an imageUrl (its base look) and a defaultVoiceId, which feed generate_video with a lip-sync model. Call get_avatar for full detail and the avatar's looks.
+List the account's avatars, each with imageUrl (base look) and defaultVoiceId, which feed generate_video with a lip-sync model. get_avatar gives detail and looks.
 
 <ParamField body name="cursor" type="string">
 The previous page's cursor.
@@ -27,24 +27,24 @@ How many to return.
 
 <Badge>read</Badge>
 
-Get one avatar by id: its base image (use as a generate_video reference image for a lip-sync model), default voice, traits, its looks (outfit variations) and its sheets (reference images of the character, each image with the sheetId and itemIndex that update_avatar takes).
+Get one avatar: base image (a generate_video reference image for a lip-sync model), default voice, traits, looks (outfit variations) and sheets (reference images of the character, each with the sheetId and itemIndex update_avatar takes).
 
 <ParamField body name="avatarId" type="string" required>
-The avatar id from list_avatars. Either its short id or its UUID.
+The avatar id from list_avatars (short id or UUID).
 </ParamField>
 
 ### `create_avatar`
 
 <Badge>write</Badge>
 
-Create a reusable character and start generating its first look. SPENDS CREDITS (pass getCost to preview the price without creating anything). Returns as soon as the record exists: the avatar is NOT usable yet, it sits at status 'processing' with no image until its first look finishes, so poll get_avatar until status is 'completed'. Supply referenceImageUrls to make the avatar a likeness of a real person from their photos; omit them to invent a character from the description and traits.
+Create a reusable character and start its first look. SPENDS CREDITS. Returns as soon as the record exists: it is NOT usable yet (status 'processing', no image), so poll get_avatar until status is 'completed'.
 
 <ParamField body name="age" type="string" required>
-Apparent age, e.g. '20s', '35', 'middle-aged'. Required: the prompt writer describes the character from these traits.
+Apparent age, e.g. '20s', '35', 'middle-aged'.
 </ParamField>
 
 <ParamField body name="gender" type="string" required>
-Gender presentation. Required, same reason as age.
+Gender presentation.
 </ParamField>
 
 <ParamField body name="name" type="string" required>
@@ -52,53 +52,53 @@ Avatar name, at least 3 characters.
 </ParamField>
 
 <ParamField body name="defaultVoiceId" type="string">
-A voiceId from list_voices, used as this avatar's default voice.
+Default voice: a voiceId from list_voices.
 </ParamField>
 
 <ParamField body name="description" type="string">
-Free-text description of the character. The strongest single input when no reference photos are given.
+The character in words. The strongest input when no reference photos are given.
 </ParamField>
 
 <ParamField body name="ethnicity" type="string">
-Optional ethnicity, for a more specific likeness.
+For a more specific likeness.
 </ParamField>
 
 <ParamField body name="getCost" type="boolean">
-Return the credit cost estimate instead of creating (nothing runs, nothing is charged).
+Preview the credit cost; nothing is created or charged.
 </ParamField>
 
 <ParamField body name="niche" type="string[]">
-Content niches this character is for, e.g. ["fitness","nutrition"].
+Content niches, e.g. ["fitness","nutrition"].
 </ParamField>
 
 <ParamField body name="referenceImageUrls" type="string[]">
-Photos of a REAL PERSON to anchor identity to: each a URL or a previous output id. Only use photos of someone who has agreed to being cloned.
+Photos of a REAL PERSON for a likeness (URLs or previous output ids), only of someone who agreed to being cloned. Omit to invent a character from the description and traits.
 </ParamField>
 
 <ParamField body name="style" type="string">
-Visual style hint for the portrait, e.g. "editorial", "cinematic". Not stored on the avatar.
+Portrait style hint, e.g. "editorial", "cinematic". Not stored.
 </ParamField>
 
 ### `update_avatar`
 
 <Badge>write</Badge>
 
-Update an avatar and/or change its looks and sheets. Fields: name, description, defaultLookId (also becomes the avatar's profile photo), defaultVoiceId. Looks and sheets are changed through ops, the same shape update_timeline and update_canvas use: add_look and add_sheet file images the account ALREADY OWNS onto the avatar (nothing is copied), move turns a look into a sheet or a sheet image into a look, and remove_look and remove_sheet take an image off the avatar while it stays in the library. A look is an outfit variation used as the avatar's portrait; a sheet is a reference image of the character. Ops run before the fields, so one call can add a look and make it the default. To GENERATE a new look instead of filing an existing image, call generate_image with avatarId.
+Update an avatar's fields and/or, through ops, its looks and sheets. A look is an outfit variation used as the portrait; a sheet is a reference image of the character. add_look and add_sheet file images the account ALREADY OWNS (nothing is copied), move turns a look into a sheet or back, and remove_look and remove_sheet take an image off the avatar while it stays in the library. To GENERATE a new look, use generate_image with avatarId.
 
 <ParamField body name="avatarId" type="string" required>
-The avatar id from list_avatars. Either its short id or its UUID.
+The avatar id from list_avatars (short id or UUID).
 </ParamField>
 
 <ParamField body name="afterId" type="string">
-Place it immediately after this item of the same list.
+Place it right after this item of the same list.
 </ParamField>
 
 <ParamField body name="beforeId" type="string">
-Place it immediately before this item of the same list.
+Place it right before this item of the same list.
 </ParamField>
 
 <ParamField body name="defaultLookId" type="string">
-A look id from get_avatar. Becomes the avatar's default look AND its profile photo.
+A look id from get_avatar: becomes the default look AND profile photo.
 </ParamField>
 
 <ParamField body name="defaultVoiceId" type="string,null">
@@ -106,11 +106,11 @@ A voiceId from list_voices, or null to clear it.
 </ParamField>
 
 <ParamField body name="description" type="string">
-What the avatar is, in words. An empty string clears it.
+The avatar in words. An empty string clears it.
 </ParamField>
 
 <ParamField body name="imageCrop" type="object or null">
-How the profile photo is cropped, as a square crop value; null centers it. A new profile photo without a crop is centered.
+Square crop of the profile photo; null centers it (as does a new photo sent without one).
 </ParamField>
 
 <ParamField body name="name" type="string">
@@ -122,27 +122,27 @@ Look and sheet changes, applied in order before the field updates. NOT a transac
 </ParamField>
 
 <ParamField body name="position" type="`top` \| `bottom`">
-Place it at an end of the list instead of beside an item. Name neighbors or a position, not both.
+An end of the list, instead of a neighbor (not both).
 </ParamField>
 
 ### `delete_avatar`
 
 <Badge>write</Badge>
 
-Delete an avatar. Soft: the avatar stops appearing, but ITS LOOKS SURVIVE as library images and can be filed onto another avatar with update_avatar's add_look. Use this to retire a duplicate or an abandoned character, after moving any looks worth keeping.
+Delete an avatar (soft). Its LOOKS SURVIVE as library images that update_avatar's add_look can file onto another avatar, so move any worth keeping. Use it to retire a duplicate or abandoned character.
 
 <ParamField body name="avatarId" type="string" required>
-The avatar id from list_avatars. Either its short id or its UUID.
+The avatar id from list_avatars (short id or UUID).
 </ParamField>
 
 ### `list_voices`
 
 <Badge>read</Badge>
 
-List voices for speech and lip sync. By default the account's saved voices (favorites first, then most recently used); scope library searches the ElevenLabs Voice Library. Filter by search, language, accent, gender, age, use case and category. Any voiceId works in generate_audio and in generate_video with a lip sync model, saved or from the library; using one saves it to the account. rateMultiplier, when set, multiplies the price of a generation with that voice. Call get_voice for full detail.
+List voices for speech and lip sync: by default the account's saved ones (favorites first, then most recently used). Any voiceId, saved or from the library, works in generate_audio and in generate_video with a lip sync model; using one saves it to the account. rateMultiplier, when set, multiplies that voice's generation price.
 
 <ParamField body name="accent" type="string[]">
-Accents, such as american or british.
+Such as american or british.
 </ParamField>
 
 <ParamField body name="age" type="string[]">
@@ -158,7 +158,7 @@ The previous page's cursor.
 </ParamField>
 
 <ParamField body name="descriptive" type="string[]">
-Words for how the voice sounds, such as calm (scope library).
+How it sounds, such as calm (scope library).
 </ParamField>
 
 <ParamField body name="favorited" type="boolean">
@@ -174,7 +174,7 @@ male, female or neutral.
 </ParamField>
 
 <ParamField body name="language" type="string[]">
-Language codes, such as en or de. Any of them matches.
+Codes such as en or de; any matches.
 </ParamField>
 
 <ParamField body name="limit" type="integer">
@@ -202,14 +202,14 @@ The field to sort by.
 </ParamField>
 
 <ParamField body name="useCase" type="string[]">
-What the voice suits, such as narration or social_media.
+Such as narration or social_media.
 </ParamField>
 
 ### `get_voice`
 
 <Badge>read</Badge>
 
-Get any voice by its voiceId, saved or from the ElevenLabs Voice Library: traits, preview URL, verified languages, price multiplier, the delivery settings a generation uses by default, and whether it is usable.
+Get any voice by voiceId, saved or from the ElevenLabs Voice Library: traits, preview URL, verified languages, price multiplier, default delivery settings, and whether it is usable.
 
 <ParamField body name="voiceId" type="string" required>
 The voice id.
@@ -219,21 +219,21 @@ The voice id.
 
 <Badge>write</Badge>
 
-Save a voice to the account's voices, or rename a saved one. Takes any voiceId, including one from the ElevenLabs Voice Library, and brings back an archived voice. Requires the library:write scope.
+Save a voice (any voiceId, the ElevenLabs Voice Library included) to the account, or rename a saved one. Restores an archived voice. Requires the library:write scope.
 
 <ParamField body name="voiceId" type="string" required>
 The voice id.
 </ParamField>
 
 <ParamField body name="name" type="string">
-The account's own name for the voice.
+The account's name for the voice.
 </ParamField>
 
 ### `list_kling_elements`
 
 <Badge>read</Badge>
 
-List the account's saved Kling elements. A Kling element is Kling 3.0's saved reference for one character, location or prop: 2-4 images (or one video) of it under a name, so the subject stays consistent across Kling video generations. Use one in generate_video's klingElements by klingElementId, and as @name in the prompt.
+List saved Kling elements: Kling 3.0's reference for one character, location or prop (2-4 images or one video under a name) that keeps it consistent across Kling video generations. Use one in generate_video's klingElements by klingElementId, and as @name in the prompt.
 
 <ParamField body name="cursor" type="string">
 The previous page's cursor.
@@ -247,28 +247,28 @@ How many to return.
 
 <Badge>read</Badge>
 
-Get one saved Kling element by id: its name, category, description, and images.
+Get one saved Kling element: name, category, description and images.
 
 <ParamField body name="klingElementId" type="string" required>
-The Kling element id. Either its short id or its UUID.
+The Kling element id (short id or UUID).
 </ParamField>
 
 ### `create_kling_element`
 
 <Badge>write</Badge>
 
-Create a Kling element: a saved reference for one character, location or prop that keeps it consistent across Kling 3.0 video generations. Give it 2-4 images (or one video) of that one subject; images may be URLs or output-id tokens, so you can generate the angle shots first and assemble the Kling element from them. Use it later in generate_video's klingElements [\{ klingElementId \}] and as @name in the prompt.
+Create a Kling element from images or a video of one character, location or prop, to keep it consistent across Kling 3.0 video generations. Output-id tokens work, so you can generate the angle shots first. Use it in generate_video's klingElements [\{ klingElementId \}].
 
 <ParamField body name="description" type="string" required>
-What the Kling element represents (required).
+What it represents.
 </ParamField>
 
 <ParamField body name="name" type="string" required>
-Referenced in the prompt as @name.
+Used in the prompt as @name.
 </ParamField>
 
 <ParamField body name="category" type="`auto` \| `character` \| `location` \| `prop`">
-Kind of entity (default 'auto').
+Default 'auto'.
 </ParamField>
 
 <ParamField body name="images" type="string[]">
@@ -276,7 +276,7 @@ Kind of entity (default 'auto').
 </ParamField>
 
 <ParamField body name="video" type="string">
-A single video URL or output-id token (alternative to images).
+One video URL or output-id token, instead of images.
 </ParamField>
 
 ### `update_kling_element`
@@ -286,28 +286,28 @@ A single video URL or output-id token (alternative to images).
 Update a saved Kling element's name, description, or category.
 
 <ParamField body name="klingElementId" type="string" required>
-The Kling element id. Either its short id or its UUID.
+The Kling element id (short id or UUID).
 </ParamField>
 
 <ParamField body name="category" type="`auto` \| `character` \| `location` \| `prop`">
-What kind of Kling element this is. 'auto' lets the server classify it from the image.
+'auto' lets the server classify it from the image.
 </ParamField>
 
 <ParamField body name="description" type="string">
-What this Kling element is, in words. This is what makes it findable later.
+What it is, in words; makes it findable later.
 </ParamField>
 
 <ParamField body name="name" type="string">
-Rename the Kling element.
+New name.
 </ParamField>
 
 ### `delete_kling_element`
 
 <Badge>write</Badge>
 
-Permanently delete a saved Kling element. Videos already generated with it are unaffected.
+Permanently delete a saved Kling element. Videos already made with it are unaffected.
 
 <ParamField body name="klingElementId" type="string" required>
-The Kling element id. Either its short id or its UUID.
+The Kling element id (short id or UUID).
 </ParamField>
 

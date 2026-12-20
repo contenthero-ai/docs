@@ -33,21 +33,21 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `aspectRatio` | string |  | Validated per model. |
 | `audioEnabled` | boolean |  | Generate audio, on a model that supports it. |
 | `avatarId` | string |  | File the result onto this avatar as a new look (images only). |
-| `background` | string |  | Background handling declared by the model, subject to output format compatibility. |
+| `background` | string |  | Background handling the model declares, subject to output format. |
 | `compositionPlan` | object |  | Music only, instead of prompt: the song section by section. Its length is the sum of its chunks, so durationSeconds is not sent with it. |
 | `contentType` | `image` \| `video` \| `audio` |  | The medium this call asks for. When given, a model of another medium is refused. |
 | `duration` | number |  | Clip length in seconds. Model-dependent. |
 | `durationSeconds` | number |  | Length in seconds, for music and sound effects. |
-| `frameCount` | integer or string |  | GIF frame count declared by the model. Available only for GIF output. |
-| `frameDurationMs` | integer |  | GIF frame duration in milliseconds, subject to the model limits. |
-| `frameSize` | string |  | GIF frame size from the model declared presets, subject to its sprite sheet limits. |
-| `getCost` | boolean |  | Return the credit cost estimate instead of generating (nothing runs, nothing is charged). |
+| `frameCount` | integer or string |  | GIF output only: frame count the model declares. |
+| `frameDurationMs` | integer |  | GIF frame duration (ms), within model limits. |
+| `frameSize` | string |  | GIF frame size from the model's presets, within sprite sheet limits. |
+| `getCost` | boolean |  | Return the credit cost estimate instead of generating (nothing runs or is charged). |
 | `keepInputLength` | boolean |  | Video edit only: keep the input video's full length instead of a set duration. |
 | `kind` | `generate` \| `upscale` \| `lip-sync` \| `voice` \| `background-removal` \| `enhance` \| `layer-separation` \| `stem-separation` |  | The work this call asks for, in the registry's words. When given, a model that does other work is refused. |
 | `negativePrompt` | string |  | What to avoid, on a model that supports it. |
 | `numGenerations` | integer |  | Number of variations (video models). |
 | `numImages` | integer |  | Number of images (image models). |
-| `outputFormat` | string |  | Output format declared by the model, subject to its input and background restrictions. |
+| `outputFormat` | string |  | Format the model declares, subject to input and background restrictions. |
 | `outputId` | string |  | The caller's own id for this run, a UUID. A retry with the same id returns the job already started. |
 | `parameters` | object |  | Model-specific parameters passed to the provider. |
 | `placement` | object or object |  | Where the asset lands, interpreted against the project's type. VIDEO TIMELINE: append to the end, at a time, at the playhead, replacing an existing clip, or filling a time range (omitted places it at the playhead when known, else appends). CANVAS DESIGN: a layer on a slide (slideId / slideIndex, default the focused slide; fit contain\|cover\|none; a nine-point anchor; and design-pixel x/y/width/height). |
@@ -55,19 +55,19 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `projectId` | string |  | The project to place the result on. Omit for a standalone library output. |
 | `prompt` | string |  | The text prompt. |
 | `promptInfluence` | number |  | How literally a sound effect follows its prompt (0 to 1). |
-| `quality` | string |  | Quality mode, for models that expose it separately. Validated per model. |
+| `quality` | string |  | Quality mode, where the model has one. |
 | `references` | object |  |  |
 | `resolution` | string |  | Validated per model. |
 | `seed` | number |  | A seed, on a model that supports one. |
-| `storeForInpainting` | boolean |  | Music only: keep the song with the provider so a later compositionPlan can reuse stretches of it, which is how one section is edited. |
+| `storeForInpainting` | boolean |  | Music only: keep the song with the provider so a later compositionPlan can reuse stretches of it (to edit one section). |
 | `text` | string |  | The words to speak, for a speech model. |
-| `upgradeFromOutputId` | string |  | Upgrade a completed draft output owned by the caller. The model must declare draftUpgrade. Shot settings are inherited and cannot change. |
-| `upgradeSlot` | integer |  | The output slot of the source draft. Omitted selects the first output. |
-| `upscaleFactor` | string |  | Upscale factor, for an upscale model. Validated per model. |
+| `upgradeFromOutputId` | string |  | Upgrade your completed draft output (model must declare draftUpgrade). Shot settings are inherited and fixed. |
+| `upgradeSlot` | integer |  | The source draft's output slot; default the first. |
+| `upscaleFactor` | string |  | For upscale models; validated per model. |
 | `voiceId` | string |  | The voice id, for a speech model. |
 | `voiceName` | string |  | The voice name, for display only. |
 | `voiceSettings` | object |  | Voice delivery dials, for a speech model that declares them. |
-| `withTimestamps` | boolean |  | Music only: also return the sung words with their start and end times, and save them as the song's transcript. |
+| `withTimestamps` | boolean |  | Music only: also return sung words with start and end times, saved as the song's transcript. |
 
 </Accordion>
 
@@ -77,16 +77,16 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `sheetType` | string | Yes | One of the sheet types listed by get_model('reference-sheets'). |
+| `sheetType` | string | Yes | A sheet type from get_model('reference-sheets'). |
 | `aspectRatio` | string |  | The sheet's aspect ratio, one the sheet's image model offers (get_model lists them). Omitted uses the sheet type's default. |
 | `avatarId` | string |  | Optional avatar id from list_avatars. Associate the sheet with that avatar, so a character sheet built for an avatar stays filed against it. |
-| `getCost` | boolean |  | Return the credit cost estimate instead of generating (nothing runs, nothing is charged). |
+| `getCost` | boolean |  | Return the credit cost estimate instead of generating (nothing runs or is charged). |
 | `numImages` | integer |  | Number of sheet variations (1-4). Defaults to 1. |
 | `outputId` | string |  | The caller's own id for this run, a UUID. A retry with the same id returns the job already started. |
-| `panelCount` | integer |  | How many panels the sheet holds, a whole number within the range get_model('reference-sheets') reports. Omitted uses the sheet type's default. |
+| `panelCount` | integer |  | Panels, within get_model('reference-sheets') range; default per sheet type. |
 | `prompt` | string |  | Describe the subject or how you will use the sheet. Required when no referenceImages are given (text-only sheets); otherwise optional context (the source image leads). |
 | `referenceImages` | string[] |  | Source images the sheet is built from: each a URL or a previous output id (e.g. "\<id\>" or "\<id\>-2") to chain from an earlier generation. |
-| `sheetName` | string |  | Optional name for the sheet. |
+| `sheetName` | string |  | Name for the sheet. |
 
 </Accordion>
 
@@ -96,17 +96,17 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `clipIds` | string[] |  | IN-PLACE mode: enhance or split the audio of these clips on projectId. Omit with inPlace:true to edit every audible clip on the timeline. |
-| `durationSeconds` | number |  | File mode: the source audio length in seconds, required for getCost and for enhancement pricing when the source is not a stored ContentHero asset. In-place mode ignores it: the cost comes from the clips. |
-| `getCost` | boolean |  | Return the credit cost estimate instead of running (nothing runs, nothing is charged). |
-| `inPlace` | boolean |  | IN-PLACE mode for the whole timeline, without naming clips. Implied when clipIds is given. |
-| `modelId` | string |  | Instead of operation: an audio model that takes one audio file and returns audio (it resolves to the operation it performs). list_models (contentType audio) names them; get_model gives one model's inputs and whether it finishes at once or is polled with get_status. |
-| `operation` | `isolate` \| `enhance` \| `split` |  | isolate: voice isolation. enhance: loudness leveling and noise cleanup. split: vocals, drums, bass and other as four files, or four tracks in in-place mode. The server picks the model that performs it. Omitted: enhance in in-place mode, else isolate. |
+| `clipIds` | string[] |  | IN-PLACE mode: the clips to process. |
+| `durationSeconds` | number |  | FILE mode: source seconds, required for getCost and enhancement pricing unless the source is a stored ContentHero asset. |
+| `getCost` | boolean |  | Return the credit cost estimate instead of running (nothing runs or is charged). |
+| `inPlace` | boolean |  | IN-PLACE mode on every audible clip, without clipIds. Implied by clipIds. |
+| `modelId` | string |  | Instead of operation: an audio-in, audio-out model. list_models (contentType audio) names them; get_model says whether it finishes at once or is polled with get_status. |
+| `operation` | `isolate` \| `enhance` \| `split` |  | isolate: voice isolation. enhance: loudness leveling and noise cleanup. split: vocals, drums, bass and other, as four files or (in-place) tracks. Default: enhance in-place, else isolate. |
 | `outputId` | string |  | FILE mode: the caller's own id for this run, a UUID. A retry with the same id returns the job already started. |
 | `placement` | object |  | Where the clip lands: append to the end, at a time, at the playhead, replacing an existing clip, or filling a time range. Omitted places it at the playhead when known, else appends. |
-| `playheadFrame` | number |  | The current playhead frame, for playhead-relative placement. |
-| `projectId` | string |  | The editor project: where to PLACE the result in file mode, or which timeline to edit in in-place mode. Omit for a standalone library output. |
-| `sourceUrl` | string |  | FILE mode: the audio file to process, as a URL or a previous output id. Omit in in-place mode, where the sources come from the clips. |
+| `playheadFrame` | number |  | Current playhead frame, for playhead-relative placement. |
+| `projectId` | string |  | FILE mode: where to place the result (omit for a library output). IN-PLACE mode: the timeline to edit. |
+| `sourceUrl` | string |  | FILE mode: URL or previous output id. Omit in-place (sources come from the clips). |
 
 </Accordion>
 
@@ -116,14 +116,14 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `audioUrl` | string |  | Public URL of the audio file to transcribe. Pass one of audioUrl, videoUrl or contentId. |
-| `contentId` | string |  | The tracked post whose video's words to read: its id or short id, its link, or the platform's own id for it. Pass one of audioUrl, videoUrl or contentId. |
-| `diarize` | boolean |  | Label each speaker (diarization), for an audio file. |
-| `getCost` | boolean |  | Return the credit cost estimate instead of transcribing (nothing runs, nothing is charged). |
-| `languageCode` | string |  | ISO language hint for an audio file. Auto-detected when omitted; a post's language is always detected. |
-| `slide` | integer |  | Which video slide of a carousel post, by the position get_content reports for it. Its video is transcribed word by word. Only with contentId. |
-| `videoUrl` | string |  | Link to a public video page (YouTube, Instagram, TikTok, X) whose spoken words to transcribe. Pass one of audioUrl, videoUrl or contentId. |
-| `wordTimed` | boolean |  | Time each word, by transcribing the post's downloaded video instead of reading its captions. Only with contentId. |
+| `audioUrl` | string |  | Public audio file URL. |
+| `contentId` | string |  | Tracked post: id, short id, link or platform id. |
+| `diarize` | boolean |  | Audio file only: label speakers. |
+| `getCost` | boolean |  | Return the credit cost estimate instead of transcribing (nothing runs or is charged). |
+| `languageCode` | string |  | Audio file only: ISO language hint; auto-detected when omitted. |
+| `slide` | integer |  | Carousel video slide (position from get_content), transcribed word by word. Only with contentId. |
+| `videoUrl` | string |  | Public video page link (YouTube, Instagram, TikTok, X). |
+| `wordTimed` | boolean |  | Word-timed transcript of the post's downloaded video, not its captions. Only with contentId. |
 
 </Accordion>
 
@@ -179,20 +179,20 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `archived` | boolean |  | Only archived files. |
+| `archived` | boolean |  | Only archived files (left out otherwise). |
 | `collection` | `photos` \| `videos` \| `gifs` \| `stickers` \| `sounds` |  | Stock only, and required with it. Which part of the stock catalog to read: 'photos', 'videos', 'gifs', 'stickers' or 'sounds'. |
-| `computer` | string |  | Computer only: the name of the computer, needed when more than one has the app open. |
+| `computer` | string |  | Computer only: the computer's name, needed when more than one has the app open. |
 | `contentType` | string[] |  | Only these media types. |
 | `cursor` | string |  | The previous page's cursor. |
 | `favorited` | boolean |  | Only favorited files. |
-| `folder` | string |  | Computer only. The ref of a listed folder, to read what is inside it. With neither folder nor path, the folders the user shared are listed. A ref is good for a day and only on the computer that gave it. Never with path. |
+| `folder` | string |  | Computer only. The ref of a listed folder, to read inside it. With neither folder nor path, the folders the user shared are listed. A ref is good for a day, only on the computer that gave it. Never with path. |
 | `limit` | integer |  | How many to return. |
 | `order` | `asc` \| `desc` |  | The sort direction. |
 | `orientation` | `landscape` \| `portrait` \| `square` |  | Stock photos and videos only. Narrow the results to one shape: 'landscape', 'portrait' or 'square'. Omit it to read every shape. |
-| `origin` | `creation` \| `sheet` \| `look` |  | Creations only. Narrow to one kind of generation: 'creation' (normal generations), 'sheet' (reference sheets), or 'look'. The same word an item's origin says. Omit to list all. |
-| `path` | string |  | Computer only. A folder on the user's computer, named by its path, to read what is inside it; the home folder may be written as ~. The app asks the person the first time an agent names a folder they have not allowed: they may allow it once, always, or decline, and a folder they allowed can be browsed further by the refs it returns. There is no search across the disk: name the folder. Never with folder. |
+| `origin` | `creation` \| `sheet` \| `look` |  | Creations only: one kind of generation, 'creation' (normal), 'sheet' (reference sheets) or 'look'. Omit for all. |
+| `path` | string |  | Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (allow once, always, or decline), and the read waits; an allowed folder can be browsed further by its refs. There is no search across the disk: name the folder. Never with folder. |
 | `query` | string |  | Stock only. Describe what to find. Omit it to read the collection's featured items. |
-| `smallCopies` | boolean |  | Link each image's small copy instead of the file itself, where the library keeps one: for drawing images small, as code that shows many at once does. Never for downloading or delivering a file, or showing it large. |
+| `smallCopies` | boolean |  | Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large. |
 | `sort` | `createdAt` \| `fileName` \| `sizeBytes` \| `modifiedAt` \| `name` |  | The field to sort by. |
 | `source` | `all` \| `creations` \| `uploads` \| `exports` \| `stock` \| `computer` |  | Which media to read: 'all' (the default, every file the account keeps), 'creations' (studio generations), 'uploads' (files the user uploaded), 'exports' (renders of their projects), 'stock' (the stock catalog, which is not part of 'all'), or 'computer' (the user's own computer through the ContentHero app: the folders they shared, or a folder you name by path; not part of 'all'). |
 | `status` | `completed` |  | A listed file exists once its generation completed, so this is the only value. |
@@ -223,8 +223,8 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `description` | string |  | A description of the file, in your own words. |
-| `name` | string |  | The new name for the file. |
+| `description` | string |  | A description, in your own words. |
+| `name` | string |  | The new name. |
 
 </Accordion>
 
@@ -234,11 +234,11 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `query` | string | Yes | A natural-language description of the media to find, describing its visible or audible content. |
+| `query` | string | Yes | Natural-language description of the visible or audible content to find. |
 | `cursor` | string |  | The previous page's cursor. |
-| `kinds` | string[] |  | Restrict results to these media kinds. Omit to search all kinds. |
+| `kinds` | string[] |  | Only these media kinds. Omit for all. |
 | `limit` | integer |  | How many to return. |
-| `smallCopies` | boolean |  | Link each image's small copy instead of the file itself, where the library keeps one: for drawing images small, as code that shows many at once does. Never for downloading or delivering a file, or showing it large. |
+| `smallCopies` | boolean |  | Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large. |
 
 **Response**
 
@@ -312,17 +312,17 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `age` | string |  | Apparent age, e.g. '20s', '35', 'middle-aged'. Required: the prompt writer describes the character from these traits. |
-| `defaultVoiceId` | string |  | A voiceId from list_voices, used as this avatar's default voice. |
-| `description` | string |  | Free-text description of the character. The strongest single input when no reference photos are given. |
-| `ethnicity` | string |  | Optional ethnicity, for a more specific likeness. |
-| `gender` | string |  | Gender presentation. Required, same reason as age. |
-| `getCost` | boolean |  | Return the credit cost estimate instead of creating (nothing runs, nothing is charged). |
+| `age` | string |  | Apparent age, e.g. '20s', '35', 'middle-aged'. |
+| `defaultVoiceId` | string |  | Default voice: a voiceId from list_voices. |
+| `description` | string |  | The character in words. The strongest input when no reference photos are given. |
+| `ethnicity` | string |  | For a more specific likeness. |
+| `gender` | string |  | Gender presentation. |
+| `getCost` | boolean |  | Preview the credit cost; nothing is created or charged. |
 | `lookOutputId` | string |  | A caller-minted id for the first look. |
 | `name` | string |  | Avatar name, at least 3 characters. |
-| `niche` | string[] |  | Content niches this character is for, e.g. ["fitness","nutrition"]. |
-| `referenceImageUrls` | string[] |  | Photos of a REAL PERSON to anchor identity to: each a URL or a previous output id. Only use photos of someone who has agreed to being cloned. |
-| `style` | string |  | Visual style hint for the portrait, e.g. "editorial", "cinematic". Not stored on the avatar. |
+| `niche` | string[] |  | Content niches, e.g. ["fitness","nutrition"]. |
+| `referenceImageUrls` | string[] |  | Photos of a REAL PERSON for a likeness (URLs or previous output ids), only of someone who agreed to being cloned. Omit to invent a character from the description and traits. |
+| `style` | string |  | Portrait style hint, e.g. "editorial", "cinematic". Not stored. |
 
 </Accordion>
 
@@ -332,15 +332,15 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `afterId` | string |  | Place it immediately after this item of the same list. |
-| `beforeId` | string |  | Place it immediately before this item of the same list. |
-| `defaultLookId` | string |  | A look id from get_avatar. Becomes the avatar's default look AND its profile photo. |
+| `afterId` | string |  | Place it right after this item of the same list. |
+| `beforeId` | string |  | Place it right before this item of the same list. |
+| `defaultLookId` | string |  | A look id from get_avatar: becomes the default look AND profile photo. |
 | `defaultVoiceId` | string or null |  | A voiceId from list_voices, or null to clear it. |
-| `description` | string |  | What the avatar is, in words. An empty string clears it. |
-| `imageCrop` | object or null |  | How the profile photo is cropped, as a square crop value; null centers it. A new profile photo without a crop is centered. |
+| `description` | string |  | The avatar in words. An empty string clears it. |
+| `imageCrop` | object or null |  | Square crop of the profile photo; null centers it (as does a new photo sent without one). |
 | `name` | string |  | New name, at least 3 characters. |
 | `ops` | value[] |  | Look and sheet changes, applied in order before the field updates. NOT a transaction: a failure part-way leaves earlier ops applied. |
-| `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
+| `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 
 </Accordion>
 
@@ -374,22 +374,22 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accent` | string[] |  | Accents, such as american or british. |
+| `accent` | string[] |  | Such as american or british. |
 | `age` | string[] |  | young, middle_aged or old. |
 | `category` | string[] |  | saved: premade, library, clone, professionalClone, designed. library: professional, highQuality, famous. |
 | `cursor` | string |  | The previous page's cursor. |
-| `descriptive` | string[] |  | Words for how the voice sounds, such as calm (scope library). |
+| `descriptive` | string[] |  | How it sounds, such as calm (scope library). |
 | `favorited` | boolean |  | Only favorited voices (scope saved). |
 | `featured` | boolean |  | Only ElevenLabs' featured voices (scope library). |
 | `gender` | string[] |  | male, female or neutral. |
-| `language` | string[] |  | Language codes, such as en or de. Any of them matches. |
+| `language` | string[] |  | Codes such as en or de; any matches. |
 | `limit` | integer |  | How many to return. |
 | `locale` | string |  | A locale, such as en-US (scope library). |
 | `order` | `asc` \| `desc` |  | The sort direction. |
 | `scope` | `saved` \| `library` |  | saved (default): the account's voices. library: the ElevenLabs Voice Library. |
 | `search` | string |  | Words in the name or description. |
 | `sort` | `lastUsedAt` \| `name` \| `createdAt` \| `trending` \| `clonedByCount` \| `usage1y` |  | The field to sort by. |
-| `useCase` | string[] |  | What the voice suits, such as narration or social_media. |
+| `useCase` | string[] |  | Such as narration or social_media. |
 
 </Accordion>
 
@@ -399,7 +399,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `name` | string |  | The account's own name for the voice. |
+| `name` | string |  | The account's name for the voice. |
 
 </Accordion>
 
@@ -420,11 +420,11 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `description` | string | Yes | What the Kling element represents (required). |
-| `name` | string | Yes | Referenced in the prompt as @name. |
-| `category` | `auto` \| `character` \| `location` \| `prop` |  | Kind of entity (default 'auto'). |
+| `description` | string | Yes | What it represents. |
+| `name` | string | Yes | Used in the prompt as @name. |
+| `category` | `auto` \| `character` \| `location` \| `prop` |  | Default 'auto'. |
 | `images` | string[] |  | 2-4 image URLs or output-id tokens. |
-| `video` | string |  | A single video URL or output-id token (alternative to images). |
+| `video` | string |  | One video URL or output-id token, instead of images. |
 
 </Accordion>
 
@@ -434,9 +434,9 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `auto` \| `character` \| `location` \| `prop` |  | What kind of Kling element this is. 'auto' lets the server classify it from the image. |
-| `description` | string |  | What this Kling element is, in words. This is what makes it findable later. |
-| `name` | string |  | Rename the Kling element. |
+| `category` | `auto` \| `character` \| `location` \| `prop` |  | 'auto' lets the server classify it from the image. |
+| `description` | string |  | What it is, in words; makes it findable later. |
+| `name` | string |  | New name. |
 
 </Accordion>
 

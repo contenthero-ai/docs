@@ -30,8 +30,8 @@ Base URL `https://app.contenthero.ai/api/v1`. Every endpoint takes a bearer API 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountType` | `inspiration` \| `brand` |  | Narrow to one kind. Omitted, both come back. |
-| `brandKitId` | string |  | Scope to the accounts linked to this brand kit (from get_brand_kit). |
+| `accountType` | `inspiration` \| `brand` |  | One kind only; omitted, both. |
+| `brandKitId` | string |  | Only accounts linked to this brand kit (from get_brand_kit). |
 | `cursor` | string |  | The previous page's cursor. |
 | `limit` | integer |  | How many to return. |
 
@@ -55,9 +55,9 @@ Base URL `https://app.contenthero.ai/api/v1`. Every endpoint takes a bearer API 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `afterId` | string |  | Place it immediately after this item of the same list. |
-| `beforeId` | string |  | Place it immediately before this item of the same list. |
-| `position` | `top` \| `bottom` |  | Place it at an end of the list instead of beside an item. Name neighbors or a position, not both. |
+| `afterId` | string |  | Place it right after this item of the same list. |
+| `beforeId` | string |  | Place it right before this item of the same list. |
+| `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 
 </Accordion>
 
@@ -67,7 +67,7 @@ Base URL `https://app.contenthero.ai/api/v1`. Every endpoint takes a bearer API 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountIds` | string[] |  | Limit to these tracked accounts, each by its id or short id, its profile link, its handle, or the platform's own id for it. |
+| `accountIds` | string[] |  | Only these tracked accounts: id, short id, profile link, handle or platform id. |
 | `addedByYou` | boolean |  | Only the one-off posts the owner saved by url. |
 | `brandKitId` | string |  | Scope to the accounts linked to this brand kit. |
 | `contentType` | string |  | Filter by content type, e.g. 'video', 'short', 'reel'. |
@@ -80,11 +80,11 @@ Base URL `https://app.contenthero.ai/api/v1`. Every endpoint takes a bearer API 
 | `outlierScoreMax` | number |  | Only content at or below this outlier score. |
 | `outlierScoreMin` | number |  | Only content at or above this outlier score. |
 | `platform` | `youtube` \| `instagram` |  | Filter to one platform. |
-| `publicationDate` | `week` \| `month` \| `3months` \| `6months` \| `year` \| `2years` |  | Published within this window. Use publishedAfter for an exact date instead. |
+| `publicationDate` | `week` \| `month` \| `3months` \| `6months` \| `year` \| `2years` |  | Published within this window. |
 | `publishedAfter` | string |  | ISO timestamp. Wins over publicationDate. |
 | `publishedBefore` | string |  | ISO timestamp. |
-| `scope` | `all` \| `inspiration` \| `brand` |  | 'inspiration' = creators they watch, 'brand' = their own accounts, 'all' = both (default). |
-| `search` | string |  | Finds posts by meaning and by keyword across title, creator, description and transcript, ranked by relevance, or the one post a pasted link names. Returns only the posts judged relevant, never the unranked candidates. An empty result carries emptyReason: nothing matched, the relevance judge was unavailable (try again), or the link names no post this list covers. |
+| `scope` | `all` \| `inspiration` \| `brand` |  | inspiration: watched creators. brand: own accounts. all (default). |
+| `search` | string |  | Meaning and keyword search over title, creator, description and transcript, or the one post a pasted link names. Only relevant posts return. An empty result carries emptyReason: nothing matched, the relevance judge was unavailable (retry), or the link names no covered post. |
 | `sort` | `relevance` \| `outlierScore` \| `publishedAt` \| `viewCount` \| `engagementRate` |  | The field to sort by. |
 | `subscribersMax` | number |  | Maximum follower count of the post's account. |
 | `subscribersMin` | number |  | Minimum follower count of the post's account. |
@@ -99,14 +99,14 @@ Base URL `https://app.contenthero.ai/api/v1`. Every endpoint takes a bearer API 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `analysis` | `none` \| `full` |  | How much of the post's Break It Down analysis to include. Default 'none' (availability + section names still report). |
-| `analysisSections` | string[] |  | Only these analysis sections. The names differ by format, so take them from the availability line. |
-| `audioMap` | boolean |  | Add each video's audio map window: speech, sound candidates with their measured descriptors, music, loudness and each stem's level, measured once and free. Each video's summary reports either way. startMs and endMs narrow the window. |
-| `cuts` | boolean |  | Add each downloaded video's cut list: the seconds where its picture changes, measured once and free. startMs and endMs narrow the lists. |
-| `endMs` | number |  | Window end, ms from the start of the media. Narrows transcript segments, scenes and cut lists. |
-| `scenes` | `none` \| `map` |  | How much of the post's scene map to include. Default 'none' (availability still reports). 'map' adds each scene's range, what happens and what is said; view shows its frames. |
-| `startMs` | number |  | Window start, ms from the start of the media. Narrows transcript segments, scenes and cut lists. |
-| `transcript` | `none` \| `text` \| `segments` \| `words` |  | How much transcript to include. Default 'none'. 'words' adds each word's start and end to the segments, where the post has word timing. |
+| `analysis` | `none` \| `full` |  | Break It Down analysis to include. Default 'none'; 'full' is every section (transcriptSegments excluded: use transcript). |
+| `analysisSections` | string[] |  | Only these sections; names differ by format, so take them from the availability line. |
+| `audioMap` | boolean |  | Add each video's audio map for the startMs/endMs window: speech, sound candidates with measured descriptors, music, loudness and stem levels, free. |
+| `cuts` | boolean |  | Add each downloaded video's cut list (seconds where the picture changes), free. |
+| `endMs` | number |  | Window end in media ms. |
+| `scenes` | `none` \| `map` |  | Default 'none'. 'map' adds each scene's time range, what happens and what is said (descriptions only: see frames with view, by contentId and atSec in the range). |
+| `startMs` | number |  | Window start in media ms; narrows transcript segments, scenes and cut lists. |
+| `transcript` | `none` \| `text` \| `segments` \| `words` |  | Default 'none' (long videos are large). 'text': all of it. 'segments': timed slices. 'words' adds word start and end where the post has timing. |
 | `transcriptSearch` | string |  | Return only the segments containing this phrase. Implies segments. |
 
 </Accordion>
@@ -117,9 +117,9 @@ Base URL `https://app.contenthero.ai/api/v1`. Every endpoint takes a bearer API 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `getCost` | boolean |  | Return the credit cost instead of analyzing (nothing runs, nothing is charged). 0 when the result already exists, or for video when its copies are being made. |
-| `kind` | `breakdown` \| `scenes` \| `video` |  | breakdown (default): the Break It Down analysis. scenes: the scene map, each scene's range, what happens and what is said, priced per minute of video. video: every video the post holds in shared analysis copies, each with its cut list once stored, charged for what the downloads moved. |
-| `resolution` | `720p` \| `1080p` |  | Only with kind video. The most detail the stored copy should have: the best the platform offers up to this is downloaded, charged for what arrives. A copy already at or above it costs nothing. Leave it out to keep the stored copy, or to get one at the standard detail. |
+| `getCost` | boolean |  | Return the credit cost only (nothing runs or is charged). 0 if the result exists or video copies are being made. For video also quote: each video's levels with price, stored and approximate. |
+| `kind` | `breakdown` \| `scenes` \| `video` |  | breakdown (default): Break It Down, why it works (hook, structure, visuals, audio, call to action, steps to recreate). scenes: each scene's range, what happens and what is said (frames with view), priced per minute of video. video: downloads every video (carousel video slides too) into shared analysis copies the reading tools use, each with its cut list once stored (free). |
+| `resolution` | `720p` \| `1080p` |  | kind video only: max detail. The best the platform offers up to this is downloaded and charged for what arrives; a stored copy at or above it costs nothing. Omit to keep the stored copy, or get standard detail. |
 
 </Accordion>
 

@@ -40,7 +40,7 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `partNumbers` | integer[] | Yes | The numbers of the parts to sign, counted from 1. |
+| `partNumbers` | integer[] | Yes | The parts to sign, counted from 1. |
 
 </Accordion>
 
@@ -60,15 +60,15 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `computer` | string |  | With localPath or localRef: the name of the computer, needed when more than one has the app open. |
+| `computer` | string |  | With localPath or localRef: the computer's name, needed when more than one has the app open. |
 | `contentType` | string |  | With url: a MIME override (else taken from the response). |
-| `fileName` | string |  | With url: the name the file takes in the library, its extension included. Without it, the file takes the name its source gives it. |
+| `fileName` | string |  | With url: the library file name, extension included. Default: the source's name. |
 | `folderId` | string |  | With url: a manual library folder to file the finished file into. A folder that is not yours, or a smart folder, is refused before anything starts. |
-| `getCost` | boolean |  | Return what this import would spend instead of importing (nothing runs, nothing is charged). 0 for a file address, a project or a path on the computer. With localPath or localRef it also answers how many files and how much storage the add would use. |
-| `localPath` | string |  | A file or folder on the user's computer, added to the library while the file stays on the computer, through the ContentHero app. The app asks the person before it opens a folder they have not allowed yet; a path they decline is refused. The app must be open. |
+| `getCost` | boolean |  | Preview what the import would spend: nothing is added or charged. Answers a video page's levels with their prices in quote (an address that cannot be imported is refused here, before anything is held); 0 for a file address, project or computer path. With localPath or localRef, also the file count and storage. |
+| `localPath` | string |  | A file or folder on the user's computer (images, video, audio), added to the library while it stays on that computer, free, through the ContentHero app, which must be open. The app asks the person before it opens a folder they have not allowed; a declined path is refused. |
 | `localRef` | string |  | A file or folder the user shared with agents, named by the ref list_media gave for it with source computer: added like localPath, while the file stays on the computer. A ref is good for a day and only on the computer that gave it. |
-| `resolution` | integer |  | With url, a video page: the most detail to take, as the video's shorter side in pixels (for example 720 or 1080). Default 1080. getCost lists the levels the page offers with their prices. |
-| `url` | string |  | A public https address: a file, imported free into the library, or a video page on a supported site, whose video is downloaded into the library and spends. |
+| `resolution` | integer |  | With a video page url: the most detail to take, as the shorter side in pixels. Default 1080. |
+| `url` | string |  | A public https address. A file (image, video or audio) becomes a library file, as an upload does, free. A video page on a supported site is downloaded into the library and SPENDS CREDITS: the most it may cost is held, and it is charged for what arrived. |
 
 </Accordion>
 
@@ -108,9 +108,9 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | string | Yes | The folder name. |
-| `parentId` | string |  | Nest the new folder under this parent folder id. |
+| `parentId` | string |  | Nest under this folder id. |
 | `query` | object or null |  |  |
-| `type` | `manual` \| `smart` |  | 'manual' (a collection you file items into) or 'smart' (a saved live query). Defaults to manual. |
+| `type` | `manual` \| `smart` |  | 'manual' (default) or 'smart'. |
 
 </Accordion>
 
@@ -122,7 +122,7 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 | --- | --- | --- | --- |
 | `cursor` | string |  | The previous page's cursor. |
 | `limit` | integer |  | How many to return. |
-| `smallCopies` | boolean |  | Link each image's small copy instead of the file itself, where the library keeps one: for drawing images small, as code that shows many at once does. Never for downloading or delivering a file, or showing it large. |
+| `smallCopies` | boolean |  | Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large. |
 
 **Response**
 
@@ -143,11 +143,11 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 | --- | --- | --- | --- |
 | `addItems` | value[] |  | File these items into the folder(s). A delta: their other folders are untouched. |
 | `color` | string or null |  | The folder's color, or null to clear it. |
-| `folderIds` | string[] |  | Patch several folders at once. Attribute fields (name, query) still need exactly one. |
+| `folderIds` | string[] |  | Several folders at once, in place of folderId; addItems then files the same items into all. name and query need exactly one. |
 | `icon` | string or null |  | The folder's icon name, or null to clear it. |
 | `moveItem` | object |  | Move one item within this manual folder: after or before another of its items, or to an end (position). Each item is named as addItems names one. Name neighbors or a position, not both. |
 | `name` | string |  | A new name. |
-| `parentId` | string or null |  | A new parent folder id, or null to move to the top level. MOVES the folder. |
+| `parentId` | string or null |  | New parent folder id, or null for the top level. MOVES the folder. |
 | `query` | object or null |  |  |
 | `removeItems` | value[] |  | Unfile these items. Only the pointer goes; the asset is never deleted. |
 
@@ -179,9 +179,9 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `assetType` | `card` \| `voice` \| `brand_kit` \| `project` \| `inspiration_content` \| `gallery` \| `transition` \| `caption-template` \| `template` \| `space` |  | The kind of asset, for anything that is not media. Pass with id. |
-| `favorited` | boolean |  | Default true. Pass false to UNfavorite. |
+| `favorited` | boolean |  | Default true; false UNfavorites. |
 | `id` | string |  | The asset's id, with assetType. |
-| `mediaId` | string |  | A media id, for media. A bare id for a generation with several outputs is refused with their media ids listed. |
+| `mediaId` | string |  | For media. A bare id for a generation with several outputs is refused with their media ids listed (a1B2c3D4-2 names one). |
 
 </Accordion>
 
@@ -193,7 +193,7 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 | --- | --- | --- | --- |
 | `assetType` | `card` \| `brand_kit` \| `brand_kit_section` \| `project` \| `space` \| `template` \| `style_library` \| `voice` | Yes | The kind of item. |
 | `id` | string | Yes | The item's id. |
-| `archived` | boolean |  | Default true. Pass false to RESTORE (unarchive). |
+| `archived` | boolean |  | Default true; false RESTORES (unarchives). |
 
 </Accordion>
 
@@ -203,8 +203,8 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `mediaId` | string | Yes | A media item's id: an upload or any other file in the library, or a generation's output. A bare id for a generation with several outputs is refused with their media ids listed. |
-| `trashed` | boolean |  | Default true. Pass false to RESTORE it from the Trash. |
+| `mediaId` | string | Yes | A media item's id: an upload or library file, or a generation's output. A bare id for a generation with several outputs is refused with their media ids listed. |
+| `trashed` | boolean |  | Default true; false RESTORES. |
 
 </Accordion>
 
@@ -216,9 +216,9 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 | --- | --- | --- | --- |
 | `assetType` | `project` |  | The kind of item, for anything that is not media. Pass with id. |
 | `id` | string |  | The item's id, with assetType. |
-| `mediaIds` | string[] |  | For media: one or more media ids of outputs of your finished generations. To stop sharing, one. |
+| `mediaIds` | string[] |  | For media: ids of outputs of your finished generations. To stop sharing, one. |
 | `shareUrl` | string |  | For media, with shared:false: the media link to stop. |
-| `shared` | boolean |  | Default true. Pass false to stop sharing. |
+| `shared` | boolean |  | Default true; false stops sharing. |
 | `title` | string |  | For media: a title for a set of two or more. |
 
 </Accordion>

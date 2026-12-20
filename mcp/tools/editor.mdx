@@ -13,7 +13,7 @@ Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero
 
 <Badge>read</Badge>
 
-List the account's editor (video timeline) and canvas (slides/layers) projects. Filter by state (archived / favorited), by type (editor / canvas), or by a title search. Returns lightweight summaries; call get_project for a single project's full composition. Requires the editor:read scope.
+List the account's editor (video timeline) and canvas (slides/layers) projects as lightweight summaries; get_project reads one in full. Requires the editor:read scope.
 
 <ParamField body name="cursor" type="string">
 The previous page's cursor.
@@ -47,26 +47,26 @@ Restrict to one project type; omitted returns both.
 
 <Badge>read</Badge>
 
-Read a project: its title, revision and settings (its canvas size, and for a video project its frame rate, delivery loudness, magnetic main track, linkage and the kinds of track linkage reaches), with a summary of its composition by default or the whole composition with detail 'full'. The summary is each track's id, name, type, whether it is the main track and whether it is muted or hidden, and each clip's id, type, place on the timeline, speed, whether it is disabled, its volume in dB when it is not the default (null when muted) and its fade-in and fade-out seconds when set, and source: a clip plays a file (its assetId, the same id view and get_media take, and the window of the file it plays, in the file's seconds) or code (the project modules it imports). Clips that share an assetId were cut from one recording; a clip's id never says so. For a canvas, the summary is each slide with its layers' ids, types and the start of each text layer's text. A timeline read can be narrowed to a frame window or one track, and a canvas read to one slide; a narrowed full read carries only the modules its clips import and names the rest. A read that names clipIds, moduleNames, sourceAssetId or modulesIndex returns those parts alone: each clip named as its summary line, or whole with its code and the modules it imports with detail 'full'; each module named with its code; modulesIndex, every module's name, how many clips draw it, whether none does, and its size, without code; and with sourceAssetId and atSec, where moments of a recording play on the timeline: every clip and frame each second lands on, none where it was cut out. A read names parts or narrows the whole, not both. A file with no served address (a file linked from the member's computer) is read as its reference, \{assetId, role\}, never as an empty string; writing that value back keeps the same file. A project's read also lists the problems its code, modules and geometry hold, of the whole project or of the parts a read names: code reading what a project module does not provide, the compiler's warnings, modules no clip imports, and a zoom that shows a pinned region's own picture outside the pin. Pass the returned revision as expectedRevision on an edit, so a concurrent change to the same thing is refused rather than overwritten. update_project changes the settings. Requires the editor:read scope.
+Read a project: title, revision, settings (canvas size; for video, frame rate, delivery loudness, magnetic main track, linkage and linked track kinds; update_project changes them) and composition. A timeline summary gives each track's id, name, type, whether it is the main track and whether it is muted or hidden, and each clip's id, type, place on the timeline, speed, whether it is disabled, its volume in dB when it is not the default (null when muted) and its fade-in and fade-out seconds when set, and source: a file (assetId, as view and get_media take it, and the window played, in file seconds) or code (the project modules it imports). Clips sharing an assetId were cut from one recording; clip ids never say so. A canvas summary gives each slide's layers with id, type and the start of each text. A read either narrows the whole (fromFrame/toFrame, trackId, slideId) or names parts (clipIds, moduleNames, sourceAssetId, modulesIndex), returned alone, not both. A narrowed full read carries only the modules its clips import and names the rest. A file with no served address (linked from the member's computer) reads as \{assetId, role\}, never an empty string; writing that back keeps the same file. The read also lists problems in what it covers: code reading what a project module does not provide, compiler warnings, modules no clip imports, and a zoom showing a pinned region's own picture outside the pin. Pass the returned revision as expectedRevision on edits, so a concurrent change to the same thing is refused, not overwritten. Requires the editor:read scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id to read. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="atSec" type="number[]">
-With sourceAssetId: the seconds of that recording to place.
+With sourceAssetId: seconds of that recording to place. Returns every clip and frame each second lands on, none where it was cut out.
 </ParamField>
 
 <ParamField body name="clipIds" type="string[]">
-Read only these clips: each one's summary line, or whole with its code and the modules it imports with detail 'full'; nothing else of the project.
+Only these clips: each one's summary line, or with detail 'full' the whole clip with its code and imported modules.
 </ParamField>
 
 <ParamField body name="detail" type="`summary` \| `full`">
-'summary' (default) returns the lightweight per-clip/per-layer structure; 'full' returns the complete composition with every property.
+'summary' (default): per-clip and per-layer structure. 'full': the complete composition with every property.
 </ParamField>
 
 <ParamField body name="fromFrame" type="integer">
-Timeline only: start of a frame window; returns clips overlapping [fromFrame, toFrame].
+Timeline only: returns clips overlapping [fromFrame, toFrame].
 </ParamField>
 
 <ParamField body name="moduleNames" type="string[]">
@@ -74,37 +74,37 @@ Read these project modules' code.
 </ParamField>
 
 <ParamField body name="modulesIndex" type="boolean">
-Read the index of the project's modules: each one's name, how many clips draw it, whether none does, and its size, without code. Read alone, like the other parts.
+Index of the project's modules, without code: name, size, how many clips draw it, whether none does.
 </ParamField>
 
 <ParamField body name="slideId" type="string">
-Canvas only: scope the read to a single slide by id. Applies to detail:'full' as well. An id matching no slide returns every slide rather than nothing.
+Canvas only: one slide, by id (also with detail 'full'). An id matching no slide returns every slide.
 </ParamField>
 
 <ParamField body name="sourceAssetId" type="string">
-With atSec: the recording whose moments to place on the timeline, by the assetId a clip's source names.
+With atSec: a recording (the assetId a clip's source names) whose moments to find on the timeline.
 </ParamField>
 
 <ParamField body name="toFrame" type="integer">
-Timeline only: end of the frame window (see fromFrame).
+Timeline only: end of that window.
 </ParamField>
 
 <ParamField body name="trackId" type="string">
-Timeline only: scope the read to a single track by id.
+Timeline only: one track, by id.
 </ParamField>
 
 ### `create_project`
 
 <Badge>write</Badge>
 
-Create a new project. `type` picks what it is: 'editor' (video timeline) or 'canvas' (slides/layers). All fields are optional; defaults match the in-app new-project flow (16:9 landscape, an editor project). A new canvas starts with one empty slide already, so add content to it with update_canvas create_layer (use create_slide only to add MORE slides); A new editor starts with one empty main track, named in the result: put the first clips on it with update_timeline create_clip, and add a track only for something that sits over the main story. When the project is for a planned piece, pass cardId to link it to that card in the same call. Returns the new project id + revision. Requires the editor:write scope (and planner:write with cardId).
+Create a project. All fields are optional; defaults match the in-app flow. A new canvas already has one empty slide: add content with update_canvas create_layer (create_slide only for MORE slides). A new editor project has one empty main track, named in the result: put the first clips on it with update_timeline create_clip, and add a track only for something that sits over the main story. For a planned piece, pass cardId to link its card in the same call. Returns the new project id and revision. Requires the editor:write scope (and planner:write with cardId).
 
 <ParamField body name="brandKitId" type="string">
 Optional brand kit to associate.
 </ParamField>
 
 <ParamField body name="cardId" type="string">
-The card this project is for: the new project is linked to it in the same call (it shows among the card's assets), so the card opens the edit from the moment it exists. Also needs the planner:write scope.
+The card this project is for: linked in this call, showing among the card's assets. Also needs the planner:write scope.
 </ParamField>
 
 <ParamField body name="fps" type="number or number or number or number or number">
@@ -116,7 +116,7 @@ Pixel height. Defaults from the orientation.
 </ParamField>
 
 <ParamField body name="orientation" type="string">
-Aspect ratio, e.g. '16:9', '9:16', '1:1'. Defaults to '16:9'.
+Aspect ratio, e.g. '16:9' (default), '9:16', '1:1'.
 </ParamField>
 
 <ParamField body name="title" type="string">
@@ -124,7 +124,7 @@ Project title. Defaults to 'Untitled'.
 </ParamField>
 
 <ParamField body name="type" type="`editor` \| `canvas`">
-The project type. Defaults to 'editor'.
+'editor' (video timeline, default) or 'canvas' (slides/layers).
 </ParamField>
 
 <ParamField body name="width" type="number">
@@ -135,10 +135,10 @@ Pixel width. Defaults from the orientation.
 
 <Badge>write</Badge>
 
-Change a project: its title, brand kit and cover, and its settings: canvas size, and for a video project its frame rate, delivery loudness, magnetic main track, linkage and the kinds of track linkage reaches. This is a PATCH: a field you omit is left alone. A setting belongs to the project and is shared by everyone who edits it; changing one is an edit, so undo_project_edit reverses it and every open editor shows it at once. To change what is in the composition, use update_timeline or update_canvas instead. get_project reads every setting. expectedRevision is the project revision you last read, and it means the same on update_project, update_timeline and update_canvas. An edit built on an older revision still applies when no change since touched what it touches. When one did, nothing is written and the answer is a conflict naming the current revision and what overlapped: read the project again and redo the edit. Omit it to apply to the project as it is. Returns the project with its settings as they now stand. Requires the editor:write scope.
+Change a project's title, brand kit, cover and settings. PATCH: omitted fields are left alone. Settings are shared by everyone who edits the project; changing one is an edit, shown at once in open editors and reversible with undo_project_edit. Change the composition with update_timeline or update_canvas. Returns the project with its settings as they now stand. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="brandKitId" type="string or null">
@@ -146,19 +146,19 @@ A brand kit id from list_brand_kits, or null to clear it.
 </ParamField>
 
 <ParamField body name="cover" type="string or object or object">
-How the cover is chosen: 'auto' follows the composition, \{ frame \} is a chosen moment (for a canvas, a slide's index among its visible slides), \{ mediaId \} is an image from the library.
+Cover: 'auto' follows the composition, \{ frame \} a chosen moment (canvas: index among visible slides), \{ mediaId \} a library image.
 </ParamField>
 
 <ParamField body name="coverPosition" type="object or null">
-Where the cover is framed, as percentages of its width and height, or null for the default framing.
+Cover framing as percentages of width and height; null for default.
 </ParamField>
 
 <ParamField body name="expectedRevision" type="integer">
-The project revision you last read, from get_project or the last edit. An older one still applies when nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and what overlapped. Omit to apply to the project as it is. On update_project it guards the settings in the document; the title, brand kit and cover are not versioned.
+The revision you last read (get_project or the last edit). An older one still applies if nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and the overlap: read again and redo. Omit to apply to the project as it is. Guards settings only; title, brand kit and cover are not versioned.
 </ParamField>
 
 <ParamField body name="fps" type="number or number or number or number or number">
-Video projects only: the frame rate. Every frame number in the timeline converts with it, so clips keep their timing.
+Video only: frame rate. Frame numbers convert with it, so clips keep their timing.
 </ParamField>
 
 <ParamField body name="height" type="integer">
@@ -166,19 +166,19 @@ A pixel height, given with width.
 </ParamField>
 
 <ParamField body name="linkage" type="boolean">
-Video projects only: whether clips on the linked tracks follow the main track's ripple, and whether deleting a main-track clip also deletes the clips on those tracks that start inside it. A single delete can leave them with withLinked: false without changing this setting.
+Video only: whether linked-track clips follow the main track's ripple, and whether deleting a main-track clip also deletes those starting inside it (one delete can keep them with withLinked: false).
 </ParamField>
 
 <ParamField body name="linkedTracks" type="object">
-Video projects only: which kinds of track linkage reaches; a kind you omit is left alone.
+Video only: track kinds linkage reaches; omitted kinds are left alone.
 </ParamField>
 
 <ParamField body name="loudness" type="number or string">
-Video projects only: the delivery loudness. Every export follows it.
+Video only: delivery loudness, followed by every export.
 </ParamField>
 
 <ParamField body name="magneticTrack" type="boolean">
-Video projects only: the magnetic main track. On, moving, trimming or deleting a clip on the main track closes the gap it leaves, and turning it on closes the gaps already there.
+Video only: magnetic main track. On, moving, trimming or deleting a main-track clip closes the gap; turning it on closes existing gaps.
 </ParamField>
 
 <ParamField body name="orientation" type="string">
@@ -197,50 +197,50 @@ A pixel width, given with height.
 
 <Badge>write</Badge>
 
-Copy a project: a new project with the same type, size, composition and brand kit, titled as the editor titles a copy. Pass versionId to make the copy from a saved version instead of the project as it is now; version history is a premium feature. Returns the new project. Requires the editor:write scope.
+Copy a project (same type, size, composition and brand kit, titled as the editor titles a copy) and return it. Version history (versionId) is a premium feature. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id to copy. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="versionId" type="string">
-A saved version to copy from, by its id from list_project_versions. Omit to copy the project as it is now.
+Copy from this saved version (list_project_versions). Omit for the project as it is now.
 </ParamField>
 
 ### `delete_project`
 
 <Badge>write</Badge>
 
-PERMANENTLY delete a project. This is irreversible: the project, its edit history, and its render exports are destroyed (uploaded media stays in the library). To reversibly hide a project instead, use archive. You must pass confirm: true to proceed. Requires the editor:write scope.
+PERMANENTLY delete a project, with its edit history and saved versions (its exports and uploaded media stay in the library). Irreversible: to hide it reversibly, use archive. Requires confirm: true and the editor:write scope.
 
 <ParamField body name="confirm" type="boolean" required>
-Must be true to confirm the irreversible permanent delete.
+Must be true: the delete is permanent.
 </ParamField>
 
 <ParamField body name="projectId" type="string" required>
-The project id to permanently delete. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 ### `export`
 
 <Badge>write</Badge>
 
-Export (render) a project's saved composition to a downloadable file the user KEEPS: a permanent deliverable that counts against the user's storage. To preview or verify a frame or slide while editing, do NOT export; use view with render (ephemeral, stored nowhere). The formats, what each makes and the options each takes are listed by get_schema kind 'export'; read it before choosing one. format 'mp4' works for both editor and canvas (a video render; may take a while). 'png' / 'jpg' work for both project types too: a canvas project renders one image per slide (multiple slides come back as a zip), while an editor project renders a single composited frame of the timeline (pick which frame with `frame`; defaults to frame 0). Canvas projects additionally support 'pdf' and 'pptx'. An editor project also exports its sound (mp3, aac, wav), its subtitles (srt, vtt) and its transcript (txt, docx, rtf, md, html). Resolution and watermark apply to every picture format: a free account never exports above 720p and never removes the watermark. `quality` is mp4 only. A video or sound export renders on the user's own computer by default, which is free. A cloud export spends credits: use it only when that computer cannot take the export, ask the user first, and name it with placement. A computer that cannot take the export returns at once with the reason and the cloud's cost, and nothing renders or is spent; pass getCost to read both costs first. Returns the download URL when the export finishes in time, otherwise an exportId: wait for it with get_status (kind export), then read its file with get_export. Requires the editor:write scope.
+Export (render) a project's saved composition to a file the user KEEPS, a permanent deliverable counting against their storage. To preview or verify while editing, do NOT export; use view with render (stored nowhere). Read get_schema kind 'export' (formats and their options) before choosing. mp4: editor and canvas (may take a while). png/jpg: both; a canvas gives one image per slide (several come as a zip), an editor project one composited timeline frame. A canvas exports every visible slide, or the ones slides names. Canvas also: pdf, pptx. Editor also: sound (mp3, aac, wav), subtitles (srt, vtt), transcript (txt, docx, rtf, md, html). A cloud export spends credits (see placement; getCost reads both costs first). Returns the download URL if it finishes in time, else an exportId: wait with get_status (kind export), then get_export. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
-The project to export. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="format" type="string">
-Output format, one get_schema kind 'export' lists. Defaults to 'mp4'.
+A format get_schema kind 'export' lists. Default 'mp4'.
 </ParamField>
 
 <ParamField body name="frame" type="integer">
-Editor still (png/jpg) only: which timeline frame to render. Clamped to the composition length. Defaults 0. Use the playhead frame from view to render exactly the frame the user is viewing.
+Editor png/jpg only: timeline frame, clamped to length, default 0. view's playhead frame renders what the user sees.
 </ParamField>
 
 <ParamField body name="getCost" type="boolean">
-Video, sound, picture (png, jpg) and document (pdf, pptx) exports only: run nothing and answer what this export would cost on each: the computer (free, about how long, or why it cannot take it now) and the cloud (credits, about how long).
+Same formats as placement: run nothing; return device (free, time, or why not) and cloud (credits, time) costs.
 </ParamField>
 
 <ParamField body name="loudness" type="number or string">
@@ -248,55 +248,59 @@ Rendered exports (video and sound) only: this export's loudness, in place of the
 </ParamField>
 
 <ParamField body name="maxCharsPerLine" type="integer">
-Subtitles (srt, vtt) only: the longest a line may be, 20 to 80 characters. Defaults 42.
+srt/vtt only: max characters per line, 20 to 80, default 42.
 </ParamField>
 
 <ParamField body name="maxLinesPerCard" type="integer">
-Subtitles (srt, vtt) only: lines per subtitle card, 1 to 4. Defaults 2.
+srt/vtt only: lines per card, 1 to 4, default 2.
 </ParamField>
 
 <ParamField body name="placement" type="`device` \| `cloud`">
-Video, sound, picture (png, jpg) and document (pdf, pptx) exports only: where it renders. 'device' (the default) is the user's own computer, which is free; if it cannot take the export now, the call returns at once with the reason and what the cloud would cost, and renders nothing. 'cloud' spends the user's credits and records your call as their approval, so name it only after the user agrees.
+Video, sound, png/jpg and pdf/pptx only. 'device' (default): the user's computer, free; if it cannot take the export, returns at once with the reason and cloud cost, rendering and spending nothing. 'cloud': spends credits; use only when the device cannot, and only after asking the user (your call is recorded as their approval).
 </ParamField>
 
 <ParamField body name="quality" type="`low` \| `recommended` \| `high`">
-mp4 ONLY: video bitrate. Meaningless for a still, which has no duration to spread bits over. Defaults recommended.
+mp4 only: video bitrate. Default recommended.
 </ParamField>
 
 <ParamField body name="resolution" type="`480p` \| `720p` \| `1080p` \| `2k` \| `4k`">
-Output resolution, for EVERY format including stills. Defaults '720p' for an editor mp4 and the project's NATIVE size for a still or canvas mp4, in both cases clamped to your plan. 1080p and above are plan-gated: NAMING one above your plan is a 403, omitting one clamps instead.
+For every picture format. Default '720p' for editor mp4, the project's native size for stills and canvas mp4, clamped to your plan. 1080p and above are plan-gated (a free account never exceeds 720p): naming one above your plan is a 403.
 </ParamField>
 
 <ParamField body name="showSpeakers" type="boolean">
-Subtitles (srt, vtt) only: name who speaks, when the captions hold more than one speaker. Defaults false.
+srt/vtt only: name speakers when there are several. Default false.
+</ParamField>
+
+<ParamField body name="slides" type="string[]">
+Canvas only, every format: ids of the slides to export, as get_project returns them. Output follows the deck order. A hidden slide is exported only when named. Omit for every visible slide.
 </ParamField>
 
 <ParamField body name="timecodes" type="boolean">
-Transcripts (txt, docx, rtf, md, html) only: start each paragraph with its timecode.
+Transcripts only: timecode each paragraph.
 </ParamField>
 
 <ParamField body name="watermark" type="boolean">
-Keep the watermark. Defaults true; removing it is plan-gated.
+Default true. Removing it is plan-gated (never on a free account).
 </ParamField>
 
 ### `get_export`
 
 <Badge>read</Badge>
 
-Read one export started by export: its file, state and details, with the download URL and public share page once it finishes. To wait for one still running, use get_status with kind export. Requires the editor:read scope.
+Read one export: file, state and details, with download URL and public share page once finished (get_status kind export waits for it). Requires the editor:read scope.
 
 <ParamField body name="exportId" type="string" required>
-The export id returned by export. Either its short id or its UUID.
+Export id from export (short id or UUID).
 </ParamField>
 
 ### `list_exports`
 
 <Badge>read</Badge>
 
-List a project's exports, newest first, as the editor's Exports tab shows them: each finished one with its download and public share page, and the ones still running with their status (wait for one with get_status, kind export). A failed export is not listed. Requires the editor:read scope.
+List a project's exports, newest first: finished ones with download and share page, running ones with status (wait with get_status, kind export). Failed exports are not listed. Requires the editor:read scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="cursor" type="string">
@@ -311,24 +315,24 @@ How many to return.
 
 <Badge>write</Badge>
 
-PERMANENTLY delete one export: its rendered file is removed from storage and its public share page stops working. This is irreversible, and the project itself is unchanged. An export that is still running is refused: wait for it with get_status (kind export) first. You must pass confirm: true to proceed. Requires the editor:write scope.
+PERMANENTLY delete one export: its file is removed and its share page stops working. Irreversible; the project is unchanged. A running export is refused: wait with get_status (kind export) first. Requires confirm: true and the editor:write scope.
 
 <ParamField body name="confirm" type="boolean" required>
-Must be true to confirm the irreversible permanent delete.
+Must be true: the delete is permanent.
 </ParamField>
 
 <ParamField body name="exportId" type="string" required>
-The export to permanently delete, from list_exports or export. Either its short id or its UUID.
+Export id from list_exports or export (short id or UUID).
 </ParamField>
 
 ### `list_project_versions`
 
 <Badge>read</Badge>
 
-List a project's saved versions, newest first: each with its id, when and why it was saved, its name and who saved it. Bring one back with restore_project_version, or copy one into a new project with duplicate_project. Version history is a premium feature, as in the editor. Requires the editor:read scope.
+List a project's saved versions, newest first: id, when and why saved, name and who saved it. Use restore_project_version to bring one back, or duplicate_project to copy one. Premium feature. Requires the editor:read scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="cursor" type="string">
@@ -346,7 +350,7 @@ How many to return.
 Save the project's current state as a version, optionally named, so it can be brought back later. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="label" type="string">
@@ -357,10 +361,10 @@ A name for the version.
 
 <Badge>write</Badge>
 
-Put a saved version back into the project, saving the current state as a version first so the restore can itself be undone by restoring that. To make a new project from a version instead, use duplicate_project with versionId. Version history is a premium feature. Requires the editor:write scope.
+Put a saved version back into the project. The current state is saved as a version first, so restoring that undoes the restore. For a new project instead, use duplicate_project with versionId. Premium feature. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="versionId" type="string" required>
@@ -378,7 +382,7 @@ The new name; empty clears it.
 </ParamField>
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="versionId" type="string" required>
@@ -392,7 +396,7 @@ The version id, from list_project_versions.
 Permanently remove a saved version. The project itself is not changed. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="versionId" type="string" required>
@@ -406,7 +410,7 @@ The version id, from list_project_versions.
 Reverse the project's most recent edit, as the editor's Undo does, whoever made it. The undo is itself an edit with its own revision, and redo_project_edit re-applies what it reversed. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="expectedRevision" type="integer">
@@ -424,7 +428,7 @@ A specific revision to reverse. Omit for the most recent edit.
 Re-apply the edit most recently undone, as the editor's Redo does. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
-The project id. Either its short id or its UUID.
+Project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="expectedRevision" type="integer">
@@ -435,14 +439,14 @@ The revision from get_project; rejects with a conflict if a concurrent edit land
 
 <Badge>write</Badge>
 
-Edit a video timeline with a batch of operations, the same ones every ContentHero agent uses, applied by the server and shown in the open editor at once. Each operation is an object with an `op` name and its fields. get_schema kind 'timeline' lists every operation with its shape and the rules they all follow; read an operation in full by its name before using one you have not read, and build a clip from its type's example there. A code clip imports project modules, which an operation sets or copies from another of your projects. Read clip, track and transition ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result reports each operation, with what the compiler found in any code an operation wrote, and what the edit left in the project that may not render as intended, clip by clip. Prefer an edit the person can review and turn back over one that cannot be reversed, and make a destructive one only when they asked for it. With linkage on, deleting a main-track clip also deletes every clip on a linked track that starts inside it, whatever its length; a delete's withLinked: false leaves those clips, and every delete's result names each clip it removed beyond the ones it names. dryRun applies the batch without saving it and answers what it would do, side effects included. A clip's length on the timeline follows its source and its speed: change its speed, not its length. Project settings change with update_project. expectedRevision is the project revision you last read, and it means the same on update_project, update_timeline and update_canvas. An edit built on an older revision still applies when no change since touched what it touches. When one did, nothing is written and the answer is a conflict naming the current revision and what overlapped: read the project again and redo the edit. Omit it to apply to the project as it is. Every edit can be undone, and each returns the new revision. A retry that repeats the same operation id returns the revision already committed and never applies the batch twice. Requires the editor:write scope.
+Edit a video timeline with a batch of operations, each an object with an `op` name and its fields. get_schema kind 'timeline' lists every operation with its shape and shared rules; read an operation in full by name before first using it, and build a clip from its type's example there. Code clips import project modules, which an operation sets or copies from another of your projects. Read clip, track and transition ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result reports each operation with compiler findings for written code, and what may not render as intended, clip by clip. Prefer reversible edits; make destructive ones only when asked. With linkage on, deleting a main-track clip also deletes every linked-track clip starting inside it, whatever its length; withLinked: false on the delete keeps them; delete results name every extra clip removed. A clip's timeline length follows its source and speed: change speed, not length. Project settings change with update_project. Every edit can be undone and returns the new revision. A retry that repeats the same operation id returns the revision already committed and never applies the batch twice. Requires the editor:write scope.
 
 <ParamField body name="ops" type="object[]" required>
 The timeline ops to apply, in order.
 </ParamField>
 
 <ParamField body name="projectId" type="string" required>
-The editor project id. Either its short id or its UUID.
+Editor project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="userIntent" type="string" required>
@@ -450,25 +454,25 @@ A short description of what this edit does (for attribution).
 </ParamField>
 
 <ParamField body name="dryRun" type="boolean">
-Apply the operations without saving them: the answer reports what the batch would do, each operation as it would apply or be refused and every clip a delete would remove beyond the ones it names, and the project is left unchanged.
+Save nothing; report what the batch would do: each operation applied or refused, and every extra clip a delete would remove.
 </ParamField>
 
 <ParamField body name="expectedRevision" type="integer">
-The project revision you last read, from get_project or the last edit. An older one still applies when nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and what overlapped. Omit to apply to the project as it is.
+The revision you last read (get_project or the last edit). An older one still applies if nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and the overlap: read again and redo. Omit to apply to the project as it is.
 </ParamField>
 
 ### `update_canvas`
 
 <Badge>write</Badge>
 
-Edit a canvas (slides and layers) with a batch of operations, applied by the server and shown in the open editor at once. Each operation is an object with an `op` name and its fields. get_schema kind 'layer' lists every operation with its shape and the rules they all follow; read an operation or a layer type in full by its name before using one you have not read. A code layer imports project modules, which an operation sets or copies from another of your projects. Read slide and layer ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result also reports what the edit left in the project that may not render as intended, layer by layer. Project settings change with update_project. expectedRevision is the project revision you last read, and it means the same on update_project, update_timeline and update_canvas. An edit built on an older revision still applies when no change since touched what it touches. When one did, nothing is written and the answer is a conflict naming the current revision and what overlapped: read the project again and redo the edit. Omit it to apply to the project as it is. Every edit can be undone, and each returns the new revision. Requires the editor:write scope.
+Edit a canvas (slides and layers) with a batch of operations, each an object with an `op` name and its fields. get_schema kind 'layer' lists every operation with its shape and shared rules; read an operation or layer type in full by name before first using it. Code layers import project modules, which an operation sets or copies from another of your projects. Read slide and layer ids from get_project. A batch is ordered and atomic: when any operation is refused, nothing is stored, and the result says which and why. The result also reports what may not render as intended, layer by layer. Project settings change with update_project. Every edit can be undone and returns the new revision. Requires the editor:write scope.
 
 <ParamField body name="ops" type="object[]" required>
 The canvas ops to apply, in order.
 </ParamField>
 
 <ParamField body name="projectId" type="string" required>
-The canvas project id. Either its short id or its UUID.
+Canvas project id (short id or UUID).
 </ParamField>
 
 <ParamField body name="userIntent" type="string" required>
@@ -476,21 +480,21 @@ A short description of what this edit does (for attribution).
 </ParamField>
 
 <ParamField body name="expectedRevision" type="integer">
-The project revision you last read, from get_project or the last edit. An older one still applies when nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and what overlapped. Omit to apply to the project as it is.
+The revision you last read (get_project or the last edit). An older one still applies if nothing since touched what the edit touches; otherwise nothing is written and the conflict names the current revision and the overlap: read again and redo. Omit to apply to the project as it is.
 </ParamField>
 
 ### `get_transcript`
 
 <Badge>read</Badge>
 
-Addresses the words one of two ways. With projectId it reads the words as the timeline plays them, in timeline order. With mediaId it reads the words of that recording itself, within an optional window of the recording's own seconds, including spans no timeline plays. Pass exactly one. A creator's tracked post is neither: its transcript is read with get_content. The window is start inclusive and end exclusive. A media read's times are in the recording's own clock, and its words come a page at a time with word granularity. The rest of this describes the project read. Read an EDITOR project's transcript mapped to its timeline clips, so you can do content-aware editing. Returns one segment per transcribable clip in timeline order, each carrying the words spoken within it plus its current state ([disabled] = cut/excluded from the render, [enabled] = kept) and its exact clipId. Use this to read what is said, see which parts are already disabled, then target the exact clipId(s) or source-time ranges with update_timeline (disable_ranges to non-destructively cut, set_disabled to toggle a whole clip). Pass `granularity: 'word'` to also get, per segment: word-level timing with ABSOLUTE timeline frames (so split / range ops are exact), per-word confidence + speaker, the derived silence gaps (for dead-air removal; already inset to the cuttable region so cutting them keeps breathing room), and the non-speech audio events; plus the distinct speaker set at the top level. In word mode each word, silence and audio event is a row of values in the order `fields` names. Segments come a page at a time in timeline order: pass the answer's nextCursor back as cursor for the next page, and limit sets how many a page holds. Scope it with `search` (a phrase to find) or `startMs`/`endMs` (a source-media window, which also clips the returned words) to read only the part that matters. Also returns the project's current `revision` so you can edit right away without a separate get_project: pass it as update_timeline's expectedRevision for a concurrency-safe edit, or omit expectedRevision to just apply to the current state. Returns mediaTranscribed:false when the media has not been transcribed yet. Requires the editor:read scope.
+Read words one of two ways; pass exactly one of projectId or mediaId (a creator's tracked post is read with get_content). mediaId reads that recording's own words, including spans no timeline plays, optionally within a window (start inclusive, end exclusive), in the recording's clock, paged with word granularity. projectId reads an EDITOR project's transcript as the timeline plays it: one segment per transcribable clip in timeline order, with its words, state ([disabled] = cut from the render, [enabled] = kept) and exact clipId. Target clipIds or source-time ranges with update_timeline (disable_ranges cuts non-destructively, set_disabled toggles a clip). Also returns the project's `revision`: pass it as update_timeline's expectedRevision for a concurrency-safe edit, or omit that. Returns mediaTranscribed:false when not yet transcribed. Requires the editor:read scope.
 
 <ParamField body name="cursor" type="string">
-The answer's nextCursor, to read the next page of segments with the same other inputs.
+The answer's nextCursor, for the next page (same other inputs).
 </ParamField>
 
 <ParamField body name="endMs" type="integer">
-Source-media end time in ms; companion to startMs.
+Source-media window end in ms.
 </ParamField>
 
 <ParamField body name="endSeconds" type="number">
@@ -498,11 +502,11 @@ With mediaId: where the window ends.
 </ParamField>
 
 <ParamField body name="granularity" type="`clip` \| `word`">
-'clip' (default) returns text per clip; 'word' adds word timing + absolute timeline frames + confidence + speaker, derived silences, and audio events.
+'clip' (default): text per clip. 'word' adds word timing in absolute timeline frames (so split and range ops are exact), confidence and speaker per word, silence gaps (inset to the cuttable region, so cutting keeps breathing room), non-speech audio events and the distinct speakers; words, silences and events are rows of values in the order `fields` names.
 </ParamField>
 
 <ParamField body name="limit" type="integer">
-How many clip segments a page holds. Omit for the default.
+Clip segments per page.
 </ParamField>
 
 <ParamField body name="mediaId" type="string">
@@ -510,15 +514,15 @@ The recording whose words to read. Use instead of projectId.
 </ParamField>
 
 <ParamField body name="paceThresholdMs" type="integer">
-Word mode: minimum pause (ms) to report as a silence / dead-air region ("Pace"). Defaults to the project's saved pace, else 500.
+Word mode: minimum pause (ms) reported as silence. Default: the project's saved pace, else 500.
 </ParamField>
 
 <ParamField body name="paddingEndMs" type="integer">
-Word mode: breathing room (ms) kept before speech at a silence end edge (negative tightens). Defaults to the saved padding, else 200.
+Word mode: ms kept before speech after a silence (negative tightens). Default: saved padding, else 200.
 </ParamField>
 
 <ParamField body name="paddingStartMs" type="integer">
-Word mode: breathing room (ms) kept after speech at a silence start edge (negative tightens). Defaults to the saved padding, else 200.
+Word mode: ms kept after speech before a silence (negative tightens). Default: saved padding, else 200.
 </ParamField>
 
 <ParamField body name="projectId" type="string">
@@ -526,11 +530,11 @@ The project whose timeline words to read. Use instead of mediaId.
 </ParamField>
 
 <ParamField body name="search" type="string">
-Case-insensitive substring; returns only clip segments whose text contains it.
+Only segments containing this text (case-insensitive).
 </ParamField>
 
 <ParamField body name="startMs" type="integer">
-Source-media start time in ms; with endMs, returns only segments overlapping this window (and, in word mode, clips the returned words to it).
+Source-media window start in ms; with endMs, only overlapping segments (word mode also clips words to it).
 </ParamField>
 
 <ParamField body name="startSeconds" type="number">
@@ -541,7 +545,7 @@ With mediaId: where in the recording the window begins, in the recording's secon
 
 <Badge>read</Badge>
 
-List the templates you can place: ContentHero's and the user's own (the editor's Elements panel), without their code, a page at a time. Each is code, a shape, an animated emoji or a logo, with its category, version and default size. Logos are listed only with kind logo, and search finds one by name or alias across the whole logo library. Place one with an insert_template op in update_timeline or update_canvas, branded with the project's brand kit; a logo's id is its slug; the logo library is a curated set kept in the product, so a brand's own logos are added through update_brand_kit; read one whole with get_template. With projectId, the elements of the style libraries come first, as that project sees them (its pinned versions, else each library's newest), each with an id that insert_template places; scope style lists only those. Requires the editor:read scope.
+List the templates you can place, ContentHero's and the user's own (the editor's Elements panel), without code: each is code, a shape, an animated emoji or a logo, with category, version and default size. Logos are listed only with kind logo. Place one with an insert_template op in update_timeline or update_canvas (branded with the project's brand kit; a logo's id is its slug); read one whole with get_template. The logo library is a curated set; add a brand's own logos with update_brand_kit. With projectId, style library elements come first, each with an id insert_template places. Requires the editor:read scope.
 
 <ParamField body name="archived" type="boolean">
 true lists only archived templates, to restore one with archive.
@@ -564,55 +568,55 @@ How many to return.
 </ParamField>
 
 <ParamField body name="projectId" type="string">
-A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one.
+Read style elements as this project sees them: pinned library versions, else newest.
 </ParamField>
 
 <ParamField body name="scope" type="`system` \| `user` \| `style` \| `all`">
-system is ContentHero's, user is the user's own, style is the elements of the style libraries and needs projectId; all (the default) is the stored ones, plus the style elements when projectId is given.
+system: ContentHero's. user: the user's own. style: style library elements (needs projectId). all (default): stored ones, plus style elements with projectId.
 </ParamField>
 
 <ParamField body name="search" type="string">
-Every word, in any order, in the name or the tags. For logos, also in a logo's other names, best match first.
+Every word, any order, in name or tags; logos also match other names, best first.
 </ParamField>
 
 ### `get_template`
 
 <Badge>read</Badge>
 
-Read one template whole: its code, props, controls (each prop's control, and the brand value it takes when placed), default size and lineage. Someone else's template is not found. A style element's id names its library and element; with projectId it reads from that project's pinned version, else the library's newest. Requires the editor:read scope.
+Read one template whole: code, props, controls (with the brand value each takes when placed), default size and lineage. Someone else's template is not found. A style element's id names its library and element. Requires the editor:read scope.
 
 <ParamField body name="templateId" type="string" required>
 The template id, from list_templates.
 </ParamField>
 
 <ParamField body name="projectId" type="string">
-A project, to read style elements as that project sees them: its pinned library versions, or each library's newest version where it has not pinned one.
+Read style elements as this project sees them: pinned library versions, else newest.
 </ParamField>
 
 ### `create_template`
 
 <Badge>write</Badge>
 
-Save a template of the user's own, only when the user asks for one, from exactly one source: fromItem (a code clip, code layer or shape placed on a project: its code, props, controls and box, as fractions of that canvas), fromTemplateId (a copy of a template, keeping its lineage), or the fields alone (exactly one of code, lottie, emoji or shape says what it draws). Fields given beside a source override what it carries. Code is checked as it is written: code that does not compile is refused, with each finding's line and column. It is saved as made by you, and appears under My templates in the Elements panel. Requires the editor:write scope.
+Save a template of the user's own, only when the user asks, from exactly one source: fromItem (its code, props, controls and box, as fractions of that canvas), fromTemplateId (a copy keeping lineage), or the fields alone (exactly one of code, lottie, emoji or shape). Fields beside a source override it. Code that does not compile is refused with each finding's line and column. It is saved as made by you, under My templates in the Elements panel. Requires the editor:write scope.
 
 <ParamField body name="afterId" type="string">
-Place it immediately after this item of the same list.
+Place it right after this item of the same list.
 </ParamField>
 
 <ParamField body name="aspect" type="number or null">
-Its own width over height, for resize scale.
+Width over height, for resize scale.
 </ParamField>
 
 <ParamField body name="beforeId" type="string">
-Place it immediately before this item of the same list.
+Place it right before this item of the same list.
 </ParamField>
 
 <ParamField body name="category" type="string">
-Its category: one list_templates shows, or a new one.
+A category from list_templates, or a new one.
 </ParamField>
 
 <ParamField body name="code" type="string">
-The code: a React component, as get_schema (kind 'code') teaches.
+A React component, per get_schema kind 'code'.
 </ParamField>
 
 <ParamField body name="coverage" type="`full` \| `partial`">
@@ -624,15 +628,15 @@ What it is for.
 </ParamField>
 
 <ParamField body name="durationFrames" type="integer">
-How long it lasts when placed, in frames.
+Placed duration in frames.
 </ParamField>
 
 <ParamField body name="emoji" type="string">
-An animated emoji's name, as the animated emoji list names it.
+Name from the animated emoji list.
 </ParamField>
 
 <ParamField body name="fromItem" type="object">
-A placed code clip, code layer or shape to save: the project id and the clip or layer id.
+A placed code clip, code layer or shape to save.
 </ParamField>
 
 <ParamField body name="fromTemplateId" type="string">
@@ -640,35 +644,35 @@ A template to copy, from list_templates.
 </ParamField>
 
 <ParamField body name="heightFraction" type="number or null">
-Its default height, a fraction of the canvas's.
+Default height as a fraction of the canvas's.
 </ParamField>
 
 <ParamField body name="lottie" type="object">
-A Lottie file of ours, and the colors in it that props recolor (each role names a prop).
+Our Lottie file, and colors in it that props recolor (each role names a prop).
 </ParamField>
 
 <ParamField body name="name" type="string">
-Its name in the Elements panel.
+Name in the Elements panel.
 </ParamField>
 
 <ParamField body name="position" type="`top` \| `bottom`">
-Place it at an end of the list instead of beside an item. Name neighbors or a position, not both.
+An end of the list, instead of a neighbor (not both).
 </ParamField>
 
 <ParamField body name="props" type="object">
-Its props as placed. Media in them is a MediaRef (\{ assetId, role \}), never a stored URL.
+Props as placed. Media is a MediaRef (\{ assetId, role \}), never a stored URL.
 </ParamField>
 
 <ParamField body name="propsSchema" type="object or null">
-Each prop's control, as get_template shows them; brand names the brand value a prop takes when placed.
+Per-prop controls, shaped as get_template shows; brand names the brand value taken when placed.
 </ParamField>
 
 <ParamField body name="resize" type="`scale` \| `reflow`">
-scale keeps its proportions in any box; reflow lays out again in the box it is given.
+scale keeps proportions; reflow lays out again in its box.
 </ParamField>
 
 <ParamField body name="shape" type="string">
-A shape's name, as the shape layer type lists them in get_schema kind 'layer'.
+A name the shape layer type lists (get_schema kind 'layer').
 </ParamField>
 
 <ParamField body name="tags" type="string[]">
@@ -676,37 +680,37 @@ Words it is found by.
 </ParamField>
 
 <ParamField body name="widthFraction" type="number or null">
-Its default width, a fraction of the canvas's.
+Default width as a fraction of the canvas's.
 </ParamField>
 
 ### `update_template`
 
 <Badge>write</Badge>
 
-Change one of the user's own templates: only the fields given. ContentHero's templates are read-only; copy one with create_template fromTemplateId. Pass the version you read as expectedVersion to refuse a write over a change made since. Clips already placed from it keep what they had. A template's props may hold media only as a MediaRef, an object of assetId and role, at any depth including inside arrays; a stored media URL is refused by design, because it is bound to one audience and one account, and a MediaRef is resolved for whoever reads it. Requires the editor:write scope.
+Change one of the user's own templates: only the fields given. ContentHero's are read-only; copy one with create_template fromTemplateId. Placed clips keep what they had. Props may hold media only as a MediaRef, an object of assetId and role, at any depth, arrays included; a stored media URL is refused by design (bound to one audience and account). Requires the editor:write scope.
 
 <ParamField body name="templateId" type="string" required>
 The template id.
 </ParamField>
 
 <ParamField body name="afterId" type="string">
-Place it immediately after this item of the same list.
+Place it right after this item of the same list.
 </ParamField>
 
 <ParamField body name="aspect" type="number or null">
-Its own width over height, for resize scale.
+Width over height, for resize scale.
 </ParamField>
 
 <ParamField body name="beforeId" type="string">
-Place it immediately before this item of the same list.
+Place it right before this item of the same list.
 </ParamField>
 
 <ParamField body name="category" type="string">
-Its category: one list_templates shows, or a new one.
+A category from list_templates, or a new one.
 </ParamField>
 
 <ParamField body name="code" type="string">
-The code: a React component, as get_schema (kind 'code') teaches.
+A React component, per get_schema kind 'code'.
 </ParamField>
 
 <ParamField body name="coverage" type="`full` \| `partial`">
@@ -718,47 +722,47 @@ What it is for.
 </ParamField>
 
 <ParamField body name="durationFrames" type="integer">
-How long it lasts when placed, in frames.
+Placed duration in frames.
 </ParamField>
 
 <ParamField body name="emoji" type="string">
-An animated emoji's name, as the animated emoji list names it.
+Name from the animated emoji list.
 </ParamField>
 
 <ParamField body name="expectedVersion" type="integer">
-The version you read; the write is refused if the template changed since.
+The version you read; refused if the template changed since.
 </ParamField>
 
 <ParamField body name="heightFraction" type="number or null">
-Its default height, a fraction of the canvas's.
+Default height as a fraction of the canvas's.
 </ParamField>
 
 <ParamField body name="lottie" type="object">
-A Lottie file of ours, and the colors in it that props recolor (each role names a prop).
+Our Lottie file, and colors in it that props recolor (each role names a prop).
 </ParamField>
 
 <ParamField body name="name" type="string">
-Its name in the Elements panel.
+Name in the Elements panel.
 </ParamField>
 
 <ParamField body name="position" type="`top` \| `bottom`">
-Place it at an end of the list instead of beside an item. Name neighbors or a position, not both.
+An end of the list, instead of a neighbor (not both).
 </ParamField>
 
 <ParamField body name="props" type="object">
-Its props as placed. Media in them is a MediaRef (\{ assetId, role \}), never a stored URL.
+Props as placed. Media is a MediaRef (\{ assetId, role \}), never a stored URL.
 </ParamField>
 
 <ParamField body name="propsSchema" type="object or null">
-Each prop's control, as get_template shows them; brand names the brand value a prop takes when placed.
+Per-prop controls, shaped as get_template shows; brand names the brand value taken when placed.
 </ParamField>
 
 <ParamField body name="resize" type="`scale` \| `reflow`">
-scale keeps its proportions in any box; reflow lays out again in the box it is given.
+scale keeps proportions; reflow lays out again in its box.
 </ParamField>
 
 <ParamField body name="shape" type="string">
-A shape's name, as the shape layer type lists them in get_schema kind 'layer'.
+A name the shape layer type lists (get_schema kind 'layer').
 </ParamField>
 
 <ParamField body name="tags" type="string[]">
@@ -766,14 +770,14 @@ Words it is found by.
 </ParamField>
 
 <ParamField body name="widthFraction" type="number or null">
-Its default width, a fraction of the canvas's.
+Default width as a fraction of the canvas's.
 </ParamField>
 
 ### `delete_template`
 
 <Badge>write</Badge>
 
-Delete one of the user's own templates. Clips placed from it keep everything. To hide one and keep it, archive it instead (archive, assetType template). Requires the editor:write scope.
+Delete one of the user's own templates; placed clips keep everything. To hide it instead, use archive (assetType template). Requires the editor:write scope.
 
 <ParamField body name="templateId" type="string" required>
 The template id.
@@ -783,7 +787,7 @@ The template id.
 
 <Badge>read</Badge>
 
-List the style libraries on this account, and ContentHero's own, which every account can read and pin. A style library is shared code that projects pin and import: components, design tokens, motion and sound cues, never a CSS style. Each entry gives its name, scope (account or system), description, latest version and when it was last updated. Archived libraries are left out unless archived is true. Scope narrows the list to one kind. Returns a page at a time; pass the answer's cursor for the next.
+List style libraries: this account's and ContentHero's (readable and pinnable by every account). A style library is shared code projects pin and import (components, design tokens, motion and sound cues), never a CSS style. Entries give name, scope, description, latest version and last update. Archived ones are left out unless archived is true.
 
 <ParamField body name="archived" type="boolean">
 Only archived style libraries.
@@ -802,7 +806,7 @@ The sort direction.
 </ParamField>
 
 <ParamField body name="scope" type="`account` \| `system`">
-Only this account's own style libraries (account) or only ContentHero's (system). Both when absent.
+account: your own. system: ContentHero's. Both when absent.
 </ParamField>
 
 <ParamField body name="search" type="string">
@@ -817,10 +821,10 @@ The field to sort by.
 
 <Badge>read</Badge>
 
-Read one style library, named by its id, its short id or its name: its description, the published versions with their notes (newest first), the projects pinning it, and one version (the newest, or version) as a manifest: each module with its size and the names it exports, and the elements the version provides. No code is sent until module names one module of that version, which comes back whole. A published version never changes. A project uses a library only after set_style_library pins a version in it.
+Read one style library: description, published versions with notes (newest first), projects pinning it, and one version (newest, or version) as a manifest: each module's size and export names, and the elements it provides. Published versions never change. A project uses a library only after set_style_library pins a version in it.
 
 <ParamField body name="styleLibraryId" type="string" required>
-The style library's id, short id or name, from list_style_libraries.
+Id, short id or name, from list_style_libraries.
 </ParamField>
 
 <ParamField body name="cursor" type="string">
@@ -832,7 +836,7 @@ How many to return.
 </ParamField>
 
 <ParamField body name="module" type="string">
-A module of that version to read with its code. Absent sends no code: the version's manifest and what each module exports.
+A module of that version to return with its code. Absent sends no code.
 </ParamField>
 
 <ParamField body name="version" type="integer">
@@ -843,7 +847,7 @@ The version to read. The newest when absent.
 
 <Badge>write</Badge>
 
-Create a style library on this account, and publish its first version when modules are sent. A style library is shared code, not a CSS style. Its modules come from `modules` sent inline, from `fromProject` (modules of one project, read from its saved state, with imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version provides to a project beyond its code: each entry names a module and one of its named exports, and is a placeable clip or a transition, checked at publish like the modules. A library module may import the sandbox's modules and its own library's modules, never a project module. The name is fixed once created, because the code of every clip that imports the library names it. Publishing runs the same checks as saving a project module: code that does not compile, an import it cannot resolve, or a module that reads something another module does not provide is refused with the reason.
+Create a style library on this account (shared code, not a CSS style), publishing its first version when modules are sent. Modules come from `modules` (inline), `fromProject` (one project's saved modules, imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version gives a project beyond code: each names a module and a named export, as a placeable clip or a transition. Library modules may import sandbox modules and their own library's, never a project module. The name is permanent: importing clips name it. Publishing checks like saving a project module: code that does not compile, an unresolved import, a module reading what another does not provide, or a bad element is refused with the reason.
 
 <ParamField body name="name" type="string" required>
 The style library name.
@@ -873,10 +877,10 @@ What this version changes.
 
 <Badge>write</Badge>
 
-Publish the next version of a style library, edit its description, or both. A published version never changes: publishing adds one, and `notes` says what changed. Send modules inline (`code`, `edits` against `baseVersion`, or `null` to drop a module), from a project with `fromProject`, or both. Send `elements` to declare what the version provides: absent keeps the elements of the base version, a list replaces them, an empty list clears them. A project that pins an earlier version is untouched until its own set_style_library moves it. Archive a style library with the archive tool, never by deleting: its versions are kept so every project that pins one still renders.
+Publish the next version of a style library, edit its description, or both. Published versions never change. Send modules inline (`modules`), from a project (`fromProject`), or both. Projects pinning an earlier version are untouched until their own set_style_library moves them. Remove a library only with the archive tool, never by deleting: versions are kept so pinning projects still render.
 
 <ParamField body name="styleLibraryId" type="string" required>
-The style library's id, short id or name, from list_style_libraries.
+Id, short id or name, from list_style_libraries.
 </ParamField>
 
 <ParamField body name="baseVersion" type="integer">
