@@ -225,7 +225,7 @@ Project id (short id or UUID).
 
 <Badge>write</Badge>
 
-Export (render) a project's saved composition to a file the user KEEPS, a permanent deliverable counting against their storage. To preview or verify while editing, do NOT export; use view with render (stored nowhere). Read get_schema kind 'export' (formats and their options) before choosing. mp4: editor and canvas (may take a while). png/jpg: both; a canvas gives one image per slide (several come as a zip), an editor project one composited timeline frame. A canvas exports every visible slide, or the ones slides names. Canvas also: pdf, pptx. Editor also: sound (mp3, aac, wav), subtitles (srt, vtt), transcript (txt, docx, rtf, md, html). A cloud export spends credits (see placement; getCost reads both costs first). Returns the download URL if it finishes in time, else an exportId: wait with get_status (kind export), then get_export. Requires the editor:write scope.
+Export (render) a project's saved composition to a file the user KEEPS, a permanent deliverable counting against their storage. To preview or verify while editing, do NOT export; use view with render (stored nowhere). Read get_schema kind 'export' (formats and their options) before choosing. mp4: editor and canvas (may take a while). png/jpg: both; a canvas gives one image per slide (several come as a zip), an editor project one composited timeline frame. A canvas exports every visible slide, or the ones slides names. Canvas also: pdf, pptx. Editor also: sound (mp3, aac, wav), subtitles (srt, vtt), transcript (txt, docx, rtf, md, html). A cloud export spends credits (see placement; getCost reads both costs first). A video or sound file rendered on the user's computer stays there unless a link is asked for. Returns the saved path when it is saved there, else the download URL if it finishes in time, else an exportId: wait with get_status (kind export), then get_export. Requires the editor:write scope.
 
 <ParamField body name="projectId" type="string" required>
 Project id (short id or UUID).
@@ -241,6 +241,10 @@ Editor png/jpg only: timeline frame, clamped to length, default 0. view's playhe
 
 <ParamField body name="getCost" type="boolean">
 Same formats as placement: run nothing; return device (free, time, or why not) and cloud (credits, time) costs.
+</ParamField>
+
+<ParamField body name="link" type="boolean">
+Video and sound rendered on the user's computer only. By default the file is saved on that computer, nothing is uploaded and the answer gives the saved path. True stores it in their library and answers a download URL: for a file that has to be shared, posted or read from elsewhere.
 </ParamField>
 
 <ParamField body name="loudness" type="number or string">
@@ -265,6 +269,10 @@ mp4 only: video bitrate. Default recommended.
 
 <ParamField body name="resolution" type="`480p` \| `720p` \| `1080p` \| `2k` \| `4k`">
 For every picture format. Default '720p' for editor mp4, the project's native size for stills and canvas mp4, clamped to your plan. 1080p and above are plan-gated (a free account never exceeds 720p): naming one above your plan is a 403.
+</ParamField>
+
+<ParamField body name="saveTo" type="string">
+A folder on the user's computer to save the file in, not with 'link'. Without it the folder they last saved an export to on that computer, else their Downloads folder. A folder the user has not approved makes their app ask them once.
 </ParamField>
 
 <ParamField body name="showSpeakers" type="boolean">
@@ -297,7 +305,7 @@ Export id from export (short id or UUID).
 
 <Badge>read</Badge>
 
-List a project's exports, newest first: finished ones with download and share page, running ones with status (wait with get_status, kind export). Failed exports are not listed. Requires the editor:read scope.
+List a project's exports, newest first: finished ones with download and share page (or the path, when saved on the user's computer), running ones with status (wait with get_status, kind export). Failed exports are not listed. Requires the editor:read scope.
 
 <ParamField body name="projectId" type="string" required>
 Project id (short id or UUID).

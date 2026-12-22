@@ -693,6 +693,8 @@ Export a project to a file: video, stills, documents, and for an editor project 
 | `--frame <n>` | editor still (png/jpg) only: timeline frame to render (default 0) |
 | `--no-watermark` | remove the watermark (plan-gated) |
 | `--loudness <lufs\|off>` | video and sound only: this export's loudness, a target in LUFS or off, in place of the project's own (default the project's) |
+| `--link` | video and sound rendered on your computer are saved there and not uploaded; this uploads the file and gives a download URL |
+| `--save-to <folder>` | video and sound only: a folder on the user's computer to save the file in ('default' for the one last used, else Downloads) |
 | `--placement <where>` | video, sound, picture and document exports only: where it renders, device (the user's own computer, free, the default) or cloud (spends credits; name it only after the user agrees). A computer that cannot take it fails at once with the reason and the cloud's cost |
 | `--get-cost` | video, sound, picture and document exports only: run nothing and print what the export would cost on the computer (free) and in the cloud (credits) |
 | `--max-chars-per-line <n>` | subtitles only: longest line, 20 to 80 characters (default 42) |
@@ -1052,6 +1054,7 @@ List media you can place: the account's files (every file, or one part of the li
 | `--origin <origin>` | creations only: filter by what the generation is: creation, sheet, look |
 | `--favorite` | only favorited files |
 | `--archived` | only archived files |
+| `--tags <names>` | only files carrying any of these tags (comma-separated names, from tag list) |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 | `--sort <field>` | the field to sort by |
@@ -1069,13 +1072,14 @@ Semantically search your library (creations, uploads, stock, brand) by describin
 | Option | Purpose |
 | --- | --- |
 | `--kinds <kinds>` | restrict to media kinds (comma-separated): image, video, audio |
+| `--tags <names>` | only media carrying any of these tags (comma-separated names, from tag list) |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 | `--small-copies` | give each image its small copy, where the library keeps one: for drawing images small, never for downloading, delivering or showing large |
 
 ### `contenthero media update <id>`
 
-Rename a stored file or give it a description. Pass --name, --description or both; an empty --description clears it. Only library files can be changed, never a generated output or a stock item
+Rename, describe or tag a media item. --name and --description change a stored file (an empty --description clears it), never a generated output or a stock item; --tags sets any item's whole set of tags (empty removes them all)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1085,6 +1089,7 @@ Rename a stored file or give it a description. Pass --name, --description or bot
 | --- | --- |
 | `--name <name>` | the new name for the file |
 | `--description <text>` | a description of the file |
+| `--tags <names>` | the item's whole set of tags (comma-separated names, from tag list); an empty value removes them all |
 
 ### `contenthero media zoom <idOrUrl> <region>`
 
@@ -1869,7 +1874,8 @@ See what the user is looking at, and see or hear your own work (requires context
 | `--from-sec <n>` | start of a source's window, in its own seconds (omit to start at its beginning) |
 | `--to-sec <n>` | end of a source's window, in its own seconds (omit to run to its end) |
 | `--at-sec <list>` | frames at exactly these seconds of a source, instead of spread across a window, separated by commas |
-| `--placement <where>` | Where a render, video or sound runs. 'device' (default): the user's computer, free. If it cannot take or finish the work, or part needs the cloud, nothing runs in the cloud: a device_blocked error gives the reason, files and parts, keeps drawn pages and, only if the cloud can draw them, the placement to call with and its cost. 'cloud' spends credits and records your call as the user's approval: name it only after they agree. Ignored when nothing renders. |
+| `--placement <where>` | Where a render, video or sound runs. 'device' (default without maxCredits): the user's computer, free, never falling to the cloud. If it cannot take or finish the work, or part needs the cloud, a device_blocked error gives the reason, files and parts, keeps drawn pages and, only if the cloud can draw them, the maxCredits to call with and its cost. 'cloud': the cloud draws it, which needs maxCredits. Ignored when nothing renders. |
+| `--max-credits <credits>` | The most credits the user agreed, in this conversation, to spend on a cloud render, for this call or as a standing allowance. Pass it only with their agreement: without it nothing is drawn in the cloud, and the cloud needs it even when it would be free. A quote above it is refused. With it and no placement, the computer draws when it can, else the cloud. A render the computer draws spends nothing. Ignored when nothing renders. |
 | `--live` | also return what the user is looking at beside a render |
 | `--tracks <ids>` | render only these tracks, every clip on them, picture and sound, on the timeline's own frame numbers; the project is untouched (separated by commas) |
 | `--clips <ids>` | render only these clips, picture and sound, on the timeline's own frame numbers; the project is untouched (separated by commas) |

@@ -415,7 +415,7 @@ New title. Keep it short: a long one wraps.
 
 <Badge>read</Badge>
 
-List the account's tags. A tag is a lowercase name; set a post's tags with `tags` on create_card / update_card.
+List the account's tags. A tag is a lowercase name, shared by posts and media: set a post's tags with `tags` on create_card / update_card, a media item's with `tags` on update_media.
 
 <ParamField body name="cursor" type="string">
 The previous page's cursor.
@@ -429,7 +429,7 @@ How many to return.
 
 <Badge>write</Badge>
 
-Create a tag (the name is lowercased); apply it with `tags` on create_card / update_card. Requires the planner:write scope.
+Create a tag (the name is lowercased); apply it with `tags` on create_card / update_card / update_media. Requires the planner:write scope.
 
 <ParamField body name="name" type="string" required>
 The tag name.
@@ -439,7 +439,7 @@ The tag name.
 
 <Badge>write</Badge>
 
-Rename a tag; its assignments are kept. To detach it from one post, set that post's `tags` without it via update_card. Requires the planner:write scope.
+Rename a tag; its assignments are kept. To detach it from one post or media item, set that item's `tags` without it (update_card, update_media). Requires the planner:write scope.
 
 <ParamField body name="name" type="string" required>
 The new tag name (lowercased on save).
@@ -453,7 +453,7 @@ The tag id from list_tags (short id or UUID).
 
 <Badge>write</Badge>
 
-DESTROY a tag, removing it from every post it was on. To detach it from one post only, set that post's `tags` without it via update_card. Requires the planner:write scope.
+DESTROY a tag, removing it from every post and media item it was on. To detach it from one only, set that item's `tags` without it (update_card, update_media). Requires the planner:write scope.
 
 <ParamField body name="tagId" type="string" required>
 The tag id from list_tags (short id or UUID).

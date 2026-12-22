@@ -232,12 +232,14 @@ An export renders the project's saved composition in the background: start it, t
 | `format` | string |  | A format get_schema kind 'export' lists. Default 'mp4'. |
 | `frame` | integer |  | Editor png/jpg only: timeline frame, clamped to length, default 0. view's playhead frame renders what the user sees. |
 | `getCost` | boolean |  | Same formats as placement: run nothing; return device (free, time, or why not) and cloud (credits, time) costs. |
+| `link` | boolean |  | Video and sound rendered on the user's computer only. By default the file is saved on that computer, nothing is uploaded and the answer gives the saved path. True stores it in their library and answers a download URL: for a file that has to be shared, posted or read from elsewhere. |
 | `loudness` | number or string |  | Rendered exports (video and sound) only: this export's loudness, in place of the project's own (get_project reads it). Omitted, the project's. |
 | `maxCharsPerLine` | integer |  | srt/vtt only: max characters per line, 20 to 80, default 42. |
 | `maxLinesPerCard` | integer |  | srt/vtt only: lines per card, 1 to 4, default 2. |
 | `placement` | `device` \| `cloud` |  | Video, sound, png/jpg and pdf/pptx only. 'device' (default): the user's computer, free; if it cannot take the export, returns at once with the reason and cloud cost, rendering and spending nothing. 'cloud': spends credits; use only when the device cannot, and only after asking the user (your call is recorded as their approval). |
 | `quality` | `low` \| `recommended` \| `high` |  | mp4 only: video bitrate. Default recommended. |
 | `resolution` | `480p` \| `720p` \| `1080p` \| `2k` \| `4k` |  | For every picture format. Default '720p' for editor mp4, the project's native size for stills and canvas mp4, clamped to your plan. 1080p and above are plan-gated (a free account never exceeds 720p): naming one above your plan is a 403. |
+| `saveTo` | string |  | A folder on the user's computer to save the file in, not with 'link'. Without it the folder they last saved an export to on that computer, else their Downloads folder. A folder the user has not approved makes their app ask them once. |
 | `showSpeakers` | boolean |  | srt/vtt only: name speakers when there are several. Default false. |
 | `slides` | string[] |  | Canvas only, every format: ids of the slides to export, as get_project returns them. Output follows the deck order. A hidden slide is exported only when named. Omit for every visible slide. |
 | `timecodes` | boolean |  | Transcripts only: timecode each paragraph. |

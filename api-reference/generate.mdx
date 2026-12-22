@@ -190,12 +190,13 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `order` | `asc` \| `desc` |  | The sort direction. |
 | `orientation` | `landscape` \| `portrait` \| `square` |  | Stock photos and videos only. Narrow the results to one shape: 'landscape', 'portrait' or 'square'. Omit it to read every shape. |
 | `origin` | `creation` \| `sheet` \| `look` |  | Creations only: one kind of generation, 'creation' (normal), 'sheet' (reference sheets) or 'look'. Omit for all. |
-| `path` | string |  | Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (allow once, always, or decline), and the read waits; an allowed folder can be browsed further by its refs. There is no search across the disk: name the folder. Never with folder. |
+| `path` | string |  | Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (Allow, which keeps the folder until they remove it, or Don't Allow), and the read waits; an allowed folder can be browsed further by its refs. There is no search across the disk: name the folder. Never with folder. |
 | `query` | string |  | Stock only. Describe what to find. Omit it to read the collection's featured items. |
 | `smallCopies` | boolean |  | Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large. |
 | `sort` | `createdAt` \| `fileName` \| `sizeBytes` \| `modifiedAt` \| `name` |  | The field to sort by. |
 | `source` | `all` \| `creations` \| `uploads` \| `exports` \| `stock` \| `computer` |  | Which media to read: 'all' (the default, every file the account keeps), 'creations' (studio generations), 'uploads' (files the user uploaded), 'exports' (renders of their projects), 'stock' (the stock catalog, which is not part of 'all'), or 'computer' (the user's own computer through the ContentHero app: the folders they shared, or a folder you name by path; not part of 'all'). |
 | `status` | `completed` |  | A listed file exists once its generation completed, so this is the only value. |
+| `tags` | string[] |  | Only files carrying any of these tags, by name (from list_tags). Not for stock or computer. |
 
 **Response**
 
@@ -225,6 +226,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | --- | --- | --- | --- |
 | `description` | string |  | A description, in your own words. |
 | `name` | string |  | The new name. |
+| `tags` | string[] |  | The item's whole set of tags, by name; an empty list removes them all. Every name must already exist (create_tag). |
 
 </Accordion>
 
@@ -239,6 +241,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `kinds` | string[] |  | Only these media kinds. Omit for all. |
 | `limit` | integer |  | How many to return. |
 | `smallCopies` | boolean |  | Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large. |
+| `tags` | string[] |  | Only media carrying any of these tags, by name (from list_tags). |
 
 **Response**
 

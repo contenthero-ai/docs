@@ -60,7 +60,7 @@ Creations only: one kind of generation, 'creation' (normal), 'sheet' (reference 
 </ParamField>
 
 <ParamField body name="path" type="string">
-Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (allow once, always, or decline), and the read waits; an allowed folder can be browsed further by its refs. There is no search across the disk: name the folder. Never with folder.
+Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (Allow, which keeps the folder until they remove it, or Don't Allow), and the read waits; an allowed folder can be browsed further by its refs. There is no search across the disk: name the folder. Never with folder.
 </ParamField>
 
 <ParamField body name="query" type="string">
@@ -77,6 +77,10 @@ The field to sort by.
 
 <ParamField body name="source" type="`all` \| `creations` \| `uploads` \| `exports` \| `stock` \| `computer`">
 Which media to read: 'all' (the default, every file the account keeps), 'creations' (studio generations), 'uploads' (files the user uploaded), 'exports' (renders of their projects), 'stock' (the stock catalog, which is not part of 'all'), or 'computer' (the user's own computer through the ContentHero app: the folders they shared, or a folder you name by path; not part of 'all').
+</ParamField>
+
+<ParamField body name="tags" type="string[]">
+Only files carrying any of these tags, by name (from list_tags). Not for stock or computer.
 </ParamField>
 
 ### `get_media`
@@ -123,6 +127,10 @@ How many to return.
 
 <ParamField body name="smallCopies" type="boolean">
 Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large.
+</ParamField>
+
+<ParamField body name="tags" type="string[]">
+Only media carrying any of these tags, by name (from list_tags).
 </ParamField>
 
 ### `import`
@@ -333,7 +341,7 @@ The folder id (short id or UUID).
 
 <Badge>write</Badge>
 
-Rename a stored file or describe it. Pass name, description or both (neither is refused). Only library files can be changed, not a generated output or a stock item. An empty description clears it. Returns the file as get_media reads it. Requires the library:write scope.
+Rename, describe or tag a media item. Pass name, description, tags or several (none is refused). Name and description change only stored files, not a generated output or a stock item; an empty description clears it. Tags work on any media item: the list given replaces the item's tags. Returns the file as get_media reads it. Requires the library:write scope.
 
 <ParamField body name="mediaId" type="string" required>
 The file's media id.
@@ -345,6 +353,10 @@ A description, in your own words.
 
 <ParamField body name="name" type="string">
 The new name.
+</ParamField>
+
+<ParamField body name="tags" type="string[]">
+The item's whole set of tags, by name; an empty list removes them all. Every name must already exist (create_tag).
 </ParamField>
 
 ### `favorite`
