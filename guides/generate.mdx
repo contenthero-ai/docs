@@ -22,7 +22,7 @@ There is one generate tool per medium. The model you pick decides the operation:
 
 Reads: `list_media` / `get_media` (spanning creations, reference sheets, and looks via the `kind` filter), `list_avatars` / `get_avatar`, `list_voices` / `get_voice`.
 
-Avatar writes: `create_avatar` / `update_avatar` / `delete_avatar` (CLI `contenthero avatar create|update|delete`). Voices stay read-only.
+Avatar writes: `create_avatar` / `update_avatar` (CLI `contenthero avatar create|update`), and `delete` with assetType `avatar` (CLI `contenthero delete avatar <id> --yes`). Voices stay read-only.
 
 ## Async
 

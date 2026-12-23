@@ -31,6 +31,7 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 | `contentType` | string | Yes | The MIME type of the file. |
 | `fileName` | string | Yes | The file name, used for its extension. |
 | `sizeBytes` | integer | Yes | The size of the file in bytes. The store chooses how the file is uploaded from it. |
+| `sha256` | string |  | The SHA-256 of the file's bytes, in hex. When the account already holds these bytes, nothing is uploaded and the answer names the file that has them. |
 
 </Accordion>
 
@@ -50,6 +51,7 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `fontRightsConfirmed` | boolean |  | Font files only, and required for one: true states that the person confirmed they have the right to use this font. |
 | `parts` | object[] |  | Multipart files only: the number and ETag of every part, exactly as the store answered its PUT. |
 
 </Accordion>
@@ -86,7 +88,6 @@ An upload is three calls: `POST /media/uploads` reserves the file and answers an
 | `POST` | `/library/folders` | `library:write` | Create a library folder. |
 | `GET` | `/library/folders/{id}` | None | One folder and what it holds, a page at a time. |
 | `PATCH` | `/library/folders/{id}` | `library:write` | Rename a folder, move it under another, or move files into it. |
-| `DELETE` | `/library/folders/{id}` | `library:write` | Delete a folder. |
 
 <AccordionGroup>
 
@@ -166,7 +167,8 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 | Method | Path | Scope | Purpose |
 | --- | --- | --- | --- |
 | `POST` | `/favorite` | `favorites:write` | Favorite or unfavorite any asset: a media item by `mediaId`, anything else by `assetType` and `id`. |
-| `POST` | `/archive` | `favorites:write` | Archive or restore any asset. Reversible; deleting is a separate call on each resource. |
+| `POST` | `/archive` | `favorites:write` | Archive or restore any asset. Reversible; `delete` is the permanent call. |
+| `POST` | `/delete` | Varies: the kind's own: brand:write (brand kit), editor:write (project, export, template), library:write (folder, media tag), planner:write (space, planner tag), studio:write (avatar) | Permanently delete an item by `assetType` and `id`. Irreversible, so it needs `confirm: true`; archive is the reversible alternative. |
 | `POST` | `/trash` | `library:write` | Move a media file to the Trash, or restore it. A trashed file is kept for the grace period, then removed. |
 | `POST` | `/share` | `studio:write` and `editor:write` | Make an item's public link, or stop sharing it. One route for every shareable kind. |
 
@@ -194,6 +196,18 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 | `assetType` | `card` \| `brand_kit` \| `brand_kit_section` \| `project` \| `space` \| `template` \| `style_library` \| `voice` | Yes | The kind of item. |
 | `id` | string | Yes | The item's id. |
 | `archived` | boolean |  | Default true; false RESTORES (unarchives). |
+
+</Accordion>
+
+<Accordion title="POST /delete">
+
+**Body**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `assetType` | `brand_kit` \| `project` \| `export` \| `template` \| `folder` \| `space` \| `tag` \| `avatar` | Yes | The kind of item. |
+| `confirm` | boolean | Yes | Must be true: the delete is permanent. |
+| `id` | string | Yes | The item's id. |
 
 </Accordion>
 

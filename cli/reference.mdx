@@ -5,7 +5,7 @@ description: "Every ContentHero CLI command, its arguments and its options."
 
 {/* GENERATED FILE from the ContentHero CLI. Do not edit by hand. */}
 
-Every command the CLI exposes, grouped by resource. 128 commands.
+Every command the CLI exposes, grouped by resource. 117 commands.
 
 Run `contenthero schema get commands` to get this same information as JSON, which is the discovery path for agents.
 
@@ -168,14 +168,6 @@ Create an avatar and start generating its first look (spends credits)
 | `--ref <urlOrId>` | photo of a REAL PERSON to anchor identity to; repeatable. Only use photos of someone who agreed |
 | `--cost` | show the credit cost and exit without creating |
 
-### `contenthero avatar delete <id>`
-
-Delete an avatar (its looks survive and can be filed onto another avatar)
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `id` | yes | the avatar id |
-
 ### `contenthero avatar get <id>`
 
 Get one avatar with its looks and sheets
@@ -266,6 +258,9 @@ Create a brand kit: empty, imported from its websites and accounts, or as a copy
 | `--color <hex[:role[:name]]>` | a palette color, e.g. #1A2B3C:primary:Ocean, or #FFFFFF::Paper with no role. Role is primary, secondary, tertiary or accent, each held by one color. Repeatable |
 | `--title-font <family>` | the font family for titles |
 | `--body-font <family>` | the font family for body text |
+| `--title-weight <100-900>` | the font weight for titles |
+| `--body-weight <100-900>` | the font weight for body text |
+| `--other-font <family>` | another font family of the brand. Repeatable |
 
 ### `contenthero brand-kit extract <id>`
 
@@ -358,7 +353,7 @@ Semantic search over a brand kit's knowledge base
 
 ### `contenthero brand-kit list`
 
-List the account's brand kits (default first; excludes archived unless --archived)
+List the account's brand kits (default first; excludes archived unless --archived) and its uploaded fonts
 
 | Option | Purpose |
 | --- | --- |
@@ -390,6 +385,9 @@ Update a brand kit: section content, colors and fonts, media and accounts, and i
 | `--color <hex[:role[:name]]>` | a palette color, e.g. #1A2B3C:primary:Ocean, or #FFFFFF::Paper with no role. Role is primary, secondary, tertiary or accent, each held by one color. Repeatable. REPLACES the list; --color none clears it |
 | `--title-font <family>` | the font family for titles; none clears it |
 | `--body-font <family>` | the font family for body text; none clears it |
+| `--title-weight <100-900>` | the font weight for titles; none clears it |
+| `--body-weight <100-900>` | the font weight for body text; none clears it |
+| `--other-font <family>` | another font family of the brand. Repeatable. REPLACES the list; --other-font none clears them |
 | `--after <id>` | place it immediately after this item of the same list |
 | `--before <id>` | place it immediately before this item of the same list |
 | `--position <end>` | place it at an end of the list instead of beside an item |
@@ -663,6 +661,21 @@ List tracked content, ranked by outlier score, or by relevance when you pass --s
 | `--sort <field>` | the field to sort by |
 | `--order <order>` | the sort direction |
 
+## `delete`
+
+### `contenthero delete <assetType> <id>`
+
+PERMANENTLY delete an item, irreversible (requires the kind's write scope). Archive is the reversible choice
+
+| Argument | Required | Purpose |
+| --- | --- | --- |
+| `assetType` | yes | brand_kit \| project \| export \| template \| folder \| space \| tag \| avatar |
+| `id` | yes | the item's id |
+
+| Option | Purpose |
+| --- | --- |
+| `--yes` | confirm the irreversible permanent delete |
+
 ## `download`
 
 ### `contenthero download <id> [path]`
@@ -703,18 +716,6 @@ Export a project to a file: video, stills, documents, and for an editor project 
 | `--timecodes` | transcripts only: start each paragraph with its timecode |
 | `--wait` | poll until the export finishes and print the URL |
 | `--timeout <ms>` | max wait when --wait (default 600000) |
-
-### `contenthero export delete <exportId>`
-
-PERMANENTLY delete one export and its file, irreversible; the project is unchanged (requires editor:write)
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `exportId` | yes | the export id |
-
-| Option | Purpose |
-| --- | --- |
-| `--yes` | confirm the irreversible permanent delete |
 
 ### `contenthero export get <exportId>`
 
@@ -767,14 +768,6 @@ Create a folder (manual by default; --smart for a saved query with --text)
 | `--smart` | create a smart (saved-query) folder |
 | `--text <text>` | smart-folder semantic query text |
 | `--parent <id>` | nest under this parent folder id |
-
-### `contenthero folder delete <id>`
-
-Delete a folder and its subtree (pointers only; assets are never deleted)
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `id` | yes | folder id |
 
 ### `contenthero folder get <id>`
 
@@ -909,8 +902,8 @@ Generate a video from a prompt (optionally with frames / references)
 | `--ref-audio <urlOrId>` | reference audio (URL or output id); repeatable |
 | `--voice <name:urlOrId>` | a named voice, addressed in the prompt as @name, with the audio it speaks with (URL or output id); repeatable |
 | `--keep-original-sound` | on a model that offers it, with a reference video: keep that video's own sound in the result |
-| `--kling-element <id>` | saved Kling element id (Kling 3.0, @name in prompt); repeatable |
-| `--inline-kling-element <json>` | define a Kling element in the call: a JSON object with name and any of description, images, video, voice (each a URL or output id; model get says what the model takes); repeatable |
+| `--kling-element <id>` | saved Kling element, by the id copied in the app (@name in prompt); repeatable |
+| `--inline-kling-element <json>` | define a Kling element in the call, not saved: 2-4 images or one video, as a JSON object with name and any of description, images, video, voice (each a URL or output id; model get says what the model takes); repeatable |
 | `--multi-shot` | multi-shot with the cuts planned by the model, on a model whose shots include auto (model get); to write each shot yourself, pass --shots instead |
 | `--shots <json>` | write each shot yourself, on a model whose shots include custom: JSON array of \{ prompt, duration \} objects |
 | `--input-mode <id>` | the input mode, by id from model get; omit to let the attached inputs decide |
@@ -952,59 +945,6 @@ Bring something into your own library or a new project: a url (a file, free, or 
 | `--cost` | show what the import would spend instead of importing (nothing runs, nothing is charged) |
 | `--no-wait` | return at once instead of waiting for a url, --local-path or --local-ref import |
 | `--timeout <seconds>` | how long to wait before handing back Defaults to `600`. |
-
-## `kling-element`
-
-### `contenthero kling-element create`
-
-Create a Kling element from 2-4 images (or 1 video)
-
-| Option | Purpose |
-| --- | --- |
-| `--name <name>` | referenced in the prompt as @name |
-| `--description <text>` | what the Kling element represents |
-| `--category <category>` | auto \| character \| location \| prop Defaults to `"auto"`. |
-| `--image <urlOrId>` | image URL or output id; repeatable (2-4) |
-| `--video <urlOrId>` | a single video URL or output id (alternative to images) |
-
-### `contenthero kling-element delete <id>`
-
-Delete a Kling element
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `id` | yes | Kling element id |
-
-### `contenthero kling-element get <id>`
-
-Get one Kling element by id
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `id` | yes | Kling element id |
-
-### `contenthero kling-element list`
-
-List your saved Kling elements
-
-| Option | Purpose |
-| --- | --- |
-| `--limit <n>` | how many to return |
-| `--cursor <cursor>` | the previous page's cursor |
-
-### `contenthero kling-element update <id>`
-
-Update a Kling element's name, description, or category
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `id` | yes | Kling element id |
-
-| Option | Purpose |
-| --- | --- |
-| `--name <name>` |  |
-| `--description <text>` |  |
-| `--category <category>` | auto \| character \| location \| prop |
 
 ## `login`
 
@@ -1054,7 +994,8 @@ List media you can place: the account's files (every file, or one part of the li
 | `--origin <origin>` | creations only: filter by what the generation is: creation, sheet, look |
 | `--favorite` | only favorited files |
 | `--archived` | only archived files |
-| `--tags <names>` | only files carrying any of these tags (comma-separated names, from tag list) |
+| `--tags <names>` | only files carrying these media tags (comma-separated names, from tag list --context media) |
+| `--tag-match <match>` | with --tags: any or all of them (default any) |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 | `--sort <field>` | the field to sort by |
@@ -1072,14 +1013,15 @@ Semantically search your library (creations, uploads, stock, brand) by describin
 | Option | Purpose |
 | --- | --- |
 | `--kinds <kinds>` | restrict to media kinds (comma-separated): image, video, audio |
-| `--tags <names>` | only media carrying any of these tags (comma-separated names, from tag list) |
+| `--tags <names>` | only media carrying these media tags (comma-separated names, from tag list --context media) |
+| `--tag-match <match>` | with --tags: any or all of them (default any) |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
 | `--small-copies` | give each image its small copy, where the library keeps one: for drawing images small, never for downloading, delivering or showing large |
 
 ### `contenthero media update <id>`
 
-Rename, describe or tag a media item. --name and --description change a stored file (an empty --description clears it), never a generated output or a stock item; --tags sets any item's whole set of tags (empty removes them all)
+Rename, describe or tag a media item. --name renames any stored file, generated outputs included; --description describes one that is not a generated output (empty clears it); neither on a stock item. --tags sets any item's whole set of tags (empty removes them all)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1089,7 +1031,7 @@ Rename, describe or tag a media item. --name and --description change a stored f
 | --- | --- |
 | `--name <name>` | the new name for the file |
 | `--description <text>` | a description of the file |
-| `--tags <names>` | the item's whole set of tags (comma-separated names, from tag list); an empty value removes them all |
+| `--tags <names>` | the item's whole set of tags (comma-separated names, from tag list --context media); an empty value removes them all |
 
 ### `contenthero media zoom <idOrUrl> <region>`
 
@@ -1168,18 +1110,6 @@ Create a project (requires editor:write)
 | `--fps <n>` | frames per second for an editor project: 24, 25, 30, 50 or 60 (default: 30) |
 | `--brand-kit <id>` | associate this brand kit with the project |
 | `--card <id>` | link the new project to this card in the same call (also needs planner:write) |
-
-### `contenthero project delete <projectId>`
-
-PERMANENTLY delete a project, irreversible (requires editor:write)
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `projectId` | yes | the project id |
-
-| Option | Purpose |
-| --- | --- |
-| `--yes` | confirm the irreversible permanent delete |
 
 ### `contenthero project duplicate <projectId> [versionId]`
 
@@ -1407,14 +1337,6 @@ Create a space. --duplicate-from copies another space's STAGES, never its cards
 | `--cover-crop <json>` | Cover crop; null centers it. Send with a cover change or alone. Given as JSON. |
 | `--duplicate-from <id>` | copy this space's stages into the new one |
 
-### `contenthero space delete <id>`
-
-Delete an EMPTY space. The server refuses one that still holds cards, naming the count
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `id` | yes | space id |
-
 ### `contenthero space get <id>`
 
 One space, with its live card count
@@ -1601,19 +1523,15 @@ Publish the next version of a style library, edit its description, or both. Publ
 
 ### `contenthero tag create <name>`
 
-Create a tag (the name is lowercased) (requires planner:write)
+Create a tag (the name is lowercased) (requires planner:write, or library:write for a media tag)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
 | `name` | yes | the tag name |
 
-### `contenthero tag delete <id>`
-
-Delete a tag from the account, removing it from every post (requires planner:write)
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `id` | yes | the tag id (from `tag list`) |
+| Option | Purpose |
+| --- | --- |
+| `--context <context>` | where the tag is used: planner, media (default planner) |
 
 ### `contenthero tag list`
 
@@ -1623,10 +1541,11 @@ List the account's tags
 | --- | --- |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
+| `--context <context>` | only one context's tags: planner, media |
 
 ### `contenthero tag update <id> <name>`
 
-Rename a tag, keeping its post assignments (requires planner:write)
+Rename a tag, keeping its assignments (requires planner:write, or library:write for a media tag)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1664,14 +1583,6 @@ Save a template of your own: from a placed code clip, code layer or shape, as a 
 | `--after <id>` | place it immediately after this item of the same list |
 | `--before <id>` | place it immediately before this item of the same list |
 | `--position <end>` | place it at an end of the list instead of beside an item |
-
-### `contenthero template delete <id>`
-
-Delete one of your own templates (clips placed from it keep everything)
-
-| Argument | Required | Purpose |
-| --- | --- | --- |
-| `id` | yes | template id |
 
 ### `contenthero template get <id>`
 
@@ -1828,7 +1739,7 @@ Move a media file to the Trash, or restore it with --off (requires library:write
 
 ### `contenthero upload <files>...`
 
-Upload local files into your library as media (requires library:write)
+Upload local files into your library as media, or font files into your fonts (requires library:write)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
@@ -1839,6 +1750,7 @@ Upload local files into your library as media (requires library:write)
 | `--content-type <mime>` | MIME type override, for one file (else inferred from the extension) |
 | `--resume <outputId>` | finish an upload that stopped midway, for one file: the same file, sending only the parts the store does not hold |
 | `--name <name>` | file name override, for one file (else the basename) |
+| `--confirm-font-rights` | for font files (required for them): you confirm you have the right to use these fonts |
 
 ## `view`
 

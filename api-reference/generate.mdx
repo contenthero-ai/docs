@@ -1,6 +1,6 @@
 ---
 title: "Generate"
-description: "Generation, status, reference sheets, transcription, models, media, avatars, voices and Kling elements endpoints."
+description: "Generation, status, reference sheets, transcription, models, media, avatars and voices endpoints."
 ---
 
 Base URL `https://app.contenthero.ai/api/v1`. All endpoints take a bearer API key. The tables on this page are generated from the route contract: the Scope column is the scope the key needs (`None` means any valid key), and the fields under a route are its query, body and, where declared, its answer.
@@ -196,7 +196,8 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `sort` | `createdAt` \| `fileName` \| `sizeBytes` \| `modifiedAt` \| `name` |  | The field to sort by. |
 | `source` | `all` \| `creations` \| `uploads` \| `exports` \| `stock` \| `computer` |  | Which media to read: 'all' (the default, every file the account keeps), 'creations' (studio generations), 'uploads' (files the user uploaded), 'exports' (renders of their projects), 'stock' (the stock catalog, which is not part of 'all'), or 'computer' (the user's own computer through the ContentHero app: the folders they shared, or a folder you name by path; not part of 'all'). |
 | `status` | `completed` |  | A listed file exists once its generation completed, so this is the only value. |
-| `tags` | string[] |  | Only files carrying any of these tags, by name (from list_tags). Not for stock or computer. |
+| `tagMatch` | `any` \| `all` |  | With tags: 'any' (the default) for files carrying at least one of them, 'all' for files carrying every one. |
+| `tags` | string[] |  | Only files carrying these media tags, by name (from list_tags). Not for stock or computer. |
 
 **Response**
 
@@ -226,7 +227,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | --- | --- | --- | --- |
 | `description` | string |  | A description, in your own words. |
 | `name` | string |  | The new name. |
-| `tags` | string[] |  | The item's whole set of tags, by name; an empty list removes them all. Every name must already exist (create_tag). |
+| `tags` | string[] |  | The item's whole set of tags, by name; an empty list removes them all. Every name must already exist as a media tag (create_tag with context media). |
 
 </Accordion>
 
@@ -241,7 +242,8 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `kinds` | string[] |  | Only these media kinds. Omit for all. |
 | `limit` | integer |  | How many to return. |
 | `smallCopies` | boolean |  | Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large. |
-| `tags` | string[] |  | Only media carrying any of these tags, by name (from list_tags). |
+| `tagMatch` | `any` \| `all` |  | With tags: 'any' (the default) for media carrying at least one of them, 'all' for media carrying every one. |
+| `tags` | string[] |  | Only media carrying these media tags, by name (from list_tags). |
 
 **Response**
 
@@ -273,7 +275,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 {/* rest:end media */}
 
-## Avatars, voices and Kling elements
+## Avatars and voices
 
 {/* rest:begin characters */}
 
@@ -283,18 +285,12 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `POST` | `/avatars` | `studio:generate` | Create an avatar. It runs a generation and charges credits, which is why it needs the generate scope. |
 | `GET` | `/avatars/{avatarId}` | None | One avatar in full, including its looks. |
 | `PATCH` | `/avatars/{avatarId}` | `studio:write` | Update an avatar, and add or remove its looks through `ops`. |
-| `DELETE` | `/avatars/{avatarId}` | `studio:write` | Delete an avatar (a soft delete). |
 | `POST` | `/avatars/{avatarId}/looks` | `studio:write` | File images you already own onto an avatar as looks. To generate a new look, call `POST /studio/generate` with `avatarId`. |
 | `POST` | `/avatars/{avatarId}/sheets` | `studio:write` | Attach images you already own to an avatar as sheets. Each answer carries the sheet as the sheets list returns it. |
 | `DELETE` | `/avatars/{avatarId}/looks/{lookId}` | `studio:write` | Remove one look from an avatar. The image goes to the trash and is recoverable for 30 days. |
 | `GET` | `/voices` | None | List your saved voices, favorites first, then most recently used, or search the ElevenLabs Voice Library (`scope=library`). |
 | `GET` | `/voices/{voiceId}` | None | Any voice in full, saved or from the library. |
 | `PUT` | `/voices/{voiceId}` | `library:write` | Save a voice to your account, or rename a saved one. |
-| `GET` | `/kling-elements` | None | List your Kling elements: named reference groups you can address in a prompt as `@name`. |
-| `POST` | `/kling-elements` | `studio:write` | Create a Kling element from a name, a description and two to four images or one video. |
-| `GET` | `/kling-elements/{id}` | None | One Kling element. |
-| `PATCH` | `/kling-elements/{id}` | `studio:write` | Change a Kling element's name, description or category. |
-| `DELETE` | `/kling-elements/{id}` | `studio:write` | Delete a Kling element. |
 
 <AccordionGroup>
 
@@ -403,43 +399,6 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | string |  | The account's name for the voice. |
-
-</Accordion>
-
-<Accordion title="GET /kling-elements">
-
-**Query**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `cursor` | string |  | The previous page's cursor. |
-| `limit` | integer |  | How many to return. |
-
-</Accordion>
-
-<Accordion title="POST /kling-elements">
-
-**Body**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `description` | string | Yes | What it represents. |
-| `name` | string | Yes | Used in the prompt as @name. |
-| `category` | `auto` \| `character` \| `location` \| `prop` |  | Default 'auto'. |
-| `images` | string[] |  | 2-4 image URLs or output-id tokens. |
-| `video` | string |  | One video URL or output-id token, instead of images. |
-
-</Accordion>
-
-<Accordion title="PATCH /kling-elements/{id}">
-
-**Body**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `auto` \| `character` \| `location` \| `prop` |  | 'auto' lets the server classify it from the image. |
-| `description` | string |  | What it is, in words; makes it findable later. |
-| `name` | string |  | New name. |
 
 </Accordion>
 

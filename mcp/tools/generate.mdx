@@ -154,7 +154,7 @@ Middle frames in order (URL or output id), for models that take them. Need a sta
 </ParamField>
 
 <ParamField body name="klingElements" type="object[]">
-Kling elements, each a saved one (\{ klingElementId \}) or inline (\{ name, description, images \}), addressed in the prompt as @name. Only on models that take them (get_model promptReferences, named_tag scheme); get_model gives the naming rules and whether startFrame is required or refused beside them.
+Kling elements, addressed in the prompt as @name. Each is inline (\{ name, description, images \}), 2-4 images or one video, used in this call and not saved, or a saved one (\{ klingElementId \}), by the id a person copies in the app. Only on models that take them (get_model promptReferences, named_tag scheme); get_model gives the naming rules and whether startFrame is required or refused beside them.
 </ParamField>
 
 <ParamField body name="multiShot" type="boolean">

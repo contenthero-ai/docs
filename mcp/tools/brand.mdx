@@ -13,7 +13,7 @@ Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero
 
 <Badge>read</Badge>
 
-List the account's brand kits, default first. get_brand_kit gives one kit's full brand context for writing on-brand content.
+List the account's brand kits, default first, and every font the account uploaded (uploadedFonts), whichever kit uses it. get_brand_kit gives one kit's full brand context for writing on-brand content.
 
 <ParamField body name="archived" type="boolean">
 Only archived brand kits (default excludes archived).
@@ -35,7 +35,7 @@ How many to return.
 
 <Badge>read</Badge>
 
-Get one brand kit: named sections, each a Markdown document, plus visual identity. Read detail:'summary' FIRST (each section's key, role, version, length and headings, no bodies), then just the sections you need with keys, roles or tabs (combined with AND), plus history:true for earlier versions. With neither you get the whole kit: sections, logos, colors, typography, linked brand and inspiration accounts, and a knowledge summary. A section is addressed by its stable key; its role is the same in every kit, whatever the user named it. Every read includes open suggestions (id, target, sectionId, proposed, current, currentVersion, createdAt). Pass a section's version as expectedVersion to update_brand_kit.
+Get one brand kit: named sections, each a Markdown document, plus visual identity. Read detail:'summary' FIRST (each section's key, role, version, length and headings, no bodies), then just the sections you need with keys, roles or tabs (combined with AND), plus history:true for earlier versions. With neither you get the whole kit: sections, logos, colors, typography, linked brand and inspiration accounts, a knowledge summary, and uploadedFonts: the uploaded fonts this kit uses, each with its upright and italic weights, the scripts it cannot write, and the similar font that stands in where it may not travel. A section is addressed by its stable key; its role is the same in every kit, whatever the user named it. Every read includes open suggestions (id, target, sectionId, proposed, current, currentVersion, createdAt). Pass a section's version as expectedVersion to update_brand_kit.
 
 <ParamField body name="brandKitId" type="string" required>
 The brand kit id from list_brand_kits (short id or UUID).
@@ -104,7 +104,7 @@ Section content, each \{ key, body \} to fill a starter section, or \{ sectionNa
 </ParamField>
 
 <ParamField body name="typography" type="object">
-\{ titleFont?, bodyFont? \}.
+\{ titleFont?, bodyFont?, titleWeight?, bodyWeight?, otherFonts? \}. A title or body font we do not have is replaced by a similar one and listed in fontsToReview.
 </ParamField>
 
 <ParamField body name="websiteUrls" type="string[]">
@@ -174,7 +174,7 @@ Section writes: only the sections you change, all or nothing. \{ key, body, expe
 </ParamField>
 
 <ParamField body name="typography" type="object or null">
-\{ titleFont?, bodyFont? \}. MERGES: a font left out keeps its value; null clears both.
+\{ titleFont?, bodyFont?, titleWeight?, bodyWeight?, otherFonts? \}. MERGES: a field left out keeps its value; null clears all. A title or body font we do not have is replaced by a similar one and listed in fontsToReview; sending a font we have settles it.
 </ParamField>
 
 <ParamField body name="websiteUrls" type="string[]">

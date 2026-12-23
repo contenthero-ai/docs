@@ -17,7 +17,6 @@ A space is a board.
 | `POST` | `/spaces` | `planner:write` | Create a space, optionally duplicating another one. |
 | `GET` | `/spaces/{id}` | None | One space with its live card count. |
 | `PATCH` | `/spaces/{id}` | `planner:write` | Rename a space or change its cover. |
-| `DELETE` | `/spaces/{id}` | `planner:write` | Delete an empty space. A space that still holds cards is refused. |
 
 <AccordionGroup>
 
@@ -285,10 +284,9 @@ PATCH /cards/{id}
 
 | Method | Path | Scope | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/tags` | None | List the account's tags by name, a page at a time. |
-| `POST` | `/tags` | `planner:write` | Create a tag (the name is lowercased). |
-| `PATCH` | `/tags/{id}` | `planner:write` | Rename a tag. Its post assignments stay. |
-| `DELETE` | `/tags/{id}` | `planner:write` | Delete a tag from the account and from every post that carries it. |
+| `GET` | `/tags` | None | List the account's tags by name, a page at a time: one context, or all. |
+| `POST` | `/tags` | Varies: planner:write for a planner tag, library:write for a media tag | Create a tag (the name is lowercased) in a context. |
+| `PATCH` | `/tags/{id}` | Varies: planner:write for a planner tag, library:write for a media tag | Rename a tag. Its assignments stay. |
 
 <AccordionGroup>
 
@@ -298,6 +296,7 @@ PATCH /cards/{id}
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `context` | `planner` \| `media` |  | Only one context's tags: 'planner' (cards and posts) or 'media' (media items). Omit for all. |
 | `cursor` | string |  | The previous page's cursor. |
 | `limit` | integer |  | How many to return. |
 
@@ -310,6 +309,7 @@ PATCH /cards/{id}
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | string | Yes | The tag name. |
+| `context` | `planner` \| `media` |  | Where the tag is used: 'planner' (the default: cards and posts) or 'media' (media items). |
 
 </Accordion>
 

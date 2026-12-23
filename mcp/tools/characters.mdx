@@ -1,11 +1,11 @@
 ---
-title: "Avatars, voices and Kling elements"
-description: "The identity layer: avatars with their looks, the voices they speak with, and the Kling elements that keep a character, location or prop consistent across Kling generations."
+title: "Avatars and voices"
+description: "The identity layer: avatars with their looks, and the voices they speak with."
 ---
 
 {/* GENERATED FILE from the ContentHero tool contract. Do not edit by hand. */}
 
-The identity layer: avatars with their looks, the voices they speak with, and the Kling elements that keep a character, location or prop consistent across Kling generations. 13 tools.
+The identity layer: avatars with their looks, and the voices they speak with. 7 tools.
 
 Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero.ai` and by the `@contenthero/mcp` npm package. A <Badge>write</Badge> tool changes your account; a <Badge>read</Badge> tool does not.
 
@@ -125,16 +125,6 @@ Look and sheet changes, applied in order before the field updates. NOT a transac
 An end of the list, instead of a neighbor (not both).
 </ParamField>
 
-### `delete_avatar`
-
-<Badge>write</Badge>
-
-Delete an avatar (soft). Its LOOKS SURVIVE as library images that update_avatar's add_look can file onto another avatar, so move any worth keeping. Use it to retire a duplicate or abandoned character.
-
-<ParamField body name="avatarId" type="string" required>
-The avatar id from list_avatars (short id or UUID).
-</ParamField>
-
 ### `list_voices`
 
 <Badge>read</Badge>
@@ -227,87 +217,5 @@ The voice id.
 
 <ParamField body name="name" type="string">
 The account's name for the voice.
-</ParamField>
-
-### `list_kling_elements`
-
-<Badge>read</Badge>
-
-List saved Kling elements: Kling 3.0's reference for one character, location or prop (2-4 images or one video under a name) that keeps it consistent across Kling video generations. Use one in generate_video's klingElements by klingElementId, and as @name in the prompt.
-
-<ParamField body name="cursor" type="string">
-The previous page's cursor.
-</ParamField>
-
-<ParamField body name="limit" type="integer">
-How many to return.
-</ParamField>
-
-### `get_kling_element`
-
-<Badge>read</Badge>
-
-Get one saved Kling element: name, category, description and images.
-
-<ParamField body name="klingElementId" type="string" required>
-The Kling element id (short id or UUID).
-</ParamField>
-
-### `create_kling_element`
-
-<Badge>write</Badge>
-
-Create a Kling element from images or a video of one character, location or prop, to keep it consistent across Kling 3.0 video generations. Output-id tokens work, so you can generate the angle shots first. Use it in generate_video's klingElements [\{ klingElementId \}].
-
-<ParamField body name="description" type="string" required>
-What it represents.
-</ParamField>
-
-<ParamField body name="name" type="string" required>
-Used in the prompt as @name.
-</ParamField>
-
-<ParamField body name="category" type="`auto` \| `character` \| `location` \| `prop`">
-Default 'auto'.
-</ParamField>
-
-<ParamField body name="images" type="string[]">
-2-4 image URLs or output-id tokens.
-</ParamField>
-
-<ParamField body name="video" type="string">
-One video URL or output-id token, instead of images.
-</ParamField>
-
-### `update_kling_element`
-
-<Badge>write</Badge>
-
-Update a saved Kling element's name, description, or category.
-
-<ParamField body name="klingElementId" type="string" required>
-The Kling element id (short id or UUID).
-</ParamField>
-
-<ParamField body name="category" type="`auto` \| `character` \| `location` \| `prop`">
-'auto' lets the server classify it from the image.
-</ParamField>
-
-<ParamField body name="description" type="string">
-What it is, in words; makes it findable later.
-</ParamField>
-
-<ParamField body name="name" type="string">
-New name.
-</ParamField>
-
-### `delete_kling_element`
-
-<Badge>write</Badge>
-
-Permanently delete a saved Kling element. Videos already made with it are unaffected.
-
-<ParamField body name="klingElementId" type="string" required>
-The Kling element id (short id or UUID).
 </ParamField>
 

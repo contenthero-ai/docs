@@ -51,7 +51,7 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 | `name` | string |  | Optional when websiteUrls or a profile url is given: defaults to the site's hostname or the @handle, which you or extraction may overwrite. |
 | `sections` | object[] |  | Section content, each \{ key, body \} to fill a starter section, or \{ sectionName, tab, body? \} to add your own. |
 | `sourceType` | string |  | Where the kit came from: url, manual or pdf. |
-| `typography` | object |  | \{ titleFont?, bodyFont? \}. |
+| `typography` | object |  | \{ titleFont?, bodyFont?, titleWeight?, bodyWeight?, otherFonts? \}. A title or body font we do not have is replaced by a similar one and listed in fontsToReview. |
 | `websiteUrls` | string[] |  | Primary first. The first supplies colors and fonts; all supply logos, assets and analysis evidence. |
 
 </Accordion>
@@ -90,7 +90,7 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 | `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 | `resolveSuggestions` | object[] |  | Resolve suggestions in order. Each decision compares against the current value at request time; a concurrent change returns 409 with the current value. Earlier decisions remain resolved if a later one fails. |
 | `sections` | object[] |  | Section writes: only the sections you change, all or nothing. \{ key, body, expectedVersion \} edits one; \{ sectionName, tab, body? \} adds one. |
-| `typography` | object or null |  | \{ titleFont?, bodyFont? \}. MERGES: a font left out keeps its value; null clears both. |
+| `typography` | object or null |  | \{ titleFont?, bodyFont?, titleWeight?, bodyWeight?, otherFonts? \}. MERGES: a field left out keeps its value; null clears all. A title or body font we do not have is replaced by a similar one and listed in fontsToReview; sending a font we have settles it. |
 | `websiteUrls` | string[] |  | Primary first. REPLACES the list; [] clears it. Stored only: pass extract to import from them. |
 
 </Accordion>

@@ -5,7 +5,7 @@ description: "Projects, their timelines and canvases, the templates you place on
 
 {/* GENERATED FILE from the ContentHero tool contract. Do not edit by hand. */}
 
-Projects, their timelines and canvases, the templates you place on them, the style libraries they pin, and exports. 29 tools.
+Projects, their timelines and canvases, the templates you place on them, the style libraries they pin, and exports. 26 tools.
 
 Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero.ai` and by the `@contenthero/mcp` npm package. A <Badge>write</Badge> tool changes your account; a <Badge>read</Badge> tool does not.
 
@@ -207,20 +207,6 @@ Project id (short id or UUID).
 Copy from this saved version (list_project_versions). Omit for the project as it is now.
 </ParamField>
 
-### `delete_project`
-
-<Badge>write</Badge>
-
-PERMANENTLY delete a project, with its edit history and saved versions (its exports and uploaded media stay in the library). Irreversible: to hide it reversibly, use archive. Requires confirm: true and the editor:write scope.
-
-<ParamField body name="confirm" type="boolean" required>
-Must be true: the delete is permanent.
-</ParamField>
-
-<ParamField body name="projectId" type="string" required>
-Project id (short id or UUID).
-</ParamField>
-
 ### `export`
 
 <Badge>write</Badge>
@@ -317,20 +303,6 @@ The previous page's cursor.
 
 <ParamField body name="limit" type="integer">
 How many to return.
-</ParamField>
-
-### `delete_export`
-
-<Badge>write</Badge>
-
-PERMANENTLY delete one export: its file is removed and its share page stops working. Irreversible; the project is unchanged. A running export is refused: wait with get_status (kind export) first. Requires confirm: true and the editor:write scope.
-
-<ParamField body name="confirm" type="boolean" required>
-Must be true: the delete is permanent.
-</ParamField>
-
-<ParamField body name="exportId" type="string" required>
-Export id from list_exports or export (short id or UUID).
 </ParamField>
 
 ### `list_project_versions`
@@ -779,16 +751,6 @@ Words it is found by.
 
 <ParamField body name="widthFraction" type="number or null">
 Default width as a fraction of the canvas's.
-</ParamField>
-
-### `delete_template`
-
-<Badge>write</Badge>
-
-Delete one of the user's own templates; placed clips keep everything. To hide it instead, use archive (assetType template). Requires the editor:write scope.
-
-<ParamField body name="templateId" type="string" required>
-The template id.
 </ParamField>
 
 ### `list_style_libraries`

@@ -18,7 +18,6 @@ A project is an editor timeline or a canvas. `GET /projects/{projectId}` answers
 | `POST` | `/projects/import` | `editor:write` and `planner:write` | Import a PowerPoint or Google Slides file (by URL) or a Canva design (by id) into a new canvas project with editable layers. |
 | `GET` | `/projects/{projectId}` | `editor:read` | One project in full: metadata, composition `state`, `revision` and `type`. Pass `revision` back as `expectedRevision` when editing. |
 | `PATCH` | `/projects/{projectId}` | `editor:write` | Change a project's name, brand kit, cover and settings (canvas size, fps, loudness, linkage). Settings change through the edit path, so they are undoable and versioned. |
-| `DELETE` | `/projects/{projectId}` | `editor:write` | Permanently delete a project. Irreversible, so it needs `confirm=true`; archive is the reversible alternative. |
 | `POST` | `/projects/{projectId}/duplicate` | `editor:write` | Copy a project, optionally from one of its saved versions (`versionId`, a premium feature). |
 | `POST` | `/projects/{projectId}/undo` | `editor:write` | Reverse the project's most recent edit, or the one named by `revision`. Answers the new revision. |
 | `POST` | `/projects/{projectId}/redo` | `editor:write` | Re-apply the edit most recently undone. Answers the new revision. |
@@ -109,16 +108,6 @@ A project is an editor timeline or a canvas. `GET /projects/{projectId}` answers
 | `orientation` | string |  | An aspect from the editor's list, or custom. Alone, it sets the size the editor gives that aspect. |
 | `title` | string |  | A new title. |
 | `width` | integer |  | A pixel width, given with height. |
-
-</Accordion>
-
-<Accordion title="DELETE /projects/{projectId}">
-
-**Query**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `confirm` | boolean | Yes | Must be true: the delete is permanent. |
 
 </Accordion>
 
@@ -219,7 +208,6 @@ An export renders the project's saved composition in the background: start it, t
 | `POST` | `/projects/{projectId}/export` | `editor:write` | Start an export (a render) of the project's saved composition. Asynchronous: answers `{ exportId, status }`. |
 | `GET` | `/projects/{projectId}/exports` | `editor:read` | The project's exports, newest first, finished and running, a page at a time. |
 | `GET` | `/exports/{exportId}` | `editor:read` | Poll one export: its status, progress and, once finished, its output URL. |
-| `DELETE` | `/exports/{exportId}` | `editor:write` | Permanently delete one export and its file. Irreversible, so it needs `?confirm=true`; one still running is refused. |
 
 <AccordionGroup>
 
@@ -255,16 +243,6 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `cursor` | string |  | The previous page's cursor. |
 | `limit` | integer |  | How many to return. |
-
-</Accordion>
-
-<Accordion title="DELETE /exports/{exportId}">
-
-**Query**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `confirm` | boolean | Yes | Must be true: the delete is permanent. |
 
 </Accordion>
 
@@ -374,7 +352,6 @@ An export renders the project's saved composition in the background: start it, t
 | `GET` | `/templates/categories` | `editor:read` | The categories in use among the templates you can see, with how many each holds. |
 | `GET` | `/templates/{id}` | `editor:read` | One template you can see, with its code. |
 | `PATCH` | `/templates/{id}` | `editor:write` | Change one of your templates. `expectedVersion` refuses a write over content that changed since it was read. |
-| `DELETE` | `/templates/{id}` | `editor:write` | Delete one of your templates. Placed copies are snapshots and keep everything. |
 
 <AccordionGroup>
 

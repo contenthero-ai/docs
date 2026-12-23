@@ -5,7 +5,7 @@ description: "Spaces, stages and cards: the content pipeline, and publishing fro
 
 {/* GENERATED FILE from the ContentHero tool contract. Do not edit by hand. */}
 
-Spaces, stages and cards: the content pipeline, and publishing from it. 20 tools.
+Spaces, stages and cards: the content pipeline, and publishing from it. 18 tools.
 
 Every tool below is exposed by the hosted MCP server at `https://mcp.contenthero.ai` and by the `@contenthero/mcp` npm package. A <Badge>write</Badge> tool changes your account; a <Badge>read</Badge> tool does not.
 
@@ -95,16 +95,6 @@ A new cover URL; an empty string removes the cover.
 
 <ParamField body name="name" type="string">
 A new name.
-</ParamField>
-
-### `delete_space`
-
-<Badge>write</Badge>
-
-Delete a space. REFUSED while it holds cards (the count is named), because the delete cascades to them with their covers, captions, posts and schedules. To get it out of the way, archive it instead. Requires the planner:write scope.
-
-<ParamField body name="spaceId" type="string" required>
-The space id (short id or UUID).
 </ParamField>
 
 ### `list_stages`
@@ -415,7 +405,11 @@ New title. Keep it short: a long one wraps.
 
 <Badge>read</Badge>
 
-List the account's tags. A tag is a lowercase name, shared by posts and media: set a post's tags with `tags` on create_card / update_card, a media item's with `tags` on update_media.
+List the account's tags. A tag is a lowercase name in one context: planner (cards and posts, set with `tags` on create_card / update_card) or media (media items, set with `tags` on update_media). The same name in both contexts is two separate tags. Pass context to read one.
+
+<ParamField body name="context" type="`planner` \| `media`">
+Only one context's tags: 'planner' (cards and posts) or 'media' (media items). Omit for all.
+</ParamField>
 
 <ParamField body name="cursor" type="string">
 The previous page's cursor.
@@ -429,31 +423,25 @@ How many to return.
 
 <Badge>write</Badge>
 
-Create a tag (the name is lowercased); apply it with `tags` on create_card / update_card / update_media. Requires the planner:write scope.
+Create a tag in a context (the name is lowercased); apply it with `tags` on create_card / update_card (planner) or update_media (media). Reuse a tag that means the same thing; add one when no tag describes the item. A planner tag requires the planner:write scope, a media tag library:write.
 
 <ParamField body name="name" type="string" required>
 The tag name.
+</ParamField>
+
+<ParamField body name="context" type="`planner` \| `media`">
+Where the tag is used: 'planner' (the default: cards and posts) or 'media' (media items).
 </ParamField>
 
 ### `update_tag`
 
 <Badge>write</Badge>
 
-Rename a tag; its assignments are kept. To detach it from one post or media item, set that item's `tags` without it (update_card, update_media). Requires the planner:write scope.
+Rename a tag; its assignments are kept. To detach it from one post or media item, set that item's `tags` without it (update_card, update_media). A planner tag requires the planner:write scope, a media tag library:write.
 
 <ParamField body name="name" type="string" required>
 The new tag name (lowercased on save).
 </ParamField>
-
-<ParamField body name="tagId" type="string" required>
-The tag id from list_tags (short id or UUID).
-</ParamField>
-
-### `delete_tag`
-
-<Badge>write</Badge>
-
-DESTROY a tag, removing it from every post and media item it was on. To detach it from one only, set that item's `tags` without it (update_card, update_media). Requires the planner:write scope.
 
 <ParamField body name="tagId" type="string" required>
 The tag id from list_tags (short id or UUID).
