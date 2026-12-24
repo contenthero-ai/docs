@@ -86,6 +86,7 @@ Every new kit starts with the eight starter sections. A kit can be created empty
 | `inspirationAccounts` | value[] |  | Profiles they watch; entries as brandAccounts. REPLACES the list; [] clears it. |
 | `isDefault` | boolean |  | Make this the default kit (the others stop being it). To move the default, set this on the kit that should hold it. |
 | `logos` | object[] |  | The kit's logos, each \{ url \| outputId, name?, isPrimary?, isDisplay?, layout?: horizontal\|stacked\|icon\|wordmark, colorMode?: full_color\|light\|dark\|grayscale \}. REPLACES the list; [] clears it. Exactly one ends up primary (the kit's cover); name none and the first wins. |
+| `moveItems` | object[] |  | Reorders logos and assets without resending a list, one move at a time, in order. Each names afterId, beforeId or position. Not for a list this call also sends. |
 | `name` | string |  | Rename the kit (its UI label, not the business name). |
 | `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 | `resolveSuggestions` | object[] |  | Resolve suggestions in order. Each decision compares against the current value at request time; a concurrent change returns 409 with the current value. Earlier decisions remain resolved if a later one fails. |

@@ -115,7 +115,7 @@ Primary first. The first supplies colors and fonts; all supply logos, assets and
 
 <Badge>write</Badge>
 
-Update a brand kit; only what you pass changes. Call get_brand_kit first. SECTIONS: an entry with a key edits that section (body replaces all of it, revertTo restores an earlier version as a new one, sectionName renames, width sets full or half); without a key it adds one. Pass expectedVersion: if any section changed since you read it, NOTHING is written and the error lists each stale section's current version and body, so reapply and retry. Remove a section with the archive tool (assetType brand_kit_section). A section entry's afterId, beforeId or position moves it within its tab (neighbors are section ids); at the top level they move the kit among the caller's kits. NEW MEDIA: a logo or asset entry takes a url the kit has, or outputId ('\<id\>-2' is variation 2), whose bytes are COPIED into the kit, so trashing the generation later cannot empty it. To add one, read the kit, append it and send the whole list; an outputId sent twice is added twice. brandAccounts are the brand's own profiles (its performance), which never marks them as the user's own; inspirationAccounts are competitors and creators they watch. An approval in resolveSuggestions may carry an edited value. Requires the brand:write scope.
+Update a brand kit; only what you pass changes. Call get_brand_kit first. When the user states a rule or fact about the brand that will hold beyond the current piece, offer to save it here. SECTIONS: an entry with a key edits that section (body replaces all of it, revertTo restores an earlier version as a new one, sectionName renames, width sets full or half); without a key it adds one. Pass expectedVersion: if any section changed since you read it, NOTHING is written and the error lists each stale section's current version and body, so reapply and retry. Remove a section with the archive tool (assetType brand_kit_section). A section entry's afterId, beforeId or position moves it within its tab (neighbors are section ids); at the top level they move the kit among the caller's kits. NEW MEDIA: a logo or asset entry takes a url the kit has, or outputId ('\<id\>-2' is variation 2), whose bytes are COPIED into the kit, so trashing the generation later cannot empty it. To add one, read the kit, append it and send the whole list; an outputId sent twice is added twice. To reorder, send moveItems instead of a list. brandAccounts are the brand's own profiles (its performance), which never marks them as the user's own; inspirationAccounts are competitors and creators they watch. An approval in resolveSuggestions may carry an edited value. Requires the brand:write scope.
 
 <ParamField body name="brandKitId" type="string" required>
 The brand kit id (short id or UUID).
@@ -155,6 +155,10 @@ Make this the default kit (the others stop being it). To move the default, set t
 
 <ParamField body name="logos" type="object[]">
 The kit's logos, each \{ url | outputId, name?, isPrimary?, isDisplay?, layout?: horizontal|stacked|icon|wordmark, colorMode?: full_color|light|dark|grayscale \}. REPLACES the list; [] clears it. Exactly one ends up primary (the kit's cover); name none and the first wins.
+</ParamField>
+
+<ParamField body name="moveItems" type="object[]">
+Reorders logos and assets without resending a list, one move at a time, in order. Each names afterId, beforeId or position. Not for a list this call also sends.
 </ParamField>
 
 <ParamField body name="name" type="string">

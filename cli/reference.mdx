@@ -25,7 +25,7 @@ These apply to every command.
 
 ### `contenthero account get`
 
-Show your balance, spend this month, monthly spend cap, plan and auto top-up
+Show whose account this is (name and email), your balance, spend this month, monthly spend cap, plan and auto top-up
 
 ### `contenthero account update`
 
@@ -376,6 +376,7 @@ Update a brand kit: section content, colors and fonts, media and accounts, and i
 | `--website-url <url>` | one of the brand's websites. Repeatable; the first is the primary site. Replaces the list |
 | `--resolve-suggestions <json>` | ordered decisions as JSON: [\{ id, action: approve\|reject, value? \}]; value edits an approval |
 | `--default` | make this the default brand kit, un-defaulting every other |
+| `--move-items <json>` | reorder logos and assets as JSON, in order: [\{ id, afterId \| beforeId \| position \}] |
 | `--sections <json>` | section writes as JSON, only the sections you change, all or nothing: [\{ key, body, expectedVersion \}] edits one (or revertTo, sectionName, width; afterId, beforeId or position moves it in its tab); [\{ sectionName, tab, body? \}] adds one |
 | `--brand-account <ref>` | the brand's own profile, linked to this kit as its brand side: a tracked account by any reference, or a profile url / platform:handle to ADD one. Repeatable. REPLACES the list |
 | `--inspiration-account <ref>` | a competitor/creator profile: same forms as --brand-account. Repeatable. REPLACES the list |
