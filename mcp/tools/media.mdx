@@ -43,6 +43,10 @@ Only favorited files.
 Computer only. The ref of a listed folder, to read inside it. With neither folder nor path, the folders the user shared are listed. A ref is good for a day, only on the computer that gave it. Never with path.
 </ParamField>
 
+<ParamField body name="folderId" type="string">
+A manual library folder (short id or UUID): only the files filed in it, and with tags those of its subfolders too. Without sort and order, a folder a person arranged by hand comes back in its custom order (sort 'position'), any other newest first. sort 'position' reads only such a folder, without tags. Not with source stock or computer.
+</ParamField>
+
 <ParamField body name="limit" type="integer">
 How many to return.
 </ParamField>
@@ -60,7 +64,7 @@ Creations only: one kind of generation, 'creation' (normal), 'sheet' (reference 
 </ParamField>
 
 <ParamField body name="path" type="string">
-Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (Allow, which keeps the folder until they remove it, or Don't Allow), and the read waits; an allowed folder can be browsed further by its refs. There is no search across the disk: name the folder. Never with folder.
+Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (Allow, which keeps the folder until they remove it, or Don't Allow), and the read waits. An allowed folder covers everything inside it, so name the folder that holds the whole body of work, once, instead of each folder as it comes up; it can then be browsed further by its refs. There is no search across the disk: name the folder. Never with folder.
 </ParamField>
 
 <ParamField body name="query" type="string">
@@ -71,7 +75,7 @@ Stock only. Describe what to find. Omit it to read the collection's featured ite
 Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large.
 </ParamField>
 
-<ParamField body name="sort" type="`createdAt` \| `fileName` \| `sizeBytes` \| `modifiedAt` \| `name`">
+<ParamField body name="sort" type="`createdAt` \| `fileName` \| `sizeBytes` \| `position` \| `modifiedAt` \| `name`">
 The field to sort by.
 </ParamField>
 
@@ -172,7 +176,7 @@ Preview what the import would spend: nothing is added or charged. Answers a vide
 </ParamField>
 
 <ParamField body name="localPath" type="string">
-A file or folder on the user's computer (images, video, audio), added to the library while it stays on that computer, free, through the ContentHero app, which must be open. A file already in the library is not added twice: one that was moved or renamed is reconnected at this path, as the same item everywhere it is used. The app asks the person before it opens a folder they have not allowed; a declined path is refused.
+A file or folder on the user's computer (images, video, audio), added to the library while it stays on that computer, free, through the ContentHero app, which must be open. A file already in the library is not added twice: one that was moved or renamed is reconnected at this path, as the same item everywhere it is used. The app asks the person before it opens a folder they have not allowed; a declined path is refused. An allowed folder covers everything inside it, so have the folder that holds the whole body of work allowed once, before adding from inside it, instead of each folder as it comes up.
 </ParamField>
 
 <ParamField body name="localRef" type="string">

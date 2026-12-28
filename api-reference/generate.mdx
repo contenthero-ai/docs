@@ -186,14 +186,15 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `cursor` | string |  | The previous page's cursor. |
 | `favorited` | boolean |  | Only favorited files. |
 | `folder` | string |  | Computer only. The ref of a listed folder, to read inside it. With neither folder nor path, the folders the user shared are listed. A ref is good for a day, only on the computer that gave it. Never with path. |
+| `folderId` | string |  | A manual library folder (short id or UUID): only the files filed in it, and with tags those of its subfolders too. Without sort and order, a folder a person arranged by hand comes back in its custom order (sort 'position'), any other newest first. sort 'position' reads only such a folder, without tags. Not with source stock or computer. |
 | `limit` | integer |  | How many to return. |
 | `order` | `asc` \| `desc` |  | The sort direction. |
 | `orientation` | `landscape` \| `portrait` \| `square` |  | Stock photos and videos only. Narrow the results to one shape: 'landscape', 'portrait' or 'square'. Omit it to read every shape. |
 | `origin` | `creation` \| `sheet` \| `look` |  | Creations only: one kind of generation, 'creation' (normal), 'sheet' (reference sheets) or 'look'. Omit for all. |
-| `path` | string |  | Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (Allow, which keeps the folder until they remove it, or Don't Allow), and the read waits; an allowed folder can be browsed further by its refs. There is no search across the disk: name the folder. Never with folder. |
+| `path` | string |  | Computer only. A folder on the user's computer, named by its path (home may be ~). Naming one the user has not allowed makes the app ask them (Allow, which keeps the folder until they remove it, or Don't Allow), and the read waits. An allowed folder covers everything inside it, so name the folder that holds the whole body of work, once, instead of each folder as it comes up; it can then be browsed further by its refs. There is no search across the disk: name the folder. Never with folder. |
 | `query` | string |  | Stock only. Describe what to find. Omit it to read the collection's featured items. |
 | `smallCopies` | boolean |  | Link each image's small copy (where kept) instead of the file, for drawing many small images. Never for downloading, delivering or showing large. |
-| `sort` | `createdAt` \| `fileName` \| `sizeBytes` \| `modifiedAt` \| `name` |  | The field to sort by. |
+| `sort` | `createdAt` \| `fileName` \| `sizeBytes` \| `position` \| `modifiedAt` \| `name` |  | The field to sort by. |
 | `source` | `all` \| `creations` \| `uploads` \| `exports` \| `stock` \| `computer` |  | Which media to read: 'all' (the default, every file the account keeps), 'creations' (studio generations), 'uploads' (files the user uploaded), 'exports' (renders of their projects), 'stock' (the stock catalog, which is not part of 'all'), or 'computer' (the user's own computer through the ContentHero app: the folders they shared, or a folder you name by path; not part of 'all'). |
 | `status` | `completed` |  | A listed file exists once its generation completed, so this is the only value. |
 | `tagMatch` | `any` \| `all` |  | With tags: 'any' (the default) for files carrying at least one of them, 'all' for files carrying every one. |

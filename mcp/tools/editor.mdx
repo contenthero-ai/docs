@@ -258,7 +258,7 @@ For every picture format. Default '720p' for editor mp4, the project's native si
 </ParamField>
 
 <ParamField body name="saveTo" type="string">
-A folder on the user's computer to save the file in, not with 'link'. Without it the folder they last saved an export to on that computer, else their Downloads folder. A folder the user has not approved makes their app ask them once.
+A folder on the user's computer to save the file in, not with 'link'. Without it the folder they last saved an export to on that computer, else their Downloads folder. A folder the user has not approved makes their app ask them once. An approved folder covers everything inside it, so have the folder that holds the whole body of work approved once, instead of each folder as it comes up.
 </ParamField>
 
 <ParamField body name="showSpeakers" type="boolean">
@@ -274,7 +274,7 @@ Transcripts only: timecode each paragraph.
 </ParamField>
 
 <ParamField body name="watermark" type="boolean">
-Default true. Removing it is plan-gated (never on a free account).
+Whether the export carries ContentHero branding: the mark over the picture and, on an editor project's video, a short end screen after it. Left out, the plan's default: on for a free account, off on a paid plan. Turning it off is plan-gated (never on a free account).
 </ParamField>
 
 ### `get_export`
