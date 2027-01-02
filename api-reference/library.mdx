@@ -168,7 +168,7 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 | --- | --- | --- | --- |
 | `POST` | `/favorite` | `favorites:write` | Favorite or unfavorite any asset: a media item by `mediaId`, anything else by `assetType` and `id`. |
 | `POST` | `/archive` | `favorites:write` | Archive or restore any asset. Reversible; `delete` is the permanent call. |
-| `POST` | `/delete` | Varies: the kind's own: brand:write (brand kit), editor:write (project, export, template), library:write (folder, media tag), planner:write (space, planner tag), studio:write (avatar) | Permanently delete an item by `assetType` and `id`. Irreversible, so it needs `confirm: true`; archive is the reversible alternative. |
+| `POST` | `/delete` | Varies: the kind's own: brand:write (brand kit), editor:write (project, export, template, element tag), library:write (folder, media tag), planner:write (space, planner tag), studio:write (avatar) | Permanently delete an item by `assetType` and `id`. Irreversible, so it needs `confirm: true`; archive is the reversible alternative. |
 | `POST` | `/trash` | `library:write` | Move a media file to the Trash, or restore it. A trashed file is kept for the grace period, then removed. |
 | `POST` | `/share` | `studio:write` and `editor:write` | Make an item's public link, or stop sharing it. One route for every shareable kind. |
 
@@ -180,9 +180,9 @@ One route each, for every kind of item. Archiving is reversible; deleting is a s
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `assetType` | `card` \| `voice` \| `brand_kit` \| `project` \| `inspiration_content` \| `gallery` \| `transition` \| `caption-template` \| `template` \| `space` |  | The kind of asset, for anything that is not media. Pass with id. |
+| `assetType` | `card` \| `voice` \| `brand_kit` \| `project` \| `inspiration_content` \| `gallery` \| `transition` \| `caption-template` \| `template` \| `space` \| `style_library` |  | The kind of asset, for anything that is not media. Pass with id. |
 | `favorited` | boolean |  | Default true; false UNfavorites. |
-| `id` | string |  | The asset's id, with assetType. |
+| `id` | string |  | The asset's id, with assetType. A style library also takes its short ID. |
 | `mediaId` | string |  | For media. A bare id for a generation with several outputs is refused with their media ids listed (a1B2c3D4-2 names one). |
 
 </Accordion>

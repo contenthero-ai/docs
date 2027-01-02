@@ -2,7 +2,7 @@
 
 ## About this project
 
-- This is the ContentHero developer documentation, built on [Mintlify](https://mintlify.com), published at `docs.contenthero.ai`.
+- This is the ContentHero documentation, built on [Mintlify](https://mintlify.com), published at `docs.contenthero.ai`. It is developer documentation, and it also carries the user help for the desktop app (one page, `desktop/app.mdx`, in plain words). The download page and the app link to it instead of repeating its facts.
 - Pages are MDX files with YAML frontmatter. Configuration lives in `docs.json`.
 - The user's own AI assistant writes every word, grounded in the user's real context; ContentHero supplies that context and does the work. The docs must carry that thesis: ContentHero never generates copy server-side; agents may draft only when grounded in the user's real context and approved.
 - Source material is the plugin's skill (auth ladder, per-domain workflows, cookbook; published in [`contenthero-ai/skills`](https://github.com/contenthero-ai/skills)) and the packages `@contenthero/sdk`, `@contenthero/mcp`, `@contenthero/cli`. Author from those rather than inventing.
@@ -20,7 +20,7 @@
 
 This folder is the whole documentation site, and it is a one-way mirror: it is authored in the ContentHero source repository (`apps/docs/`) and copied here on each release. A change made directly in this repository is overwritten by the next copy, so propose changes against the source repository.
 
-`mcp/tools/*.mdx`, `cli/reference.mdx`, `skills/install.mdx` and `snippets/media-host.mdx` are generated, from the tool contract, the CLI's own command schema and the connect package of the same checkout. They carry a "GENERATED FILE" comment. Never edit the page: change the tool description, the CLI command or the connect package, then regenerate with `pnpm docs:generate` in the source repository.
+`mcp/tools/*.mdx`, `cli/reference.mdx`, `skills/install.mdx`, `snippets/media-host.mdx` and `desktop/app.mdx` are generated, from the tool contract, the CLI's own command schema, the connect package and the desktop app's code of the same checkout. They carry a "GENERATED FILE" comment. Never edit the page: change the tool description, the CLI command, the connect package or the desktop code (prose of the desktop page: `scripts/public-surface/desktop-docs.mjs`), then regenerate with `pnpm docs:generate` in the source repository.
 
 `pnpm check:docs` runs in the source repository's release gate and holds three guards:
 
@@ -42,5 +42,7 @@ Because the pages are generated from the same checkout that releases the package
 
 ## Content boundaries
 
+- The developer pages document only the public surface. The desktop app page is user help and covers only what an installed public build does.
+- Windows desktop facts stay in `drafts/` (excluded from the site) until they are confirmed on a signed build and real hardware. Do not add hardware performance recommendations that were not measured.
 - Do not document internal admin features, encrypted credential columns, or anything not exposed on the public `/api/v1`, MCP, or CLI surface.
 - Do not invent endpoints, parameters, or model names. If a shape is uncertain, point at `contenthero schema get` or the SDK types as the authoritative contract.

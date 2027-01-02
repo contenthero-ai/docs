@@ -367,7 +367,7 @@ The item's whole set of tags, by name; an empty list removes them all. Every nam
 
 Favorite or UNfavorite an asset. For media (a generation output, an upload, stock) pass mediaId; for anything else pass assetType + id. Idempotent. Requires the favorites:write scope.
 
-<ParamField body name="assetType" type="`card` \| `voice` \| `brand_kit` \| `project` \| `inspiration_content` \| `gallery` \| `transition` \| `caption-template` \| `template` \| `space`">
+<ParamField body name="assetType" type="`card` \| `voice` \| `brand_kit` \| `project` \| `inspiration_content` \| `gallery` \| `transition` \| `caption-template` \| `template` \| `space` \| `style_library`">
 The kind of asset, for anything that is not media. Pass with id.
 </ParamField>
 
@@ -376,7 +376,7 @@ Default true; false UNfavorites.
 </ParamField>
 
 <ParamField body name="id" type="string">
-The asset's id, with assetType.
+The asset's id, with assetType. A style library also takes its short ID.
 </ParamField>
 
 <ParamField body name="mediaId" type="string">
@@ -405,7 +405,7 @@ Default true; false RESTORES (unarchives).
 
 <Badge>write</Badge>
 
-PERMANENTLY delete an item by assetType + id (brand_kit, project, export, template, folder, space, tag, avatar). Where an item can be archived instead, archive is the reversible choice. A project goes with its history and saved versions, its exports and uploaded media stay. An export goes with its file and share page, and a running one is refused: wait with get_status (kind export). A brand_kit goes with its knowledge, media library files stay. A template leaves placed clips as they are. A folder takes its subfolders, what was filed in them stays. A space holding cards is refused. A tag leaves every item it was on. An avatar's looks survive and can be moved to another avatar. Requires confirm: true and the kind's write scope: brand:write (brand_kit), editor:write (project, export, template), library:write (folder, media tag), planner:write (space, planner tag) or studio:write (avatar).
+PERMANENTLY delete an item by assetType + id (brand_kit, project, export, template, folder, space, tag, avatar). Where an item can be archived instead, archive is the reversible choice. A project goes with its history and saved versions, its exports and uploaded media stay. An export goes with its file and share page. One still waiting to start is canceled first; a running one is refused: wait with get_status (kind export). A brand_kit goes with its knowledge, media library files stay. A template leaves placed clips as they are. A folder takes its subfolders, what was filed in them stays. A space holding cards is refused. A tag leaves every item it was on. An avatar's looks survive and can be moved to another avatar. Requires confirm: true and the kind's write scope: brand:write (brand_kit), editor:write (project, export, template, element tag), library:write (folder, media tag), planner:write (space, planner tag) or studio:write (avatar).
 
 <ParamField body name="assetType" type="`brand_kit` \| `project` \| `export` \| `template` \| `folder` \| `space` \| `tag` \| `avatar`" required>
 The kind of item.

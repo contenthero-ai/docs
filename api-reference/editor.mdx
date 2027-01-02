@@ -217,8 +217,10 @@ An export renders the project's saved composition in the background: start it, t
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `clipIds` | string[] |  | mp4, sound, png/jpg of an editor project: export only these clips, picture and sound, at their own place in time. Alone, the file runs from the first one's start to the last one's end. |
 | `format` | string |  | A format get_schema kind 'export' lists. Default 'mp4'. |
 | `frame` | integer |  | Editor png/jpg only: timeline frame, clamped to length, default 0. view's playhead frame renders what the user sees. |
+| `fromFrame` | integer |  | mp4 and sound of an editor project: first timeline frame to export. Alone or with toFrame, everything on screen in that range. |
 | `getCost` | boolean |  | Same formats as placement: run nothing; return device (free, time, or why not) and cloud (credits, time) costs. |
 | `link` | boolean |  | Video and sound rendered on the user's computer only. By default the file is saved on that computer, nothing is uploaded and the answer gives the saved path. True stores it in their library and answers a download URL: for a file that has to be shared, posted or read from elsewhere. |
 | `loudness` | number or string |  | Rendered exports (video and sound) only: this export's loudness, in place of the project's own (get_project reads it). Omitted, the project's. |
@@ -231,6 +233,8 @@ An export renders the project's saved composition in the background: start it, t
 | `showSpeakers` | boolean |  | srt/vtt only: name speakers when there are several. Default false. |
 | `slides` | string[] |  | Canvas only, every format: ids of the slides to export, as get_project returns them. Output follows the deck order. A hidden slide is exported only when named. Omit for every visible slide. |
 | `timecodes` | boolean |  | Transcripts only: timecode each paragraph. |
+| `toFrame` | integer |  | Last timeline frame to export, included. Default the end. |
+| `trackIds` | string[] |  | As clipIds, for every clip on these tracks. |
 | `watermark` | boolean |  | Whether the export carries ContentHero branding: the mark over the picture and, on an editor project's video, a short end screen after it. Left out, the plan's default: on for a free account, off on a paid plan. Turning it off is plan-gated (never on a free account). |
 
 </Accordion>
@@ -349,7 +353,6 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `GET` | `/templates` | `editor:read` | The templates you can see, ContentHero's and your own, without their code, a page at a time. |
 | `POST` | `/templates` | `editor:write` | Save a template of your own from exactly one source: the fields, a placed item (`fromItem`), or a copy (`fromTemplateId`). |
-| `GET` | `/templates/categories` | `editor:read` | The categories in use among the templates you can see, with how many each holds. |
 | `GET` | `/templates/{id}` | `editor:read` | One template you can see, with its code. |
 | `PATCH` | `/templates/{id}` | `editor:write` | Change one of your templates. `expectedVersion` refuses a write over content that changed since it was read. |
 
@@ -364,11 +367,13 @@ An export renders the project's saved composition in the background: start it, t
 | `archived` | string |  | only lists archived templates, to restore one with archive; they are left out otherwise. |
 | `category` | string[] |  | Only templates in these categories. |
 | `cursor` | string |  | The previous page's cursor. |
-| `kind` | `code` \| `shape` \| `emoji` \| `logo` |  | Only templates that draw this. |
+| `kind` | `code` \| `shape` \| `emoji` \| `logo` \| `sound` |  | Only templates that draw this. |
 | `limit` | integer |  | How many to return. |
 | `projectId` | string |  | Read style elements as this project sees them: pinned library versions, else newest. |
 | `scope` | `system` \| `user` \| `style` \| `all` |  | system: ContentHero's. user: the user's own. style: style library elements (needs projectId). all (default): stored ones, plus style elements with projectId. |
-| `search` | string |  | Every word, any order, in name or tags; logos also match other names, best first. |
+| `search` | string |  | Every word, any order, in name, tags or the style it belongs to; logos also match other names, best first. |
+| `tagMatch` | `any` \| `all` |  | With tags: 'any' (the default) for templates carrying at least one of them, 'all' for templates carrying every one. |
+| `tags` | string[] |  | Only templates carrying these element tags, by name (from list_tags). |
 
 </Accordion>
 
@@ -382,7 +387,7 @@ An export renders the project's saved composition in the background: start it, t
 | `artboard` | object or null |  | The artboard it was drawn on and where its content sits in it. |
 | `aspect` | number or null |  | Width over height, for resize scale. |
 | `beforeId` | string |  | Place it right before this item of the same list. |
-| `category` | string |  | A category from list_templates, or a new one. |
+| `category` | `name-card` \| `headline` \| `caption` \| `quote` \| `cta` \| `intro` \| `outro` \| `transition` \| `scene` \| `background` \| `overlay` \| `annotation` \| `object` \| `frame` \| `mockup` \| `chart` \| `counter` \| `list` \| `map` \| `waveform` \| `playback-progress` \| `shapes` \| `emoji` \| `logo` \| `other` |  | Its category: the job it does in a video. |
 | `code` | string |  | A React component, per get_schema kind 'code'. |
 | `coverage` | `full` \| `partial` |  | full: the whole frame; partial: a box of widthFraction by heightFraction. |
 | `description` | string or null |  | What it is for. |
@@ -393,6 +398,7 @@ An export renders the project's saved composition in the background: start it, t
 | `fromTemplateId` | string |  | A template to copy, from list_templates. |
 | `heightFraction` | number or null |  | Default height as a fraction of the canvas's. |
 | `lottie` | object |  | Our Lottie file, and colors in it that props recolor (each role names a prop). |
+| `modulesFromProjectId` | string |  | The project the code was written in, when it imports `@project/` modules: they are stored with the template. |
 | `name` | string |  | Name in the Elements panel. |
 | `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 | `previewUrl` | string or null |  | Its preview. |
@@ -402,21 +408,9 @@ An export renders the project's saved composition in the background: start it, t
 | `shape` | string |  | A name the shape layer type lists (get_schema kind 'layer'). |
 | `sourceTemplateId` | string or null |  | The template it was copied from. |
 | `sourceTemplateVersion` | integer or null |  | The version of that template it was copied at. |
-| `tags` | string[] |  | Words it is found by. |
+| `tags` | string[] |  | The template's whole set of tags, by name; an empty list removes them all. Every name must already exist as an element tag (create_tag with context element). |
 | `thumbnailUrl` | string or null |  | Its thumbnail. |
 | `widthFraction` | number or null |  | Default width as a fraction of the canvas's. |
-
-</Accordion>
-
-<Accordion title="GET /templates/categories">
-
-**Query**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `cursor` | string |  | The previous page's cursor. |
-| `limit` | integer |  | How many to return. |
-| `scope` | `system` \| `user` \| `style` \| `all` |  | system is ContentHero's, user is the user's own; all (the default) is both. |
 
 </Accordion>
 
@@ -440,7 +434,7 @@ An export renders the project's saved composition in the background: start it, t
 | `artboard` | object or null |  | The artboard it was drawn on and where its content sits in it. |
 | `aspect` | number or null |  | Width over height, for resize scale. |
 | `beforeId` | string |  | Place it right before this item of the same list. |
-| `category` | string |  | A category from list_templates, or a new one. |
+| `category` | `name-card` \| `headline` \| `caption` \| `quote` \| `cta` \| `intro` \| `outro` \| `transition` \| `scene` \| `background` \| `overlay` \| `annotation` \| `object` \| `frame` \| `mockup` \| `chart` \| `counter` \| `list` \| `map` \| `waveform` \| `playback-progress` \| `shapes` \| `emoji` \| `logo` \| `other` |  | Its category: the job it does in a video. |
 | `code` | string |  | A React component, per get_schema kind 'code'. |
 | `coverage` | `full` \| `partial` |  | full: the whole frame; partial: a box of widthFraction by heightFraction. |
 | `description` | string or null |  | What it is for. |
@@ -450,6 +444,7 @@ An export renders the project's saved composition in the background: start it, t
 | `fps` | number |  | The frame rate its duration counts at. |
 | `heightFraction` | number or null |  | Default height as a fraction of the canvas's. |
 | `lottie` | object |  | Our Lottie file, and colors in it that props recolor (each role names a prop). |
+| `modulesFromProjectId` | string |  | The project the code was written in, when it imports `@project/` modules: they are stored with the template. |
 | `name` | string |  | Name in the Elements panel. |
 | `position` | `top` \| `bottom` |  | An end of the list, instead of a neighbor (not both). |
 | `previewUrl` | string or null |  | Its preview. |
@@ -459,7 +454,7 @@ An export renders the project's saved composition in the background: start it, t
 | `shape` | string |  | A name the shape layer type lists (get_schema kind 'layer'). |
 | `sourceTemplateId` | string or null |  | The template it was copied from. |
 | `sourceTemplateVersion` | integer or null |  | The version of that template it was copied at. |
-| `tags` | string[] |  | Words it is found by. |
+| `tags` | string[] |  | The template's whole set of tags, by name; an empty list removes them all. Every name must already exist as an element tag (create_tag with context element). |
 | `thumbnailUrl` | string or null |  | Its thumbnail. |
 | `widthFraction` | number or null |  | Default width as a fraction of the canvas's. |
 
@@ -490,10 +485,11 @@ An export renders the project's saved composition in the background: start it, t
 | --- | --- | --- | --- |
 | `archived` | boolean |  | Only archived style libraries. |
 | `cursor` | string |  | The previous page's cursor. |
+| `favorited` | boolean |  | Only favorited style libraries. |
 | `limit` | integer |  | How many to return. |
 | `order` | `asc` \| `desc` |  | The sort direction. |
 | `scope` | `account` \| `system` |  | account: your own. system: ContentHero's. Both when absent. |
-| `search` | string |  | Search style library names. |
+| `search` | string |  | Search style library names, or give an id or short ID. |
 | `sort` | `updatedAt` \| `name` |  | The field to sort by. |
 
 </Accordion>
@@ -504,10 +500,11 @@ An export renders the project's saved composition in the background: start it, t
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `name` | string | Yes | The style library name. |
+| `name` | string | Yes | What people call the style. It may repeat and can change at any time; the style is referred to by its short ID. |
 | `description` | string or null |  | What the style library is for. |
 | `elements` | value[] |  | The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them. |
 | `fromProject` | object |  | Modules of one project: \{ projectId, modules, revision \}. The revision guards against a project that changed. |
+| `fromStyleLibrary` | object |  | Start from an existing style library: the server copies that version whole (modules and elements) as version 1, with the imports of its own modules pointing at the new style. Send it instead of modules, fromProject and elements. description defaults to the original's. |
 | `modules` | object |  | Modules by name: \{ code \}, \{ edits \} against baseVersion, or null to drop one. |
 | `notes` | string or null |  | What this version changes. |
 
@@ -533,10 +530,15 @@ An export renders the project's saved composition in the background: start it, t
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `baseVersion` | integer or null |  | The version the change builds on. |
+| `coverElementId` | string or null |  | One of the newest version's elements as the cover, instead of a picture, or null to remove it. A sound cannot be a cover. |
+| `coverMediaId` | string or null |  | An image from the library as the cover of the style, by its media id, or null to remove it. With no picture and no element chosen, the cover is drawn from the elements. |
+| `coverPosition` | object or null |  | Where the cover picture is framed, as percentages of its width and height from 0 to 100, or null for the center. Needs a cover picture. |
+| `coverUrl` | string |  | Instead of coverMediaId: the address of an image in the library, as the media picker gives it. |
 | `description` | string or null |  | What the style library is for. |
 | `elements` | value[] |  | The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them. |
 | `fromProject` | object |  | Modules of one project: \{ projectId, modules, revision \}. The revision guards against a project that changed. |
 | `modules` | object |  | Modules by name: \{ code \}, \{ edits \} against baseVersion, or null to drop one. |
+| `name` | string |  | A new name for people to see. It changes no version and no project. |
 | `notes` | string or null |  | What this version changes. |
 
 </Accordion>

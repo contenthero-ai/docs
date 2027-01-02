@@ -405,10 +405,10 @@ New title. Keep it short: a long one wraps.
 
 <Badge>read</Badge>
 
-List the account's tags. A tag is a lowercase name in one context: planner (cards and posts, set with `tags` on create_card / update_card) or media (media items, set with `tags` on update_media). The same name in both contexts is two separate tags. Pass context to read one.
+List the account's tags. A tag is a lowercase name in one context: planner (cards and posts, set with `tags` on create_card / update_card), media (media items, set with `tags` on update_media) or element (templates, set with `tags` on create_template / update_template). The same name in two contexts is two separate tags. Pass context to read one.
 
-<ParamField body name="context" type="`planner` \| `media`">
-Only one context's tags: 'planner' (cards and posts) or 'media' (media items). Omit for all.
+<ParamField body name="context" type="`planner` \| `media` \| `element`">
+Only one context's tags: 'planner' (cards and posts), 'media' (media items) or 'element' (templates). Omit for all.
 </ParamField>
 
 <ParamField body name="cursor" type="string">
@@ -423,21 +423,21 @@ How many to return.
 
 <Badge>write</Badge>
 
-Create a tag in a context (the name is lowercased); apply it with `tags` on create_card / update_card (planner) or update_media (media). Reuse a tag that means the same thing; add one when no tag describes the item. A planner tag requires the planner:write scope, a media tag library:write.
+Create a tag in a context (the name is lowercased); apply it with `tags` on create_card / update_card (planner), update_media (media) or create_template / update_template (element). Reuse a tag that means the same thing; add one when no tag describes the item. A planner tag requires the planner:write scope, a media tag library:write, an element tag editor:write.
 
 <ParamField body name="name" type="string" required>
 The tag name.
 </ParamField>
 
-<ParamField body name="context" type="`planner` \| `media`">
-Where the tag is used: 'planner' (the default: cards and posts) or 'media' (media items).
+<ParamField body name="context" type="`planner` \| `media` \| `element`">
+Where the tag is used: 'planner' (the default: cards and posts), 'media' (media items) or 'element' (templates).
 </ParamField>
 
 ### `update_tag`
 
 <Badge>write</Badge>
 
-Rename a tag; its assignments are kept. To detach it from one post or media item, set that item's `tags` without it (update_card, update_media). A planner tag requires the planner:write scope, a media tag library:write.
+Rename a tag; its assignments are kept. To detach it from one post, media item or template, set that item's `tags` without it (update_card, update_media, update_template). A planner tag requires the planner:write scope, a media tag library:write, an element tag editor:write.
 
 <ParamField body name="name" type="string" required>
 The new tag name (lowercased on save).

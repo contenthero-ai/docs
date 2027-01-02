@@ -705,6 +705,10 @@ Export a project to a file: video, stills, documents, and for an editor project 
 | `--quality <q>` | mp4 quality: low\|recommended\|high |
 | `--slides <ids>` | canvas only, every format: comma-separated ids of the slides to export, as `projects get` returns them; a hidden slide is exported only when named (default every visible slide) |
 | `--frame <n>` | editor still (png/jpg) only: timeline frame to render (default 0) |
+| `--clip-ids <ids>` | editor mp4, sound, png/jpg: comma-separated ids of the clips to export, picture and sound, at their own place in time; alone, from the first one's start to the last one's end |
+| `--track-ids <ids>` | as --clip-ids, for every clip on these tracks |
+| `--from-frame <n>` | editor mp4 and sound: first timeline frame to export; alone or with --to-frame, everything on screen in that range |
+| `--to-frame <n>` | last timeline frame to export, included (default the end) |
 | `--no-watermark` | remove ContentHero branding (plan-gated) |
 | `--loudness <lufs\|off>` | video and sound only: this export's loudness, a target in LUFS or off, in place of the project's own (default the project's) |
 | `--link` | video and sound rendered on your computer are saved there and not uploaded; this uploads the file and gives a download URL |
@@ -747,7 +751,7 @@ Favorite an asset, or clear it with --off (requires favorites:write)
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `assetType` | yes | card \| voice \| brand_kit \| project \| inspiration_content \| gallery \| transition \| caption-template \| template \| space \| media |
+| `assetType` | yes | card \| voice \| brand_kit \| project \| inspiration_content \| gallery \| transition \| caption-template \| template \| space \| style_library \| media |
 | `id` | yes | the asset id, or the media id when assetType is media (a1B2c3D4-2 for one output of several) |
 
 | Option | Purpose |
@@ -859,7 +863,7 @@ Generate one or more images from a prompt (optionally image-to-image)
 | `--frame-duration-ms <milliseconds>` | GIF frame duration (ms), within model limits. |
 | `--frame-size <size>` | GIF frame size from the model's presets, within sprite sheet limits. |
 | `-n, --num <count>` | number of variations (1-4) |
-| `--ref <urlOrId>` | reference image (URL or output id); repeatable |
+| `--ref <urlOrId>` | reference image (URL, output id or project frame as JSON); repeatable |
 | `--avatar <id>` | file the result onto this avatar as a new look (see `contenthero avatar list`) |
 | `--upscale-factor <factor>` | For upscale models; validated per model. |
 | `--type <sheetType>` | A sheet type from get_model('reference-sheets'). |
@@ -871,6 +875,7 @@ Generate one or more images from a prompt (optionally image-to-image)
 | `--project <id>` | editor project to place the result on (omit for a standalone library output) |
 | `--placement <json>` | placement intent as JSON, e.g. \{"mode":"atPlayhead"\} (omit to place at the playhead when known, else append) |
 | `--playhead <frame>` | current playhead frame, for playhead-relative placement |
+| `--render-cloud <maxCredits>` | For project references only: where their renders run. Ask the user before naming the cloud. |
 
 ### `contenthero generate video [prompt]`
 
@@ -895,11 +900,11 @@ Generate a video from a prompt (optionally with frames / references)
 | `--audio` | enable generated audio (models that support it) |
 | `-n, --num <count>` | number of variations (1-4) |
 | `--negative <text>` | what to avoid (models that support it) |
-| `--start-frame <urlOrId>` | first frame (image URL or output id) |
-| `--end-frame <urlOrId>` | last frame (image URL or output id) |
-| `--keyframe <urlOrId>` | middle frame between the first and last, in order (URL or output id); repeatable; needs --start-frame |
-| `--ref <urlOrId>` | reference image (URL or output id); repeatable |
-| `--ref-video <urlOrId>` | reference video (URL or output id); repeatable |
+| `--start-frame <urlOrId>` | first frame (image URL, output id or project frame as JSON) |
+| `--end-frame <urlOrId>` | last frame (image URL, output id or project frame as JSON) |
+| `--keyframe <urlOrId>` | middle frame between the first and last, in order (URL, output id or project frame as JSON); repeatable; needs --start-frame |
+| `--ref <urlOrId>` | reference image (URL, output id or project frame as JSON); repeatable |
+| `--ref-video <urlOrId>` | reference video (URL, output id or project selection as JSON); repeatable |
 | `--ref-audio <urlOrId>` | reference audio (URL or output id); repeatable |
 | `--voice <name:urlOrId>` | a named voice, addressed in the prompt as @name, with the audio it speaks with (URL or output id); repeatable |
 | `--keep-original-sound` | on a model that offers it, with a reference video: keep that video's own sound in the result |
@@ -920,6 +925,7 @@ Generate a video from a prompt (optionally with frames / references)
 | `--project <id>` | editor project to place the result on (omit for a standalone library output) |
 | `--placement <json>` | placement intent as JSON, e.g. \{"mode":"atPlayhead"\} (omit to place at the playhead when known, else append) |
 | `--playhead <frame>` | current playhead frame, for playhead-relative placement |
+| `--render-cloud <maxCredits>` | For project references only: where their renders run. Ask the user before naming the cloud. |
 
 ## `import`
 
@@ -1453,15 +1459,17 @@ Show where background jobs are; blocks until they finish unless --no-wait
 
 ### `contenthero style-library create <name>`
 
-Create a style library on this account (shared code, not a CSS style), publishing its first version when modules are sent. Modules come from `modules` (inline), `fromProject` (one project's saved modules, imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version gives a project beyond code: each names a module and a named export, as a placeable clip or a transition. Library modules may import sandbox modules and their own library's, never a project module. The name is permanent: importing clips name it. Publishing checks like saving a project module: code that does not compile, an unresolved import, a module reading what another does not provide, or a bad element is refused with the reason.
+Create a style library on this account (shared code, not a CSS style), publishing its first version when modules are sent. To customize a style library that already exists, yours or ContentHero's, start the new one with `fromStyleLibrary`: the server copies it exactly, so its code is never read out and sent back; change the copy afterwards with update_style_library. Otherwise modules come from `modules` (inline), `fromProject` (one project's saved modules, imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version gives a project beyond code: each names a module and a named export, as a placeable clip, a sound made by code (placed on an audio track) or a transition. Library modules may import sandbox modules and their own library's, written `@project/\<module\>`, never a project's. name is what people see and may repeat; the style is referred to by the short ID the answer gives. Publishing checks like saving a project module: code that does not compile, an unresolved import, a module reading what another does not provide, or a bad element is refused with the reason.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `name` | yes | The style library name. |
+| `name` | yes | What people call the style. It may repeat and can change at any time; the style is referred to by its short ID. |
 
 | Option | Purpose |
 | --- | --- |
 | `--description <text>` | What the style library is for. |
+| `--from-style-library <styleLibraryId>` | Start from an existing style library: the server copies that version whole (modules and elements) as version 1, with the imports of its own modules pointing at the new style. Send it instead of modules, fromProject and elements. description defaults to the original's. |
+| `--from-version <n>` | the version of --from-style-library to copy; the newest when left out |
 | `--notes <text>` | What this version changes. |
 | `--elements <file>` | The version's elements. Absent keeps the base version's; an array replaces them; an empty array clears them. |
 | `--module <name=file>` | a module by name, its whole code read from a file; repeatable |
@@ -1475,7 +1483,7 @@ Read one style library: description, published versions with notes (newest first
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `styleLibraryId` | yes | Id, short id or name, from list_style_libraries. |
+| `styleLibraryId` | yes | uuid or short ID, from list_style_libraries. |
 
 | Option | Purpose |
 | --- | --- |
@@ -1486,12 +1494,13 @@ Read one style library: description, published versions with notes (newest first
 
 ### `contenthero style-library list`
 
-List style libraries: this account's and ContentHero's (readable and pinnable by every account). A style library is shared code projects pin and import (components, design tokens, motion and sound cues), never a CSS style. Entries give name, scope, description, latest version and last update. Archived ones are left out unless archived is true.
+List style libraries: this account's and ContentHero's (readable and pinnable by every account). A style library is shared code projects pin and import (components, design tokens, motion and sound cues), never a CSS style. Entries give name, scope, description, latest version, last update and whether it is favorited. Archived ones are left out unless archived is true.
 
 | Option | Purpose |
 | --- | --- |
 | `--archived` | Only archived style libraries. |
-| `--search <text>` | Search style library names. |
+| `--favorited` | Only favorited style libraries. |
+| `--search <text>` | Search style library names, or give an id or short ID. |
 | `--scope <scope>` | account: your own. system: ContentHero's. Both when absent. |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
@@ -1500,16 +1509,22 @@ List style libraries: this account's and ContentHero's (readable and pinnable by
 
 ### `contenthero style-library update <styleLibraryId>`
 
-Publish the next version of a style library, edit its description, or both. Published versions never change. Send modules inline (`modules`), from a project (`fromProject`), or both. Projects pinning an earlier version are untouched until their own set_style_library moves them. Remove a library only with the archive tool, never by deleting: versions are kept so pinning projects still render.
+Publish the next version of a style library, edit its name, description or cover, or any of these together. Published versions never change. Send modules inline (`modules`), from a project (`fromProject`), or both. Projects pinning an earlier version are untouched until their own set_style_library moves them. Remove a library only with the archive tool, never by deleting: versions are kept so pinning projects still render.
 
 | Argument | Required | Purpose |
 | --- | --- | --- |
-| `styleLibraryId` | yes | Id, short id or name, from list_style_libraries. |
+| `styleLibraryId` | yes | uuid or short ID, from list_style_libraries. |
 
 | Option | Purpose |
 | --- | --- |
+| `--name <text>` | A new name for people to see. It changes no version and no project. |
 | `--description <text>` | What the style library is for. |
 | `--clear-description` | remove the description |
+| `--cover-media-id <mediaId>` | An image from the library as the cover of the style, by its media id, or null to remove it. With no picture and no element chosen, the cover is drawn from the elements. |
+| `--cover-url <url>` | Instead of coverMediaId: the address of an image in the library, as the media picker gives it. |
+| `--cover-element-id <elementId>` | One of the newest version's elements as the cover, instead of a picture, or null to remove it. A sound cannot be a cover. |
+| `--cover-position <x,y>` | Where the cover picture is framed, as percentages of its width and height from 0 to 100, or null for the center. Needs a cover picture. |
+| `--clear-cover` | remove the cover picture and the cover element |
 | `--base-version <n>` | The version the change builds on. |
 | `--edits <name=file>` | a module's edits against --base-version, read from a JSON file; repeatable |
 | `--drop-module <name>` | a module to drop; repeatable |
@@ -1532,7 +1547,7 @@ Create a tag (the name is lowercased) (requires planner:write, or library:write 
 
 | Option | Purpose |
 | --- | --- |
-| `--context <context>` | where the tag is used: planner, media (default planner) |
+| `--context <context>` | where the tag is used: planner, media, element (default planner) |
 
 ### `contenthero tag list`
 
@@ -1542,7 +1557,7 @@ List the account's tags
 | --- | --- |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
-| `--context <context>` | only one context's tags: planner, media |
+| `--context <context>` | only one context's tags: planner, media, element |
 
 ### `contenthero tag update <id> <name>`
 
@@ -1565,9 +1580,9 @@ Save a template of your own: from a placed code clip, code layer or shape, as a 
 | `--from-project <projectId>` | the project --from-item is on |
 | `--from-template <templateId>` | a template to copy, keeping its lineage |
 | `--name <name>` | its name in the Elements panel |
-| `--category <category>` | its category: one `template list` shows, or a new one |
+| `--category <category>` | its category, from the closed list; put any other name in --tag |
 | `--description <text>` | what it is for |
-| `--tag <tag>` | a word it is found by; repeatable |
+| `--tag <tag>` | an element tag that already exists (`tag create \<name\> --context element`); repeatable |
 | `--code <file>` | its code, read from a file ('-' for stdin) |
 | `--lottie <url>` | a Lottie file of ours |
 | `--recolor <hex=prop>` | a color in the Lottie file that a prop recolors; repeatable |
@@ -1576,6 +1591,7 @@ Save a template of your own: from a placed code clip, code layer or shape, as a 
 | `--props <json>` | its props as placed, as a JSON object |
 | `--props-schema <json>` | each prop's control, as a JSON object (as `template get --json` shows them) |
 | `--duration-frames <n>` | how long it lasts when placed, in frames |
+| `--fps <n>` | the frame rate --duration-frames counts at |
 | `--coverage <coverage>` | full (the whole frame) \| partial (a box of --width-fraction by --height-fraction) |
 | `--width-fraction <n>` | its default width, a fraction of the canvas's |
 | `--height-fraction <n>` | its default height, a fraction of the canvas's |
@@ -1608,6 +1624,8 @@ List ContentHero's templates and your own, without their code
 | `--kind <kind>` | code \| shape \| emoji \| logo (logos are listed only with this) |
 | `--category <category>` | only this category; repeatable |
 | `--search <text>` | every word, in any order, in the name or the tags; for logos, also in a logo's other names, best match first |
+| `--tags <tags>` | Only templates carrying these element tags, by name (from list_tags). |
+| `--tag-match <match>` | with --tags: any or all of them (default any) |
 | `--archived` | only archived templates, to restore one |
 | `--limit <n>` | how many to return |
 | `--cursor <cursor>` | the previous page's cursor |
@@ -1624,9 +1642,9 @@ Change one of your own templates, or move it among them: only the flags given
 | --- | --- |
 | `--expected-version <n>` | the version you read; refused if it changed since |
 | `--name <name>` | its name in the Elements panel |
-| `--category <category>` | its category: one `template list` shows, or a new one |
+| `--category <category>` | its category, from the closed list; put any other name in --tag |
 | `--description <text>` | what it is for |
-| `--tag <tag>` | a word it is found by; repeatable |
+| `--tag <tag>` | an element tag that already exists (`tag create \<name\> --context element`); repeatable |
 | `--code <file>` | its code, read from a file ('-' for stdin) |
 | `--lottie <url>` | a Lottie file of ours |
 | `--recolor <hex=prop>` | a color in the Lottie file that a prop recolors; repeatable |
@@ -1635,6 +1653,7 @@ Change one of your own templates, or move it among them: only the flags given
 | `--props <json>` | its props as placed, as a JSON object |
 | `--props-schema <json>` | each prop's control, as a JSON object (as `template get --json` shows them) |
 | `--duration-frames <n>` | how long it lasts when placed, in frames |
+| `--fps <n>` | the frame rate --duration-frames counts at |
 | `--coverage <coverage>` | full (the whole frame) \| partial (a box of --width-fraction by --height-fraction) |
 | `--width-fraction <n>` | its default width, a fraction of the canvas's |
 | `--height-fraction <n>` | its default height, a fraction of the canvas's |

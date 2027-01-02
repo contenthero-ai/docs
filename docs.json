@@ -47,6 +47,12 @@
             ]
           },
           {
+            "group": "Desktop app",
+            "pages": [
+              "desktop/app"
+            ]
+          },
+          {
             "group": "Building with ContentHero",
             "pages": [
               "guides/generate",

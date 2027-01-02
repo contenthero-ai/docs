@@ -15,7 +15,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 
 | Method | Path | Scope | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/studio/generate` | `studio:generate` | Generate an image, a video or audio (speech, music, sound effects), or run an upscale, background removal, layer separation or lip-sync. `contentType` picks the family and the model registry entry for `modelId` decides what else is accepted. Waits for a short job and answers a pending `outputId` for a long one. |
+| `POST` | `/studio/generate` | Varies: A reference that names part of a project also needs `editor:write`. | Generate an image, a video or audio (speech, music, sound effects), or run an upscale, background removal, layer separation or lip-sync. `contentType` picks the family and the model registry entry for `modelId` decides what else is accepted. Waits for a short job and answers a pending `outputId` for a long one. |
 | `GET` | `/studio/generate/{outputId}` | `studio:generate` | Poll one generation by its `outputId`: its status, and its files once it has finished. Reading never starts or finishes work. |
 | `POST` | `/studio/reference-sheet` | `studio:generate` | Generate a reference sheet: a typed panel layout drawn from a source image. |
 | `POST` | `/studio/audio/edit` | `studio:generate` | Edit existing audio: isolate a voice, enhance speech or split stems. The registry names the model that performs the operation. |
@@ -56,6 +56,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `prompt` | string |  | The text prompt. |
 | `promptInfluence` | number |  | How literally a sound effect follows its prompt (0 to 1). |
 | `quality` | string |  | Quality mode, where the model has one. |
+| `referenceRender` | object |  | For project references only: where their renders run. Ask the user before naming the cloud. |
 | `references` | object |  |  |
 | `resolution` | string |  | Validated per model. |
 | `seed` | number |  | A seed, on a model that supports one. |
@@ -253,6 +254,7 @@ A generation reference (start frame, image input, audio) accepts a raw URL or a 
 | `nextCursor` | string or null | Yes |  |
 | `results` | object[] | Yes |  |
 | `emptyReason` | object |  |  |
+| `partialReason` | object |  | Present when the results are name matches only, because full search is unavailable. |
 
 </Accordion>
 

@@ -217,12 +217,20 @@ Export (render) a project's saved composition to a file the user KEEPS, a perman
 Project id (short id or UUID).
 </ParamField>
 
+<ParamField body name="clipIds" type="string[]">
+mp4, sound, png/jpg of an editor project: export only these clips, picture and sound, at their own place in time. Alone, the file runs from the first one's start to the last one's end.
+</ParamField>
+
 <ParamField body name="format" type="string">
 A format get_schema kind 'export' lists. Default 'mp4'.
 </ParamField>
 
 <ParamField body name="frame" type="integer">
 Editor png/jpg only: timeline frame, clamped to length, default 0. view's playhead frame renders what the user sees.
+</ParamField>
+
+<ParamField body name="fromFrame" type="integer">
+mp4 and sound of an editor project: first timeline frame to export. Alone or with toFrame, everything on screen in that range.
 </ParamField>
 
 <ParamField body name="getCost" type="boolean">
@@ -271,6 +279,14 @@ Canvas only, every format: ids of the slides to export, as get_project returns t
 
 <ParamField body name="timecodes" type="boolean">
 Transcripts only: timecode each paragraph.
+</ParamField>
+
+<ParamField body name="toFrame" type="integer">
+Last timeline frame to export, included. Default the end.
+</ParamField>
+
+<ParamField body name="trackIds" type="string[]">
+As clipIds, for every clip on these tracks.
 </ParamField>
 
 <ParamField body name="watermark" type="boolean">
@@ -525,7 +541,7 @@ With mediaId: where in the recording the window begins, in the recording's secon
 
 <Badge>read</Badge>
 
-List the templates you can place, ContentHero's and the user's own (the editor's Elements panel), without code: each is code, a shape, an animated emoji or a logo, with category, version and default size. Logos are listed only with kind logo. Place one with an insert_template op in update_timeline or update_canvas (branded with the project's brand kit; a logo's id is its slug); read one whole with get_template. The logo library is a curated set; add a brand's own logos with update_brand_kit. With projectId, style library elements come first, each with an id insert_template places. Requires the editor:read scope.
+List the templates you can place, ContentHero's and the user's own (the editor's Elements panel), without code: each is code, a shape, an animated emoji, a logo or a sound a style makes from code, with category, version and default size (a sound has neither category nor size). Logos are listed only with kind logo. Place one with an insert_template op in update_timeline or update_canvas (branded with the project's brand kit; a logo's id is its slug); read one whole with get_template. The logo library is a curated set; add a brand's own logos with update_brand_kit. With projectId, style library elements come first, each with an id insert_template places. Requires the editor:read scope.
 
 <ParamField body name="archived" type="boolean">
 true lists only archived templates, to restore one with archive.
@@ -539,7 +555,7 @@ Only templates in these categories.
 The previous page's cursor.
 </ParamField>
 
-<ParamField body name="kind" type="`code` \| `shape` \| `emoji` \| `logo`">
+<ParamField body name="kind" type="`code` \| `shape` \| `emoji` \| `logo` \| `sound`">
 Only templates that draw this.
 </ParamField>
 
@@ -556,7 +572,15 @@ system: ContentHero's. user: the user's own. style: style library elements (need
 </ParamField>
 
 <ParamField body name="search" type="string">
-Every word, any order, in name or tags; logos also match other names, best first.
+Every word, any order, in name, tags or the style it belongs to; logos also match other names, best first.
+</ParamField>
+
+<ParamField body name="tagMatch" type="`any` \| `all`">
+With tags: 'any' (the default) for templates carrying at least one of them, 'all' for templates carrying every one.
+</ParamField>
+
+<ParamField body name="tags" type="string[]">
+Only templates carrying these element tags, by name (from list_tags).
 </ParamField>
 
 ### `get_template`
@@ -591,8 +615,8 @@ Width over height, for resize scale.
 Place it right before this item of the same list.
 </ParamField>
 
-<ParamField body name="category" type="string">
-A category from list_templates, or a new one.
+<ParamField body name="category" type="`name-card` \| `headline` \| `caption` \| `quote` \| `cta` \| `intro` \| `outro` \| `transition` \| `scene` \| `background` \| `overlay` \| `annotation` \| `object` \| `frame` \| `mockup` \| `chart` \| `counter` \| `list` \| `map` \| `waveform` \| `playback-progress` \| `shapes` \| `emoji` \| `logo` \| `other`">
+Its category: the job it does in a video.
 </ParamField>
 
 <ParamField body name="code" type="string">
@@ -613,6 +637,10 @@ Placed duration in frames.
 
 <ParamField body name="emoji" type="string">
 Name from the animated emoji list.
+</ParamField>
+
+<ParamField body name="fps" type="number">
+The frame rate its duration counts at.
 </ParamField>
 
 <ParamField body name="fromItem" type="object">
@@ -656,7 +684,7 @@ A name the shape layer type lists (get_schema kind 'layer').
 </ParamField>
 
 <ParamField body name="tags" type="string[]">
-Words it is found by.
+The template's whole set of tags, by name; an empty list removes them all. Every name must already exist as an element tag (create_tag with context element).
 </ParamField>
 
 <ParamField body name="widthFraction" type="number or null">
@@ -685,8 +713,8 @@ Width over height, for resize scale.
 Place it right before this item of the same list.
 </ParamField>
 
-<ParamField body name="category" type="string">
-A category from list_templates, or a new one.
+<ParamField body name="category" type="`name-card` \| `headline` \| `caption` \| `quote` \| `cta` \| `intro` \| `outro` \| `transition` \| `scene` \| `background` \| `overlay` \| `annotation` \| `object` \| `frame` \| `mockup` \| `chart` \| `counter` \| `list` \| `map` \| `waveform` \| `playback-progress` \| `shapes` \| `emoji` \| `logo` \| `other`">
+Its category: the job it does in a video.
 </ParamField>
 
 <ParamField body name="code" type="string">
@@ -711,6 +739,10 @@ Name from the animated emoji list.
 
 <ParamField body name="expectedVersion" type="integer">
 The version you read; refused if the template changed since.
+</ParamField>
+
+<ParamField body name="fps" type="number">
+The frame rate its duration counts at.
 </ParamField>
 
 <ParamField body name="heightFraction" type="number or null">
@@ -746,7 +778,7 @@ A name the shape layer type lists (get_schema kind 'layer').
 </ParamField>
 
 <ParamField body name="tags" type="string[]">
-Words it is found by.
+The template's whole set of tags, by name; an empty list removes them all. Every name must already exist as an element tag (create_tag with context element).
 </ParamField>
 
 <ParamField body name="widthFraction" type="number or null">
@@ -757,7 +789,7 @@ Default width as a fraction of the canvas's.
 
 <Badge>read</Badge>
 
-List style libraries: this account's and ContentHero's (readable and pinnable by every account). A style library is shared code projects pin and import (components, design tokens, motion and sound cues), never a CSS style. Entries give name, scope, description, latest version and last update. Archived ones are left out unless archived is true.
+List style libraries: this account's and ContentHero's (readable and pinnable by every account). A style library is shared code projects pin and import (components, design tokens, motion and sound cues), never a CSS style. Entries give name, scope, description, latest version, last update and whether it is favorited. Archived ones are left out unless archived is true.
 
 <ParamField body name="archived" type="boolean">
 Only archived style libraries.
@@ -765,6 +797,10 @@ Only archived style libraries.
 
 <ParamField body name="cursor" type="string">
 The previous page's cursor.
+</ParamField>
+
+<ParamField body name="favorited" type="boolean">
+Only favorited style libraries.
 </ParamField>
 
 <ParamField body name="limit" type="integer">
@@ -780,7 +816,7 @@ account: your own. system: ContentHero's. Both when absent.
 </ParamField>
 
 <ParamField body name="search" type="string">
-Search style library names.
+Search style library names, or give an id or short ID.
 </ParamField>
 
 <ParamField body name="sort" type="`updatedAt` \| `name`">
@@ -794,7 +830,7 @@ The field to sort by.
 Read one style library: description, published versions with notes (newest first), projects pinning it, and one version (newest, or version) as a manifest: each module's size and export names, and the elements it provides. Published versions never change. A project uses a library only after set_style_library pins a version in it.
 
 <ParamField body name="styleLibraryId" type="string" required>
-Id, short id or name, from list_style_libraries.
+uuid or short ID, from list_style_libraries.
 </ParamField>
 
 <ParamField body name="cursor" type="string">
@@ -817,10 +853,10 @@ The version to read. The newest when absent.
 
 <Badge>write</Badge>
 
-Create a style library on this account (shared code, not a CSS style), publishing its first version when modules are sent. Modules come from `modules` (inline), `fromProject` (one project's saved modules, imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version gives a project beyond code: each names a module and a named export, as a placeable clip or a transition. Library modules may import sandbox modules and their own library's, never a project module. The name is permanent: importing clips name it. Publishing checks like saving a project module: code that does not compile, an unresolved import, a module reading what another does not provide, or a bad element is refused with the reason.
+Create a style library on this account (shared code, not a CSS style), publishing its first version when modules are sent. To customize a style library that already exists, yours or ContentHero's, start the new one with `fromStyleLibrary`: the server copies it exactly, so its code is never read out and sent back; change the copy afterwards with update_style_library. Otherwise modules come from `modules` (inline), `fromProject` (one project's saved modules, imports between them rewritten to the library's own), or both; a name sent by both is refused. `elements` declares what the version gives a project beyond code: each names a module and a named export, as a placeable clip, a sound made by code (placed on an audio track) or a transition. Library modules may import sandbox modules and their own library's, written `@project/\<module\>`, never a project's. name is what people see and may repeat; the style is referred to by the short ID the answer gives. Publishing checks like saving a project module: code that does not compile, an unresolved import, a module reading what another does not provide, or a bad element is refused with the reason.
 
 <ParamField body name="name" type="string" required>
-The style library name.
+What people call the style. It may repeat and can change at any time; the style is referred to by its short ID.
 </ParamField>
 
 <ParamField body name="description" type="string">
@@ -835,6 +871,10 @@ The version's elements. Absent keeps the base version's; an array replaces them;
 Modules of one project: \{ projectId, modules, revision \}. The revision guards against a project that changed.
 </ParamField>
 
+<ParamField body name="fromStyleLibrary" type="object">
+Start from an existing style library: the server copies that version whole (modules and elements) as version 1, with the imports of its own modules pointing at the new style. Send it instead of modules, fromProject and elements. description defaults to the original's.
+</ParamField>
+
 <ParamField body name="modules" type="object">
 Modules by name: \{ code \}, \{ edits \} against baseVersion, or null to drop one.
 </ParamField>
@@ -847,14 +887,30 @@ What this version changes.
 
 <Badge>write</Badge>
 
-Publish the next version of a style library, edit its description, or both. Published versions never change. Send modules inline (`modules`), from a project (`fromProject`), or both. Projects pinning an earlier version are untouched until their own set_style_library moves them. Remove a library only with the archive tool, never by deleting: versions are kept so pinning projects still render.
+Publish the next version of a style library, edit its name, description or cover, or any of these together. Published versions never change. Send modules inline (`modules`), from a project (`fromProject`), or both. Projects pinning an earlier version are untouched until their own set_style_library moves them. Remove a library only with the archive tool, never by deleting: versions are kept so pinning projects still render.
 
 <ParamField body name="styleLibraryId" type="string" required>
-Id, short id or name, from list_style_libraries.
+uuid or short ID, from list_style_libraries.
 </ParamField>
 
 <ParamField body name="baseVersion" type="integer">
 The version the change builds on.
+</ParamField>
+
+<ParamField body name="coverElementId" type="string or null">
+One of the newest version's elements as the cover, instead of a picture, or null to remove it. A sound cannot be a cover.
+</ParamField>
+
+<ParamField body name="coverMediaId" type="string or null">
+An image from the library as the cover of the style, by its media id, or null to remove it. With no picture and no element chosen, the cover is drawn from the elements.
+</ParamField>
+
+<ParamField body name="coverPosition" type="object or null">
+Where the cover picture is framed, as percentages of its width and height from 0 to 100, or null for the center. Needs a cover picture.
+</ParamField>
+
+<ParamField body name="coverUrl" type="string">
+Instead of coverMediaId: the address of an image in the library, as the media picker gives it.
 </ParamField>
 
 <ParamField body name="description" type="string,null">
@@ -871,6 +927,10 @@ Modules of one project: \{ projectId, modules, revision \}. The revision guards 
 
 <ParamField body name="modules" type="object">
 Modules by name: \{ code \}, \{ edits \} against baseVersion, or null to drop one.
+</ParamField>
+
+<ParamField body name="name" type="string">
+A new name for people to see. It changes no version and no project.
 </ParamField>
 
 <ParamField body name="notes" type="string">

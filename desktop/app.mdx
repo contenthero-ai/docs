@@ -1,0 +1,98 @@
+---
+title: "Desktop app"
+description: "Which ContentHero desktop build to download, what it needs, how to install, update and remove it, and where it keeps files."
+---
+
+{/* GENERATED FILE from the ContentHero desktop code. Do not edit by hand. */}
+
+The ContentHero desktop app is the ContentHero app in its own window, with extras a browser cannot do, such as
+linking media from your computer and exporting on your own machine. Download it from
+[the download page](https://contenthero.ai/download).
+
+## Which build to download
+
+| Your computer | Download |
+| --- | --- |
+| Mac with Apple silicon (M1 or newer) | Mac, arm64 build |
+| Mac with Intel | Mac, x64 build |
+| Windows, Linux, older macOS, phone or tablet | No desktop app. Use the [web app](https://app.contenthero.ai). |
+
+### Check which chip your Mac has
+
+Open the Apple menu and choose **About This Mac**. If you see **Chip** with a name starting with "Apple", you have
+Apple silicon. If you see **Processor** with "Intel", you have an Intel Mac.
+
+## What you need
+
+- macOS 13 or later. macOS does not open the app on an older version. The web app works there instead.
+- An internet connection. The app loads the live ContentHero app, so it does not work offline.
+- Free disk space for the app and its export cache (see [Where files live](#where-files-live)).
+
+### Video encoding
+
+Exports made on your Mac use its built-in hardware video encoder (VideoToolbox) for H.264 and H.265. Software
+encoding is the fallback. You do not need to install anything.
+
+## Install
+
+1. Download `ContentHero.dmg` for your chip from [the download page](https://contenthero.ai/download).
+2. Open the file from your Downloads folder.
+3. Drag the ContentHero icon onto the **Applications** folder.
+4. Open ContentHero from Applications. If macOS asks whether to open an app downloaded from the internet, choose **Open**.
+
+The first time the app reads your Downloads, Documents or Desktop folder, or a removable or network drive, macOS asks
+for your permission.
+
+## Sign in
+
+Choose **Continue with Google** or **Continue with email**. Your browser opens. Finish signing in there, and the
+browser sends you back to the app. Your account and work are the same as on the web.
+
+## Updates
+
+Updates are automatic. The app checks shortly after it opens and every 4 hours, and downloads a new
+version in the background. When it is ready you see "A new version is available." Choose **Restart** to switch now, or
+quit the app and it updates then. You can also choose **Check for Updates…** from the app menu. The app updates from
+the public ContentHero release channel only.
+
+## Uninstall
+
+1. In the app menu, turn off **Open at Login** if you turned it on.
+2. Quit ContentHero.
+3. Drag ContentHero from Applications to the Trash.
+4. To also remove its local data, delete the two folders listed below.
+
+Your projects and media in your ContentHero account are not affected. Files you exported stay where you saved them.
+
+## Where files live
+
+| What | Where |
+| --- | --- |
+| The app | `/Applications/ContentHero.app` |
+| Settings, sign-in and export cache | `~/Library/Application Support/ContentHero` |
+| Logs | `~/Library/Logs/ContentHero` |
+
+In Finder, choose **Go**, then **Go to Folder**, and paste a path.
+
+The export cache holds copies of the media your exports use. Its limit is 15% of your free disk space, at most
+50 GB and at least 5 GB. The app removes the least recently used files first.
+
+## Unsupported or older computers
+
+If your computer cannot run the desktop app, use the [web app](https://app.contenthero.ai). It has the full editor and runs in a
+modern browser with nothing to install.
+
+## Third-party software and source code
+
+The app includes open source software, among it FFmpeg (GPL version 3). The license notices and the written offer for
+source code are inside the app: right-click ContentHero in Applications, choose **Show Package Contents**, then open
+**Contents**, **Resources**, and the folders whose names end in `-legal`.
+
+Each release also publishes its third-party source code. The list of files for a version is at:
+
+- Apple silicon (M1 or newer): `https://cdn.contenthero.ai/desktop/darwin-arm64/sources/<version>/SOURCES.txt`
+- Intel: `https://cdn.contenthero.ai/desktop/darwin-x64/sources/<version>/SOURCES.txt`
+
+Replace `<version>` with your app version, shown in the app menu under **About ContentHero**.
+
+To request the source code, email support@contenthero.ai and name your app version.

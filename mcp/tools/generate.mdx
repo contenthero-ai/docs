@@ -79,8 +79,12 @@ What to generate. Required for most models; optional for some that run from refe
 Quality mode, where the model has one.
 </ParamField>
 
-<ParamField body name="referenceImages" type="string[]">
-URLs or previous output ids (e.g. "\<id\>" or "\<id\>-2"): image-to-image or edit references, or the source for upscaling, background removal, layer separation or a reference sheet.
+<ParamField body name="referenceImages" type="value[]">
+URLs or previous output ids (e.g. "\<id\>" or "\<id\>-2"): image-to-image or edit references, or the source for upscaling, background removal, layer separation or a reference sheet. On a generation model, an entry may instead be one frame of a project.
+</ParamField>
+
+<ParamField body name="referenceRender" type="object">
+For project references only: where their renders run. Ask the user before naming the cloud.
 </ParamField>
 
 <ParamField body name="resolution" type="string">
@@ -129,8 +133,8 @@ Enable Draft where declared; its declared resolution applies.
 Clip seconds. Model-dependent; some models lock it.
 </ParamField>
 
-<ParamField body name="endFrame" type="string">
-Last frame: image URL or previous output id.
+<ParamField body name="endFrame" type="string or object">
+Last frame: image URL, previous output id or one frame of a project.
 </ParamField>
 
 <ParamField body name="getCost" type="boolean">
@@ -149,8 +153,8 @@ Video edit only, on models that offer it: keep the input video's full length ins
 With a reference video, where offered: keep that video's own sound (get_model says when).
 </ParamField>
 
-<ParamField body name="keyframes" type="string[]">
-Middle frames in order (URL or output id), for models that take them. Need a startFrame.
+<ParamField body name="keyframes" type="value[]">
+Middle frames in order (URL, output id or project frame), for models that take them. Need a startFrame.
 </ParamField>
 
 <ParamField body name="klingElements" type="object[]">
@@ -193,12 +197,16 @@ What to generate. Required for most models; optional for some, as a motion hint.
 URLs or previous output ids, only on models that accept audio (get_model). On lip sync, the one existing speech clip.
 </ParamField>
 
-<ParamField body name="referenceImages" type="string[]">
-URLs or previous output ids. On lip sync, the one portrait to animate.
+<ParamField body name="referenceImages" type="value[]">
+URLs or previous output ids; on a generation model, also frames of a project. On lip sync, the one portrait to animate.
 </ParamField>
 
-<ParamField body name="referenceVideos" type="string[]">
-Video references (URL or output id). In a mode taking a source video and references, the first is the source.
+<ParamField body name="referenceRender" type="object">
+For project references only: where their renders run. Ask the user before naming the cloud.
+</ParamField>
+
+<ParamField body name="referenceVideos" type="value[]">
+Video references (URL, output id or project selection). In a mode taking a source video and references, the first is the source.
 </ParamField>
 
 <ParamField body name="resolution" type="string">
@@ -221,8 +229,8 @@ Ordered shots, each with a prompt and seconds, on models that take them (limits 
 Source video seconds, for pricing. Required by upscaling and background removal models.
 </ParamField>
 
-<ParamField body name="startFrame" type="string">
-First frame: image URL or previous output id (e.g. "\<id\>-2").
+<ParamField body name="startFrame" type="string or object">
+First frame: image URL, previous output id (e.g. "\<id\>-2") or one frame of a project.
 </ParamField>
 
 <ParamField body name="upgradeFromOutputId" type="string">
